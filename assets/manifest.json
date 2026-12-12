@@ -12201,6 +12201,134 @@
       "published": {
         "main": "sprites/int_ironing_board.png"
       }
+    },
+    "veh_malibu_engine": {
+      "pack": "cars",
+      "kind": "sprite",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "veh_malibu_engine_1f.png",
+          "files": {
+            "main": "variants/veh_malibu_engine/v1.png"
+          },
+          "size": [
+            316,
+            142
+          ]
+        },
+        {
+          "n": 2,
+          "raw": "veh_malibu_engine_2f.png",
+          "files": {
+            "main": "variants/veh_malibu_engine/v2.png"
+          },
+          "size": [
+            316,
+            142
+          ]
+        }
+      ],
+      "chosen": 2,
+      "published": {
+        "main": "sprites/veh_malibu_engine.png"
+      }
+    },
+    "veh_malibu_trunk": {
+      "pack": "cars",
+      "kind": "sprite",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "veh_malibu_trunk_1f.png",
+          "files": {
+            "main": "variants/veh_malibu_trunk/v1.png"
+          },
+          "size": [
+            316,
+            142
+          ]
+        },
+        {
+          "n": 2,
+          "raw": "veh_malibu_trunk_2f.png",
+          "files": {
+            "main": "variants/veh_malibu_trunk/v2.png"
+          },
+          "size": [
+            316,
+            142
+          ]
+        }
+      ],
+      "chosen": 2,
+      "published": {
+        "main": "sprites/veh_malibu_trunk.png"
+      }
+    },
+    "veh_mirage_engine": {
+      "pack": "cars",
+      "kind": "sprite",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "veh_mirage_engine_1f.png",
+          "files": {
+            "main": "variants/veh_mirage_engine/v1.png"
+          },
+          "size": [
+            243,
+            126
+          ]
+        },
+        {
+          "n": 2,
+          "raw": "veh_mirage_engine_2f.png",
+          "files": {
+            "main": "variants/veh_mirage_engine/v2.png"
+          },
+          "size": [
+            243,
+            126
+          ]
+        }
+      ],
+      "chosen": 2,
+      "published": {
+        "main": "sprites/veh_mirage_engine.png"
+      }
+    },
+    "veh_mirage_trunk": {
+      "pack": "cars",
+      "kind": "sprite",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "veh_mirage_trunk_1f.png",
+          "files": {
+            "main": "variants/veh_mirage_trunk/v1.png"
+          },
+          "size": [
+            243,
+            126
+          ]
+        },
+        {
+          "n": 2,
+          "raw": "veh_mirage_trunk_2f.png",
+          "files": {
+            "main": "variants/veh_mirage_trunk/v2.png"
+          },
+          "size": [
+            243,
+            126
+          ]
+        }
+      ],
+      "chosen": 2,
+      "published": {
+        "main": "sprites/veh_mirage_trunk.png"
+      }
     }
   }
 }

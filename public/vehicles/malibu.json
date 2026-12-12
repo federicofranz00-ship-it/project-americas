@@ -4,7 +4,9 @@
   "class": "sedan",
   "art": {
     "body": "veh_malibu_body",
-    "interior": "veh_malibu_body"
+    "interior": "veh_malibu_body",
+    "engine": "veh_malibu_engine",
+    "trunk": "veh_malibu_trunk"
   },
   "paint": true,
   "length": 4.93,

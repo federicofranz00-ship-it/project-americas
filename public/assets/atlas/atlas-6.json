@@ -1,0 +1,469 @@
+{
+ "frames": {
+  "chr_elder_parts__foot_r": {
+   "frame": {
+    "x": 2,
+    "y": 2,
+    "w": 38,
+    "h": 15
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 38,
+    "h": 15
+   },
+   "sourceSize": {
+    "w": 38,
+    "h": 15
+   },
+   "anchor": {
+    "x": 0.5,
+    "y": 0.5
+   }
+  },
+  "chr_worker_parts__foot_l": {
+   "frame": {
+    "x": 44,
+    "y": 2,
+    "w": 35,
+    "h": 15
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 35,
+    "h": 15
+   },
+   "sourceSize": {
+    "w": 35,
+    "h": 15
+   },
+   "anchor": {
+    "x": 0.5,
+    "y": 0.5
+   }
+  },
+  "chr_worker_parts__foot_r": {
+   "frame": {
+    "x": 83,
+    "y": 2,
+    "w": 35,
+    "h": 15
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 35,
+    "h": 15
+   },
+   "sourceSize": {
+    "w": 35,
+    "h": 15
+   },
+   "anchor": {
+    "x": 0.5,
+    "y": 0.5
+   }
+  },
+  "chr_chef_parts__foot_l": {
+   "frame": {
+    "x": 122,
+    "y": 2,
+    "w": 33,
+    "h": 15
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 33,
+    "h": 15
+   },
+   "sourceSize": {
+    "w": 33,
+    "h": 15
+   },
+   "anchor": {
+    "x": 0.5,
+    "y": 0.5
+   }
+  },
+  "chr_chef_parts__foot_r": {
+   "frame": {
+    "x": 159,
+    "y": 2,
+    "w": 33,
+    "h": 15
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 33,
+    "h": 15
+   },
+   "sourceSize": {
+    "w": 33,
+    "h": 15
+   },
+   "anchor": {
+    "x": 0.5,
+    "y": 0.5
+   }
+  },
+  "chr_hero_parts__arm_l": {
+   "frame": {
+    "x": 196,
+    "y": 2,
+    "w": 58,
+    "h": 14
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 58,
+    "h": 14
+   },
+   "sourceSize": {
+    "w": 58,
+    "h": 14
+   },
+   "anchor": {
+    "x": 0.5,
+    "y": 0.5
+   }
+  },
+  "chr_hero_parts__arm_r": {
+   "frame": {
+    "x": 258,
+    "y": 2,
+    "w": 58,
+    "h": 14
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 58,
+    "h": 14
+   },
+   "sourceSize": {
+    "w": 58,
+    "h": 14
+   },
+   "anchor": {
+    "x": 0.5,
+    "y": 0.5
+   }
+  },
+  "chr_clerk_parts__foot_l": {
+   "frame": {
+    "x": 320,
+    "y": 2,
+    "w": 35,
+    "h": 14
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 35,
+    "h": 14
+   },
+   "sourceSize": {
+    "w": 35,
+    "h": 14
+   },
+   "anchor": {
+    "x": 0.5,
+    "y": 0.5
+   }
+  },
+  "chr_clerk_parts__foot_r": {
+   "frame": {
+    "x": 359,
+    "y": 2,
+    "w": 35,
+    "h": 14
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 35,
+    "h": 14
+   },
+   "sourceSize": {
+    "w": 35,
+    "h": 14
+   },
+   "anchor": {
+    "x": 0.5,
+    "y": 0.5
+   }
+  },
+  "chr_clerk_parts__arm_l": {
+   "frame": {
+    "x": 398,
+    "y": 2,
+    "w": 74,
+    "h": 13
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 74,
+    "h": 13
+   },
+   "sourceSize": {
+    "w": 74,
+    "h": 13
+   },
+   "anchor": {
+    "x": 0.5,
+    "y": 0.5
+   }
+  },
+  "chr_clerk_parts__arm_r": {
+   "frame": {
+    "x": 476,
+    "y": 2,
+    "w": 74,
+    "h": 13
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 74,
+    "h": 13
+   },
+   "sourceSize": {
+    "w": 74,
+    "h": 13
+   },
+   "anchor": {
+    "x": 0.5,
+    "y": 0.5
+   }
+  },
+  "chr_cop_parts__foot_l": {
+   "frame": {
+    "x": 554,
+    "y": 2,
+    "w": 33,
+    "h": 13
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 33,
+    "h": 13
+   },
+   "sourceSize": {
+    "w": 33,
+    "h": 13
+   },
+   "anchor": {
+    "x": 0.5,
+    "y": 0.5
+   }
+  },
+  "chr_cop_parts__foot_r": {
+   "frame": {
+    "x": 591,
+    "y": 2,
+    "w": 33,
+    "h": 13
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 33,
+    "h": 13
+   },
+   "sourceSize": {
+    "w": 33,
+    "h": 13
+   },
+   "anchor": {
+    "x": 0.5,
+    "y": 0.5
+   }
+  },
+  "chr_suit_parts__foot_l": {
+   "frame": {
+    "x": 628,
+    "y": 2,
+    "w": 33,
+    "h": 13
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 33,
+    "h": 13
+   },
+   "sourceSize": {
+    "w": 33,
+    "h": 13
+   },
+   "anchor": {
+    "x": 0.5,
+    "y": 0.5
+   }
+  },
+  "chr_suit_parts__foot_r": {
+   "frame": {
+    "x": 665,
+    "y": 2,
+    "w": 33,
+    "h": 13
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 33,
+    "h": 13
+   },
+   "sourceSize": {
+    "w": 33,
+    "h": 13
+   },
+   "anchor": {
+    "x": 0.5,
+    "y": 0.5
+   }
+  },
+  "chr_swat_parts__foot_l": {
+   "frame": {
+    "x": 702,
+    "y": 2,
+    "w": 33,
+    "h": 13
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 33,
+    "h": 13
+   },
+   "sourceSize": {
+    "w": 33,
+    "h": 13
+   },
+   "anchor": {
+    "x": 0.5,
+    "y": 0.5
+   }
+  },
+  "chr_swat_parts__foot_r": {
+   "frame": {
+    "x": 739,
+    "y": 2,
+    "w": 33,
+    "h": 13
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 33,
+    "h": 13
+   },
+   "sourceSize": {
+    "w": 33,
+    "h": 13
+   },
+   "anchor": {
+    "x": 0.5,
+    "y": 0.5
+   }
+  },
+  "chr_hero_parts__foot_l": {
+   "frame": {
+    "x": 776,
+    "y": 2,
+    "w": 31,
+    "h": 13
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 31,
+    "h": 13
+   },
+   "sourceSize": {
+    "w": 31,
+    "h": 13
+   },
+   "anchor": {
+    "x": 0.5,
+    "y": 0.5
+   }
+  },
+  "chr_hero_parts__foot_r": {
+   "frame": {
+    "x": 811,
+    "y": 2,
+    "w": 31,
+    "h": 13
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 31,
+    "h": 13
+   },
+   "sourceSize": {
+    "w": 31,
+    "h": 13
+   },
+   "anchor": {
+    "x": 0.5,
+    "y": 0.5
+   }
+  }
+ },
+ "meta": {
+  "image": "atlas-6.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 2048,
+   "h": 32
+  },
+  "scale": 1
+ }
+}

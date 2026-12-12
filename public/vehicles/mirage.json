@@ -4,7 +4,9 @@
   "class": "compact",
   "art": {
     "body": "veh_mirage_body",
-    "interior": "veh_mirage_body"
+    "interior": "veh_mirage_body",
+    "engine": "veh_mirage_engine",
+    "trunk": "veh_mirage_trunk"
   },
   "paint": true,
   "length": 3.8,
