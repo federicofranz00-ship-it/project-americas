@@ -756,3 +756,5 @@ at least one place worth exploring.
 Reference file names (filled in by Session 1):
 
 Notes and leftovers:
+
+- 2026-12-12 (before Session 1): the 12 Session 1 ground textures are made (pack ground3, Nano Banana 2.1, 1024 px because Flow has no 2K for 2.1), processed and chosen, graded in assets/redo.md. Not used in the game yet. tex_stepping is a C: do stepping stones as sprites or a strip instead. Session 1 can skip the texture batch and start with the strips, caps, props and plants.

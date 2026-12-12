@@ -12329,6 +12329,414 @@
       "published": {
         "main": "sprites/veh_mirage_trunk.png"
       }
+    },
+    "tex_lawn_stripe": {
+      "pack": "ground3",
+      "kind": "texture",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "tex_lawn_stripe_1.jpg",
+          "files": {
+            "main": "variants/tex_lawn_stripe/v1.png",
+            "tiled": "variants/tex_lawn_stripe/v1_tiled.png"
+          },
+          "size": [
+            512,
+            512
+          ]
+        },
+        {
+          "n": 2,
+          "raw": "tex_lawn_stripe_2.jpg",
+          "files": {
+            "main": "variants/tex_lawn_stripe/v2.png",
+            "tiled": "variants/tex_lawn_stripe/v2_tiled.png"
+          },
+          "size": [
+            512,
+            512
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/tex_lawn_stripe.png"
+      }
+    },
+    "tex_brick_drive": {
+      "pack": "ground3",
+      "kind": "texture",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "tex_brick_drive_1.jpg",
+          "files": {
+            "main": "variants/tex_brick_drive/v1.png",
+            "tiled": "variants/tex_brick_drive/v1_tiled.png"
+          },
+          "size": [
+            256,
+            256
+          ]
+        },
+        {
+          "n": 2,
+          "raw": "tex_brick_drive_2.jpg",
+          "files": {
+            "main": "variants/tex_brick_drive/v2.png",
+            "tiled": "variants/tex_brick_drive/v2_tiled.png"
+          },
+          "size": [
+            256,
+            256
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/tex_brick_drive.png"
+      }
+    },
+    "tex_stepping": {
+      "pack": "ground3",
+      "kind": "texture",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "tex_stepping_1.jpg",
+          "files": {
+            "main": "variants/tex_stepping/v1.png",
+            "tiled": "variants/tex_stepping/v1_tiled.png"
+          },
+          "size": [
+            256,
+            256
+          ]
+        },
+        {
+          "n": 2,
+          "raw": "tex_stepping_2.jpg",
+          "files": {
+            "main": "variants/tex_stepping/v2.png",
+            "tiled": "variants/tex_stepping/v2_tiled.png"
+          },
+          "size": [
+            256,
+            256
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/tex_stepping.png"
+      }
+    },
+    "tex_deck_wood": {
+      "pack": "ground3",
+      "kind": "texture",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "tex_deck_wood_1.jpg",
+          "files": {
+            "main": "variants/tex_deck_wood/v1.png",
+            "tiled": "variants/tex_deck_wood/v1_tiled.png"
+          },
+          "size": [
+            256,
+            256
+          ]
+        },
+        {
+          "n": 2,
+          "raw": "tex_deck_wood_2.jpg",
+          "files": {
+            "main": "variants/tex_deck_wood/v2.png",
+            "tiled": "variants/tex_deck_wood/v2_tiled.png"
+          },
+          "size": [
+            256,
+            256
+          ]
+        }
+      ],
+      "chosen": 2,
+      "published": {
+        "main": "sprites/tex_deck_wood.png"
+      }
+    },
+    "tex_paver_drive": {
+      "pack": "ground3",
+      "kind": "texture",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "tex_paver_drive_1.jpg",
+          "files": {
+            "main": "variants/tex_paver_drive/v1.png",
+            "tiled": "variants/tex_paver_drive/v1_tiled.png"
+          },
+          "size": [
+            256,
+            256
+          ]
+        },
+        {
+          "n": 2,
+          "raw": "tex_paver_drive_2.jpg",
+          "files": {
+            "main": "variants/tex_paver_drive/v2.png",
+            "tiled": "variants/tex_paver_drive/v2_tiled.png"
+          },
+          "size": [
+            256,
+            256
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/tex_paver_drive.png"
+      }
+    },
+    "tex_groundcover": {
+      "pack": "ground3",
+      "kind": "texture",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "tex_groundcover_1.jpg",
+          "files": {
+            "main": "variants/tex_groundcover/v1.png",
+            "tiled": "variants/tex_groundcover/v1_tiled.png"
+          },
+          "size": [
+            384,
+            384
+          ]
+        },
+        {
+          "n": 2,
+          "raw": "tex_groundcover_2.jpg",
+          "files": {
+            "main": "variants/tex_groundcover/v2.png",
+            "tiled": "variants/tex_groundcover/v2_tiled.png"
+          },
+          "size": [
+            384,
+            384
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/tex_groundcover.png"
+      }
+    },
+    "tex_terracotta_tile": {
+      "pack": "ground3",
+      "kind": "texture",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "tex_terracotta_tile_1.jpg",
+          "files": {
+            "main": "variants/tex_terracotta_tile/v1.png",
+            "tiled": "variants/tex_terracotta_tile/v1_tiled.png"
+          },
+          "size": [
+            256,
+            256
+          ]
+        },
+        {
+          "n": 2,
+          "raw": "tex_terracotta_tile_2.jpg",
+          "files": {
+            "main": "variants/tex_terracotta_tile/v2.png",
+            "tiled": "variants/tex_terracotta_tile/v2_tiled.png"
+          },
+          "size": [
+            256,
+            256
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/tex_terracotta_tile.png"
+      }
+    },
+    "tex_lawn_dry": {
+      "pack": "ground3",
+      "kind": "texture",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "tex_lawn_dry_1.jpg",
+          "files": {
+            "main": "variants/tex_lawn_dry/v1.png",
+            "tiled": "variants/tex_lawn_dry/v1_tiled.png"
+          },
+          "size": [
+            512,
+            512
+          ]
+        },
+        {
+          "n": 2,
+          "raw": "tex_lawn_dry_2.jpg",
+          "files": {
+            "main": "variants/tex_lawn_dry/v2.png",
+            "tiled": "variants/tex_lawn_dry/v2_tiled.png"
+          },
+          "size": [
+            512,
+            512
+          ]
+        }
+      ],
+      "chosen": 2,
+      "published": {
+        "main": "sprites/tex_lawn_dry.png"
+      }
+    },
+    "tex_cobble": {
+      "pack": "ground3",
+      "kind": "texture",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "tex_cobble_1.jpg",
+          "files": {
+            "main": "variants/tex_cobble/v1.png",
+            "tiled": "variants/tex_cobble/v1_tiled.png"
+          },
+          "size": [
+            256,
+            256
+          ]
+        },
+        {
+          "n": 2,
+          "raw": "tex_cobble_2.jpg",
+          "files": {
+            "main": "variants/tex_cobble/v2.png",
+            "tiled": "variants/tex_cobble/v2_tiled.png"
+          },
+          "size": [
+            256,
+            256
+          ]
+        }
+      ],
+      "chosen": 2,
+      "published": {
+        "main": "sprites/tex_cobble.png"
+      }
+    },
+    "tex_flowerbed": {
+      "pack": "ground3",
+      "kind": "texture",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "tex_flowerbed_1.jpg",
+          "files": {
+            "main": "variants/tex_flowerbed/v1.png",
+            "tiled": "variants/tex_flowerbed/v1_tiled.png"
+          },
+          "size": [
+            256,
+            256
+          ]
+        },
+        {
+          "n": 2,
+          "raw": "tex_flowerbed_2.jpg",
+          "files": {
+            "main": "variants/tex_flowerbed/v2.png",
+            "tiled": "variants/tex_flowerbed/v2_tiled.png"
+          },
+          "size": [
+            256,
+            256
+          ]
+        }
+      ],
+      "chosen": 2,
+      "published": {
+        "main": "sprites/tex_flowerbed.png"
+      }
+    },
+    "tex_travertine": {
+      "pack": "ground3",
+      "kind": "texture",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "tex_travertine_1.jpg",
+          "files": {
+            "main": "variants/tex_travertine/v1.png",
+            "tiled": "variants/tex_travertine/v1_tiled.png"
+          },
+          "size": [
+            256,
+            256
+          ]
+        },
+        {
+          "n": 2,
+          "raw": "tex_travertine_2.jpg",
+          "files": {
+            "main": "variants/tex_travertine/v2.png",
+            "tiled": "variants/tex_travertine/v2_tiled.png"
+          },
+          "size": [
+            256,
+            256
+          ]
+        }
+      ],
+      "chosen": 2,
+      "published": {
+        "main": "sprites/tex_travertine.png"
+      }
+    },
+    "tex_mulch": {
+      "pack": "ground3",
+      "kind": "texture",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "tex_mulch_1.jpg",
+          "files": {
+            "main": "variants/tex_mulch/v1.png",
+            "tiled": "variants/tex_mulch/v1_tiled.png"
+          },
+          "size": [
+            256,
+            256
+          ]
+        },
+        {
+          "n": 2,
+          "raw": "tex_mulch_2.jpg",
+          "files": {
+            "main": "variants/tex_mulch/v2.png",
+            "tiled": "variants/tex_mulch/v2_tiled.png"
+          },
+          "size": [
+            256,
+            256
+          ]
+        }
+      ],
+      "chosen": 2,
+      "published": {
+        "main": "sprites/tex_mulch.png"
+      }
     }
   }
 }

@@ -1,0 +1,126 @@
+{
+ "pack": "ground3",
+ "notes": "World detail Session 1 ground textures (2026-12-12), Nano Banana 2.1, 2K.",
+ "assets": [
+  {
+   "id": "tex_travertine",
+   "kind": "texture",
+   "photo": true,
+   "aspect": "1:1",
+   "prompt": "A 4 m by 4 m area of ivory travertine pool-deck pavers in a French pattern (mixed rectangles and squares 40 to 60 cm), soft honed surface, small natural pits, thin pale grout lines, slight warm colour variation.",
+   "post": {
+    "tileMeters": 4
+   }
+  },
+  {
+   "id": "tex_brick_drive",
+   "kind": "texture",
+   "photo": true,
+   "aspect": "1:1",
+   "prompt": "A 4 m by 4 m area of red-brown clay brick driveway pavers in a herringbone pattern, sand-filled joints, light tyre wear in two faint bands.",
+   "post": {
+    "tileMeters": 4
+   }
+  },
+  {
+   "id": "tex_paver_drive",
+   "kind": "texture",
+   "photo": true,
+   "aspect": "1:1",
+   "prompt": "A 4 m by 4 m area of grey and tan concrete driveway pavers in a random ashlar pattern, sand joints, a few oil spots.",
+   "post": {
+    "tileMeters": 4
+   }
+  },
+  {
+   "id": "tex_cobble",
+   "kind": "texture",
+   "photo": true,
+   "aspect": "1:1",
+   "prompt": "A 4 m by 4 m area of old warm-grey granite cobblestones about 12 cm across, rounded tops, dark joints with a little moss, like an old colonial courtyard.",
+   "post": {
+    "tileMeters": 4
+   }
+  },
+  {
+   "id": "tex_terracotta_tile",
+   "kind": "texture",
+   "photo": true,
+   "aspect": "1:1",
+   "prompt": "A 4 m by 4 m area of square terracotta courtyard floor tiles 30 cm, hand-made colour variation, cream grout, light wear.",
+   "post": {
+    "tileMeters": 4
+   }
+  },
+  {
+   "id": "tex_mulch",
+   "kind": "texture",
+   "photo": true,
+   "aspect": "1:1",
+   "prompt": "A 4 m by 4 m patch of dark red-brown shredded hardwood mulch garden bed, even coverage, a few tiny weeds.",
+   "post": {
+    "tileMeters": 4
+   }
+  },
+  {
+   "id": "tex_flowerbed",
+   "kind": "texture",
+   "photo": true,
+   "aspect": "1:1",
+   "prompt": "A 4 m by 4 m planted flower bed seen from above: low dense tropical bedding plants (pink impatiens, purple and yellow lantana, red pentas) in loose drifts on dark mulch, even coverage.",
+   "post": {
+    "tileMeters": 4
+   }
+  },
+  {
+   "id": "tex_lawn_stripe",
+   "kind": "texture",
+   "photo": true,
+   "aspect": "1:1",
+   "prompt": "An 8 m by 8 m lush St. Augustine lawn freshly mowed with broad alternating light and dark stripes running across the frame, even coverage.",
+   "post": {
+    "tileMeters": 8
+   }
+  },
+  {
+   "id": "tex_lawn_dry",
+   "kind": "texture",
+   "photo": true,
+   "aspect": "1:1",
+   "prompt": "An 8 m by 8 m patchy sun-dried lawn: green grass with straw-coloured dry patches and a little sandy soil showing, even coverage.",
+   "post": {
+    "tileMeters": 8
+   }
+  },
+  {
+   "id": "tex_groundcover",
+   "kind": "texture",
+   "photo": true,
+   "aspect": "1:1",
+   "prompt": "A 6 m by 6 m area of dense tropical ground cover (asiatic jasmine and liriope) under trees, dark glossy greens with a few fallen leaves, even coverage.",
+   "post": {
+    "tileMeters": 6
+   }
+  },
+  {
+   "id": "tex_deck_wood",
+   "kind": "texture",
+   "photo": true,
+   "aspect": "1:1",
+   "prompt": "A 4 m by 4 m outdoor deck of weathered teak-coloured hardwood boards 14 cm wide running across the frame, thin gaps, small screws in rows.",
+   "post": {
+    "tileMeters": 4
+   }
+  },
+  {
+   "id": "tex_stepping",
+   "kind": "texture",
+   "photo": true,
+   "aspect": "1:1",
+   "prompt": "A 4 m by 4 m area of lawn with irregular natural flagstone stepping stones in a loose path across it.",
+   "post": {
+    "tileMeters": 4
+   }
+  }
+ ]
+}
