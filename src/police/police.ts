@@ -188,6 +188,12 @@ interface Roadblock {
   units: Unit[];
   hit: boolean;
   age: number;
+  kind: 'chase' | 'perimeter';
+  spikes: boolean;
+  /** Lanes closed to traffic (perimeter). */
+  lanes: string[];
+  /** Which area the perimeter is round. */
+  area?: string;
 }
 
 interface Heli {
@@ -201,6 +207,12 @@ interface Heli {
   shadow: Container;
   beam: Graphics;
   spin: number;
+  /** Seconds on scene (it has to refuel eventually). */
+  t: number;
+  /** Had the suspect in the light last step. */
+  saw: boolean;
+  /** Seconds to the next radio call-out while tracking. */
+  callT: number;
 }
 
 export interface RadioLine {
@@ -245,6 +257,15 @@ export class Police {
   private lookT = 0;
   private spawnT = 0;
   private blockT = 8;
+  private perimT = 0;
+  /** The helicopter can't come back before this time (gone to refuel). */
+  private heliCool = 0;
+  /** The helicopter has the suspect in its searchlight right now. */
+  private heliSees = false;
+  /** Tree canopies and gas station canopies (cover from the air), by 24 m cell. */
+  private coverGrid: Map<number, { x: number; y: number; r: number; w?: number; h?: number; rot?: number }[]> | null = null;
+  /** Areas whose road closure has been announced. */
+  private perimSaid = new Set<string>();
   private arrestT = 0;
   private tackleT = 0;
   private copShotT = 99;
@@ -476,6 +497,10 @@ export class Police {
   /** Can any officer (or the helicopter) see the player right now? */
   private look(tg: Target): boolean {
     const mismatch = this.searching && tg.car !== this.descCar;
+    // from the air: out in the open or up on a roof, in the searchlight, not under cover
+    const h = this.heli;
+    const roof = !!this.game.interiors?.current?.onRoof;
+    this.heliSees = !!h && !h.leaving && (!tg.inside || roof) && dist(h.light, tg.p) < (mismatch ? 6 : 11) && !this.covered(tg.p);
     for (const u of this.units) {
       for (const k of u.cops) {
         // on foot each officer keeps track of what they can see (stepCop); from a car nobody
@@ -495,9 +520,7 @@ export class Police {
         if (ok) return true;
       }
     }
-    const h = this.heli;
-    if (h && !h.leaving && !tg.inside && dist(h.light, tg.p) < (mismatch ? 6 : 11)) return true;
-    return false;
+    return this.heliSees;
   }
 
   private sighted(tg: Target): void {
@@ -509,7 +532,8 @@ export class Police {
     this.intelR = 0;
     this.everSeen = true;
     const cur = this.game.interiors?.current;
-    if (tg.inside && cur && !cur.onRoof) {
+    if (tg.inside && cur) {
+      // (up on the roof counts: the roof is one level above the top floor)
       this.intelBld = cur.b;
       this.intelLevel = cur.level;
       this.seenLevel = cur.level;
@@ -521,7 +545,8 @@ export class Police {
     }
     if (was > 3 && this.stars > 0) {
       if (tg.car !== this.descCar && this.descCar !== null && tg.car !== null) this.say(this.anyCall(), `Suspect switched vehicles, now in a ${this.carDesc(tg.car)}.`);
-      else this.say(this.anyCall(), `Visual on the suspect${this.street(tg.p) ? `, ${this.street(tg.p)}` : ''}.`);
+      else if (tg.inside && cur?.onRoof) this.say(this.heliSees ? 'Air 1' : this.anyCall(), `Visual on the suspect, on the roof of the ${bldName(cur.b)}!`);
+      else this.say(this.heliSees ? 'Air 1' : this.anyCall(), `Visual on the suspect${this.street(tg.p) ? `, ${this.street(tg.p)}` : ''}.`);
     }
     if (!this.pursuitSaid && this.stars > 0) {
       this.pursuitSaid = true;
@@ -605,11 +630,13 @@ export class Police {
       this.spawnUnit(this.stars >= 5 && swats < 2, centre);
       this.spawnT = this.searching ? 6 : 3.5;
     }
-    if (this.stars >= 4 && !this.heli) this.spawnHeli(tg);
-    if (this.stars < 4 && this.heli) this.heli.leaving = true;
+    const needHeli = this.heliNeeded();
+    if (needHeli && !this.heli) this.spawnHeli(tg);
+    if (!needHeli && this.heli && !this.heli.leaving) this.heli.leaving = true;
     // roadblocks ahead of a fleeing car
+    this.stepPerimeter(tg, dt);
     this.blockT -= dt;
-    if (this.stars >= 3 && !this.searching && tg.car !== null && tg.speed > 10 && this.blockT <= 0 && this.blocks.length < 2) {
+    if (this.stars >= 2 && !this.searching && tg.car !== null && tg.speed > 10 && this.blockT <= 0 && this.blocks.length < 2) {
       this.blockT = this.tryRoadblock(tg) ? 26 : 4;
     }
   }
@@ -1139,7 +1166,7 @@ export class Police {
     }
     const cur = this.game.interiors?.current;
     const L = c.level ?? 0;
-    const phys = !!cur && !cur.onRoof && cur.b.id === b.id && cur.level === L;
+    const phys = !!cur && cur.b.id === b.id && cur.level === L;
     this.setVirtual(k, !phys);
     if (L !== level) {
       const sp = this.floorInfo(b, L).stairs;
@@ -1310,7 +1337,7 @@ export class Police {
       bs.saidFloor.add(level);
       const more = Array.from({ length: bs.floors }, (_, f) => f).some((f) => this.left(f) > 0);
       if (level === this.intelLevel) this.intelLevel = null;
-      this.say(k.unit.call, `${cap(floorName(level))} is clear.${more ? ' Moving on.' : ''}`);
+      this.say(k.unit.call, `${cap(this.floorLabel(level))} is clear.${more ? ' Moving on.' : ''}`);
     }
   }
 
@@ -1351,6 +1378,14 @@ export class Police {
   private floorInfo(b: Building, level: number): { rooms: Vec[]; stairs: Vec | null; levels: number } {
     const key = `${b.id}:${level}`;
     let f = this.floorCache.get(key);
+    if (!f && level > 0 && level >= this.floorInfo(b, 0).levels) {
+      // the roof: open space over the footprint, reached by the hatch above the top stairs
+      const levels = this.floorInfo(b, 0).levels;
+      const [c] = circleOf(b.poly);
+      const rooms: Vec[] = [c, ...b.poly.slice(0, 6).map((v): Vec => [c[0] + (v[0] - c[0]) * 0.55, c[1] + (v[1] - c[1]) * 0.55])];
+      f = { rooms, stairs: this.floorInfo(b, levels - 1).stairs, levels };
+      this.floorCache.set(key, f);
+    }
     if (!f) {
       const plan = planInterior(b, level);
       const centre = (r: number[]): Vec => toWorldPt(plan.frame, [(r[0] + r[2]) / 2, (r[1] + r[3]) / 2]);
@@ -1366,6 +1401,73 @@ export class Police {
   }
   private floorCache = new Map<string, { rooms: Vec[]; stairs: Vec | null; levels: number }>();
 
+  /** "the second floor", or "the roof" of the building being searched. */
+  private floorLabel(level: number): string {
+    return this.bs && level >= this.bs.floors ? 'the roof' : floorName(level);
+  }
+
+  /** When the helicopter is called in: 3 stars, or 2 once a search drags on; not while refuelling. */
+  private heliNeeded(): boolean {
+    if (this.stars === 0 || this.time < this.heliCool) return false;
+    if (this.stars >= 3) return true;
+    return this.stars >= 2 && (!!this.bs || this.searching) && this.time - this.incidentT > 25;
+  }
+
+  /** Air 1 talks the ground units onto the suspect, and says so when it loses them under cover. */
+  private heliCallouts(tg: Target | null, dt: number): void {
+    const h = this.heli;
+    if (!h || h.leaving || !tg) return;
+    const cur = this.game.interiors?.current;
+    if (this.heliSees) {
+      if (!h.saw) h.callT = 6;
+      h.saw = true;
+      h.callT -= dt;
+      if (h.callT > 0) return;
+      h.callT = 9;
+      const st = this.street(tg.p);
+      if (cur?.onRoof) this.say('Air 1', `Suspect still on the roof of the ${bldName(cur.b)}.`);
+      else if (tg.speed > 2.5) this.say('Air 1', `Suspect ${tg.car !== null ? 'driving' : 'running'} ${compass(Math.atan2(tg.v[1], tg.v[0]))}${st ? ` on ${st}` : ''}.`);
+      else this.say('Air 1', `Suspect has stopped${st ? ` on ${st}` : ''}. Units, move in.`);
+      return;
+    }
+    if (h.saw) {
+      h.saw = false;
+      // the light was on them a moment ago: hiding under cover (going indoors is the ground's call)
+      if (!tg.inside && this.covered(tg.p) && dist(h.light, tg.p) < 16) this.say('Air 1', 'Lost him under cover. He is somewhere right below me.');
+    }
+  }
+
+  /** Under a tree, a palm or a gas station canopy: hidden from the helicopter. */
+  private covered(p: Vec): boolean {
+    if (!this.coverGrid) {
+      const grid = new Map<number, { x: number; y: number; r: number; w?: number; h?: number; rot?: number }[]>();
+      const R: Partial<Record<string, number>> = { tree: 3.1, palm: 2.3, mangrove: 2.6 };
+      for (const pr of this.game.map?.geo.data.props ?? []) {
+        const r = R[pr.type];
+        const canopy = pr.type === 'gas_canopy';
+        if (!r && !canopy) continue;
+        const item = canopy ? { x: pr.x, y: pr.y, r: Math.hypot(pr.w ?? 12, pr.h ?? 8) / 2, w: pr.w ?? 12, h: pr.h ?? 8, rot: pr.rot ?? 0 } : { x: pr.x, y: pr.y, r: r! };
+        const k = Math.floor(pr.x / 24) * 100003 + Math.floor(pr.y / 24);
+        let list = grid.get(k);
+        if (!list) grid.set(k, (list = []));
+        list.push(item);
+      }
+      this.coverGrid = grid;
+    }
+    const cx = Math.floor(p[0] / 24), cy = Math.floor(p[1] / 24);
+    for (let i = -1; i <= 1; i++)
+      for (let j = -1; j <= 1; j++)
+        for (const c of this.coverGrid.get((cx + i) * 100003 + cy + j) ?? []) {
+          const dx = p[0] - c.x, dy = p[1] - c.y;
+          if (dx * dx + dy * dy > c.r * c.r) continue;
+          if (c.w === undefined) return true;
+          const ca = Math.cos(-(c.rot ?? 0)), sa = Math.sin(-(c.rot ?? 0));
+          const u = dx * ca - dy * sa, v = dx * sa + dy * ca;
+          if (Math.abs(u) < c.w / 2 && Math.abs(v) < c.h! / 2) return true;
+        }
+    return false;
+  }
+
   private cleared(level: number): Set<number> {
     const bs = this.bs!;
     let s = bs.cleared.get(level);
@@ -1376,7 +1478,7 @@ export class Police {
   /** Rooms still to search on a floor of the building being searched. */
   private left(level: number): number {
     const bs = this.bs;
-    if (!bs || level < 0 || level >= bs.floors) return 0;
+    if (!bs || level < 0 || level > bs.floors) return 0;
     return this.floorInfo(bs.b, level).rooms.length - this.cleared(level).size;
   }
 
@@ -1422,6 +1524,7 @@ export class Police {
     bs.t += dt;
     let left = 0;
     for (let f = 0; f < bs.floors; f++) left += this.left(f);
+    if (this.intelLevel === bs.floors) left += this.left(bs.floors);
     if (left > 0 && bs.t < 300) return;
     const u = this.units.find((q) => q.mode === 'clear') ?? this.units[0];
     this.say(u?.call ?? 'Dispatch', 'Building is clear. The suspect must have slipped out. Searching the area.');
@@ -1446,7 +1549,7 @@ export class Police {
     this.cleared(level).clear();
     bs.saidFloor.delete(level);
     const u = this.units.find((q) => q.mode === 'clear' || q.mode === 'cordon');
-    if (u) this.say(u.call, `Shots fired on ${floorName(level)}!`);
+    if (u) this.say(u.call, `Shots fired on ${this.floorLabel(level)}!`);
   }
 
   private startCordon(b: Building): void {
@@ -1623,21 +1726,45 @@ export class Police {
       lane = g.lane(best.to)!;
       if (s < 6) s = 6;
     }
-    if (s > lane.line.length - 6 || lane.line.length < 30) return false;
-    const { p, t } = lane.line.at(s);
+    return !!this.placeBlock(lane, s, 'chase', this.stars >= 3);
+  }
+
+  /**
+   * Police cars parked across the road at lane position s: 'chase' blocks close the lanes going
+   * the suspect's way, 'perimeter' blocks close the whole road (both ways) round a search.
+   * Spikes go on the side the suspect would come from.
+   */
+  private placeBlock(lane: Lane, s: number, kind: 'chase' | 'perimeter', spikes: boolean, inward?: Vec): Roadblock | null {
+    const game = this.game;
+    const g = game.traffic!.graph;
+    if (s > lane.line.length - 6 || s < 4 || lane.line.length < (kind === 'chase' ? 30 : 14)) return null;
+    const { p } = lane.line.at(s);
+    let { t } = lane.line.at(s);
     const view = game.camera.viewRect(15);
-    if (p[0] > view.x0 && p[0] < view.x1 && p[1] > view.y0 && p[1] < view.y1) return false;
-    const sibs = g.siblings(lane);
-    const spots = sibs.map((l) => l.line.at(l.line.project(p).s).p);
+    if (p[0] > view.x0 && p[0] < view.x1 && p[1] > view.y0 && p[1] < view.y1) return null;
+    if (this.blocks.some((b) => dist(b.p, p) < 30)) return null;
+    // the lanes to close: this direction only for a chase, both ways for a perimeter
+    const close =
+      kind === 'chase'
+        ? g.siblings(lane)
+        : g.lanesNear(p, 14).filter((l) => {
+            const q = l.line.at(l.line.project(p).s);
+            const tt = q.t;
+            return Math.abs(tt[0] * t[0] + tt[1] * t[1]) > 0.8 && Math.abs((q.p[0] - p[0]) * t[0] + (q.p[1] - p[1]) * t[1]) < 4 && dist(q.p, p) < 14;
+          });
+    // spikes face the way the suspect comes: out of the search area for a perimeter
+    if (inward && t[0] * inward[0] + t[1] * inward[1] < 0) t = [-t[0], -t[1]];
+    const spots = close.map((l) => l.line.at(l.line.project(p).s).p);
     const norm: Vec = [-t[1], t[0]];
     const offs = spots.map((q) => (q[0] - p[0]) * norm[0] + (q[1] - p[1]) * norm[1]);
     const lo = Math.min(...offs) - 2, hi = Math.max(...offs) + 2;
-    if (game.vehicles!.vehicleNear(p[0], p[1], 6).length) return false;
+    if (game.vehicles!.vehicleNear(p[0], p[1], 6).length) return null;
     const block: Roadblock = {
-      p, t, strip: [[0, 0], [0, 0]], view: new Graphics(), units: [], hit: false, age: 0,
+      p, t, strip: [[0, 0], [0, 0]], view: new Graphics(), units: [], hit: false, age: 0, kind, spikes,
+      lanes: kind === 'perimeter' ? close.map((l) => l.id) : [],
     };
     // cars across the lanes, nose to tail at an angle
-    const count = Math.max(1, Math.min(4, Math.ceil((hi - lo) / 4.2)));
+    const count = Math.max(1, Math.min(kind === 'chase' ? 4 : 2, Math.ceil((hi - lo) / 4.2)));
     for (let i = 0; i < count; i++) {
       const o = lo + ((i + 0.5) * (hi - lo)) / count;
       const at: Vec = [p[0] + norm[0] * o, p[1] + norm[1] * o];
@@ -1653,8 +1780,8 @@ export class Police {
         b.setPosition({ x: at[0] + t[0] * 3.2 + norm[0] * (i % 2 ? 1 : -1), y: at[1] + t[1] * 3.2 + norm[1] * (i % 2 ? 1 : -1) });
       }
     }
-    // spike strip in front of it
-    const sp: Vec = [p[0] - t[0] * 16, p[1] - t[1] * 16];
+    // spike strip in front of it (in front of a perimeter: inside the area, where the suspect is)
+    const sp: Vec = kind === 'chase' ? [p[0] - t[0] * 16, p[1] - t[1] * 16] : [p[0] - t[0] * 9, p[1] - t[1] * 9];
     block.strip = [
       [sp[0] + norm[0] * (lo + 0.5), sp[1] + norm[1] * (lo + 0.5)],
       [sp[0] + norm[0] * (hi - 0.5), sp[1] + norm[1] * (hi - 0.5)],
@@ -1667,10 +1794,85 @@ export class Police {
     gfx.rect(0, -0.16, len, 0.32).fill({ color: 0x1b1c1f });
     for (let x = 0.15; x < len - 0.1; x += 0.3) gfx.poly([x, -0.16, x + 0.12, -0.36, x + 0.24, -0.16]).fill({ color: 0xa9adb3 }).poly([x, 0.16, x + 0.12, 0.36, x + 0.24, 0.16]).fill({ color: 0xa9adb3 });
     gfx.zIndex = 6;
+    gfx.visible = spikes;
     game.objectLayer.addChild(gfx);
     this.blocks.push(block);
-    this.say(this.anyCall(), `Roadblock and spike strip set up${this.street(p) ? ` on ${this.street(p)}` : ''}.`);
-    return true;
+    for (const id of block.lanes) game.traffic!.closed.add(id);
+    const where = this.street(p) ? ` on ${this.street(p)}` : '';
+    if (kind === 'chase') this.say(this.anyCall(), spikes ? `Roadblock and spike strip set up${where}.` : `Roadblock set up${where}.`);
+    return block;
+  }
+
+  /** Takes a roadblock down: the cars rejoin the hunt (or drive off) and the road opens again. */
+  private removeBlock(bl: Roadblock): void {
+    // (a chase block rejoins the chase; a perimeter's cars go back on patrol)
+    for (const u of bl.units) {
+      u.mode = this.stars > 0 && bl.kind === 'chase' ? 'pursue' : 'leave';
+      u.block = undefined;
+    }
+    bl.view.destroy();
+    this.blocks.splice(this.blocks.indexOf(bl), 1);
+    const traffic = this.game.traffic;
+    if (traffic) for (const id of bl.lanes) if (!this.blocks.some((o) => o.lanes.includes(id))) traffic.closed.delete(id);
+  }
+
+  /**
+   * Closing the area: roads into a surrounded building (the street out front, both ends) or,
+   * from 2 stars, the roads crossing the edge of a street search get police cars across them.
+   */
+  private stepPerimeter(tg: Target, dt: number): void {
+    this.perimT -= dt;
+    if (this.perimT > 0) return;
+    this.perimT = 2.5;
+    const game = this.game;
+    const g = game.traffic?.graph;
+    if (!g) return;
+    let c: Vec | null = null, R = 0, max = 0, key = '';
+    if (this.bs && this.cordon?.up) {
+      [c, R] = circleOf(this.bs.b.poly);
+      R += 30;
+      max = this.stars >= 2 ? 3 : 2;
+      key = `b:${this.bs.b.id}`;
+    } else if (!this.bs && this.searching && this.zone && this.stars >= 2 && this.seenT > 6) {
+      c = this.zone.c;
+      R = this.zone.r + 12;
+      max = this.stars >= 4 ? 4 : 3;
+      key = `z:${Math.round(c[0] / 60)}:${Math.round(c[1] / 60)}`;
+    }
+    // a different area (or none): the old perimeter comes down
+    for (const bl of this.blocks.filter((b) => b.kind === 'perimeter' && b.area !== key)) this.removeBlock(bl);
+    if (!c) return;
+    const have = this.blocks.filter((b) => b.kind === 'perimeter').length;
+    if (have >= max) return;
+    // where roads cross the circle round the area (one spot per road)
+    const cands: { lane: Lane; s: number; p: Vec }[] = [];
+    for (const lane of g.lanesNear(c, R + 30)) {
+      const L = lane.line.length;
+      let prevIn: boolean | null = null;
+      for (let s = 2; s < L - 2; s += 4) {
+        const q = lane.line.at(s).p;
+        const inside = dist(q, c) < R;
+        if (prevIn !== null && inside !== prevIn) {
+          if (!cands.some((o) => dist(o.p, q) < 22)) cands.push({ lane, s, p: q });
+          break;
+        }
+        prevIn = inside;
+      }
+    }
+    // spread round the area, away from the suspect's eyes, and not where one already stands
+    cands.sort((a, b) => dist(b.p, tg.p) - dist(a.p, tg.p));
+    for (const cd of cands) {
+      if (this.blocks.some((b) => dist(b.p, cd.p) < 40)) continue;
+      const inward: Vec = [c[0] - cd.p[0], c[1] - cd.p[1]];
+      const bl = this.placeBlock(cd.lane, cd.s, 'perimeter', this.stars >= 3, inward);
+      if (!bl) continue;
+      bl.area = key;
+      if (!this.perimSaid.has(key)) {
+        this.perimSaid.add(key);
+        this.say(bl.units[0]?.call ?? 'Dispatch', `Closing the roads${this.street(cd.p) ? ` at ${this.street(cd.p)}` : ''}. Nobody drives in or out.`);
+      }
+      return; // one at a time
+    }
   }
 
   private stepBlocks(tg: Target | null, dt: number): void {
@@ -1680,7 +1882,7 @@ export class Police {
       // spikes: pop every tyre that rolls over the strip (not police cars)
       const [a, b] = bl.strip;
       const mid: Vec = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
-      for (const e of this.game.vehicles!.vehicleNear(mid[0], mid[1], dist(a, b) / 2 + 4)) {
+      if (bl.spikes) for (const e of this.game.vehicles!.vehicleNear(mid[0], mid[1], dist(a, b) / 2 + 4)) {
         const v = ecs.get(e, 'vehicle');
         const t = ecs.get(e, 'transform');
         if (!v || !t || v.model.lightbar) continue;
@@ -1700,16 +1902,13 @@ export class Police {
         });
       }
       // the chase has passed (or ended): the cars rejoin it and the strip is picked up
+      if (bl.kind === 'perimeter') {
+        if (this.stars === 0 || bl.age > 400) this.removeBlock(bl);
+        continue;
+      }
       const passed = tg ? (tg.p[0] - bl.p[0]) * bl.t[0] + (tg.p[1] - bl.p[1]) * bl.t[1] > 40 : true;
       const far = tg ? dist(tg.p, bl.p) > 240 : true;
-      if (this.stars < 3 || far || (passed && bl.age > 4) || bl.age > 120) {
-        for (const u of bl.units) {
-          u.mode = this.stars > 0 ? 'pursue' : 'leave';
-          u.block = undefined;
-        }
-        bl.view.destroy();
-        this.blocks.splice(this.blocks.indexOf(bl), 1);
-      }
+      if (this.stars < 2 || far || (passed && bl.age > 4) || bl.age > 120) this.removeBlock(bl);
     }
   }
 
@@ -1754,14 +1953,21 @@ export class Police {
     beam.blendMode = 'add';
     beam.zIndex = 27;
     game.objectLayer.addChild(shadow, beam, view);
-    this.heli = { p, v: [0, 0], angle: a + Math.PI, light: tg.p, leaving: false, view, rotor, shadow, beam, spin: 0 };
-    this.say('Air 1', 'Air 1 on scene. Searchlight on.');
+    this.heli = { p, v: [0, 0], angle: a + Math.PI, light: tg.p, leaving: false, view, rotor, shadow, beam, spin: 0, t: 0, saw: false, callT: 4 };
+    this.say('Air 1', this.bs ? `Air 1 over the ${bldName(this.bs.b)}. Watching the roof and the exits.` : 'Air 1 on scene. Searchlight on.');
   }
 
   private stepHeli(tg: Target | null, dt: number): void {
     const h = this.heli;
     if (!h) return;
-    if (this.stars < 4) h.leaving = true;
+    h.t += dt;
+    if (!h.leaving && h.t > 210) {
+      h.leaving = true;
+      this.heliCool = this.time + 100;
+      this.say('Air 1', 'Air 1, low on fuel. Heading back to refuel.');
+    }
+    this.heliCallouts(tg, dt);
+    const bsC = this.bs ? circleOf(this.bs.b.poly) : null;
     let goal: Vec;
     if (h.leaving || !tg) {
       goal = [h.p[0] + Math.cos(h.angle) * 400, h.p[1] + Math.sin(h.angle) * 400];
@@ -1771,7 +1977,11 @@ export class Police {
         if (anyTg > 200) return this.removeHeli();
       }
     } else if (this.seenT < 2) goal = [tg.p[0] + tg.v[0] * 0.8, tg.p[1] + tg.v[1] * 0.8];
-    else {
+    else if (bsC) {
+      // circling the building being searched
+      const R = bsC[1] + 16;
+      goal = [bsC[0][0] + Math.cos(this.time * 0.18) * R, bsC[0][1] + Math.sin(this.time * 0.18) * R];
+    } else {
       const c = this.searchC ?? tg.p;
       const R = this.searchR * 0.55;
       goal = [c[0] + Math.cos(this.time * 0.22) * R, c[1] + Math.sin(this.time * 0.22) * R];
@@ -1789,7 +1999,11 @@ export class Police {
     // the searchlight: locked on when they see the player, sweeping otherwise
     let lg: Vec;
     if (tg && this.seenT < 2 && !h.leaving) lg = tg.p;
-    else {
+    else if (this.bs && bsC) {
+      // the roof, then each way out, in turn
+      const pts: Vec[] = [bsC[0], ...this.doorsOf(this.bs.b).slice(0, 4).map((d) => d.out)];
+      lg = pts[Math.floor(this.time / 3.5) % pts.length];
+    } else {
       const c = this.searchC ?? h.p;
       const R = this.searchR * 0.7;
       lg = [c[0] + Math.cos(this.time * 0.7) * R * Math.sin(this.time * 0.31), c[1] + Math.sin(this.time * 1.1) * R * 0.8];
@@ -1935,9 +2149,11 @@ export class Police {
     this.endSearch();
     this.endCordon();
     for (const u of [...this.units]) this.dropUnit(u, true);
-    for (const bl of this.blocks) bl.view.destroy();
-    this.blocks = [];
+    for (const bl of [...this.blocks]) this.removeBlock(bl);
+    this.perimSaid.clear();
+    this.perimT = 0;
     this.removeHeli();
+    this.heliCool = 0;
     this.radio = [];
     this.hudKey = '';
     uiStore.set({ wanted: null, radio: [] });

@@ -101,6 +101,8 @@ export interface TrafficStats {
 
 export class Traffic {
   readonly graph: RoadGraph;
+  /** Lanes closed by the police (roadblocks): traffic turns elsewhere when it can. */
+  readonly closed = new Set<string>();
   readonly signals: Signals;
   /** Cars turning into car parks and driveways. */
   readonly parking: Parking;
@@ -185,7 +187,7 @@ export class Traffic {
     const buses = [...this.agents.values()].filter((a) => a.bus).length;
     for (let tries = 0; tries < (first ? 300 : 16) && this.agents.size < target; tries++) {
       const lane = lanes[Math.floor(Math.random() * lanes.length)];
-      if (!lane || lane.line.length < 20) continue;
+      if (!lane || lane.line.length < 20 || this.closed.has(lane.id)) continue;
       const s = 6 + Math.random() * (lane.line.length - 6 - (lane.stopBeforeEnd ?? 0) - 10);
       if (s < 6) continue;
       const { p, t } = lane.line.at(s);
@@ -406,6 +408,11 @@ export class Traffic {
     const lane = a.path[0].lane!;
     let opts = onlyThisLane || lane.line.length - a.s < 25 ? (this.game.map!.geo.lanes.next.get(lane.id) ?? []) : this.graph.exits(lane);
     if (!opts.length) opts = this.graph.exits(lane);
+    // roads the police have closed: any other way will do (a U-turn too)
+    if (this.closed.size && opts.some((c) => this.closed.has(c.to))) {
+      const open = opts.filter((c) => !this.closed.has(c.to));
+      if (open.length) opts = open;
+    }
     a.path.length = 1;
     a.next = null;
     if (!opts.length) return;
@@ -534,7 +541,9 @@ export class Traffic {
         const d = Math.hypot(t.x - pp[0], t.y - pp[1]);
         const seen = t.x > view.x0 && t.x < view.x1 && t.y > view.y0 && t.y < view.y1;
         if (seen) continue;
-        if (d > DESPAWN_R || ((a.stuckT > 25 || a.revN > 3) && d > 35) || this.agents.size > Math.round(BASE_CARS * this.density) + 4) this.despawn(a);
+        // waiting at a police roadblock, out of sight: gone (turned round somewhere off screen)
+        const shut = this.closed.size > 0 && a.blockedT > 10 && !!a.path[0]?.lane && this.closed.has(a.path[0].lane.id);
+        if (d > DESPAWN_R || shut || ((a.stuckT > 25 || a.revN > 3) && d > 35) || this.agents.size > Math.round(BASE_CARS * this.density) + 4) this.despawn(a);
       }
       for (const n of [...this.peds]) {
         const t = ecs.get(n, 'transform');
