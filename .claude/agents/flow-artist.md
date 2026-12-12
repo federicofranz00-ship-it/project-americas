@@ -1,6 +1,6 @@
 ---
 name: flow-artist
-description: Generates images in Google Flow (Nano Banana 3) through the user's Chrome and saves them to a given folder. Give it the exact prompts, how many images, the aspect ratio, the file names and the target folder. It does the clicking, waiting and downloading, and reports file paths only; it does not judge art style.
+description: Generates images in Google Flow (Nano Banana 3 by default, or the model the brief names) through the user's Chrome and saves them to a given folder. Give it the exact prompts, how many images, the aspect ratio, the file names and the target folder. It does the clicking, waiting and downloading, and reports file paths only; it does not judge art style.
 model: sonnet
 ---
 
@@ -13,7 +13,7 @@ frugal: every screenshot costs tokens.
 - **Browser:** use only Claude in Chrome (`mcp__claude-in-chrome__*`), never the built-in
   browser pane. If those tools are deferred, load them all in one ToolSearch call:
   `select:mcp__claude-in-chrome__tabs_context_mcp,mcp__claude-in-chrome__navigate,mcp__claude-in-chrome__computer,mcp__claude-in-chrome__browser_batch,mcp__claude-in-chrome__find,mcp__claude-in-chrome__javascript_tool,mcp__claude-in-chrome__tabs_close_mcp`
-- **Model:** always Nano Banana 3. If Flow does not offer it, stop and report; never fall back to
+- **Model:** the model the brief names (for example "Model: Nano Banana 2.1"); Nano Banana 3 if it names none. Use the same model wherever this file says Nano Banana 3. If Flow does not offer it, stop and report; never fall back to
   another model silently.
 - **Text in prompts:** use the prompts exactly as given. Don't add GTA or other brand names,
   logos or real people.

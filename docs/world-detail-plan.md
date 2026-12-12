@@ -1,0 +1,758 @@
+# World Detail Overhaul — master prompt
+
+> **How to use this file.** Start each new session with one line:
+> **"Read docs/world-detail-plan.md and do Session N."**
+> Each session reads sections 1–6 (the shared rules) and then only its own section in part 7.
+> When a session ends, it ticks its boxes in part 9 and writes what it left undone, so the next session
+> picks up from there.
+
+---
+
+## 1. Goal
+
+Every place on the 6 × 6 km map should look as finished as the 20 Gemini "overhaul" paintings the user
+shared on 12 December 2026. The paintings show:
+
+- pools on travertine decks with loungers and umbrellas;
+- hedges and stucco walls on lot lines;
+- driveways that always reach the road;
+- curbed pocket parks and cobbled courtyards;
+- stone seawalls, riprap, finger piers with moored boats;
+- fuel tanks inside containment walls, with pipe racks;
+- split farm fields with dirt tracks and ditches;
+- landmark roofs that read as what they are (mall glass vault, bank dome, police helipad);
+- no bare rectangles pasted onto grass, and no empty block centres.
+
+The paintings are **style and layout references only**. They never go into the game as backgrounds:
+their roads, buildings and shorelines don't match our map, colliders, traffic lanes or interiors.
+
+Everything has to come from a **kit of parts plus placement rules**. That way all 36 km² look dressed by
+hand, and new districts get the same quality for free.
+
+## 2. Hard rules (from the user — never break them)
+
+- **Original game.** Take general ideas only, never copy GTA or any other game. Placeholder names only.
+  No real brands, logos or readable text in any art.
+- **Streets:** no visible grid look, no patchwork, no roundabouts. Streets curve and jog
+  (see memory `street-look-feedback`).
+- **Images:** generated in Google Flow through the user's Chrome ("Claude in Chrome"), never the built-in
+  browser pane. No paid APIs, ever. Download art automatically; don't ask per batch.
+- **Model for this overhaul: Nano Banana 2.1.** The kit is too big for Nano Banana 3's daily limit.
+  Log every asset in the redo list (section 5.6). Anything that looks low quality gets redone later with
+  Nano Banana 3 at the user's request. If Flow doesn't offer Nano Banana 2.1, stop and tell the user
+  rather than using another model.
+- **Resolution:** 1K for sprites and strips; 2K for ground textures and the landmark hero roofs.
+- **Flow accounts:**
+  - "Account 1" is the Plus account, in Chrome profile "Browser 2". Use it first.
+  - "Account 2" is the free tier, in "Browser 1". Use it when account 1 runs out.
+  - Only one agent drives the browser at a time.
+- **Load time is not a priority**: about 16 s and 940 MB is OK. Content first, but don't make the
+  per-frame cost worse (section 6).
+- **After code work, every session:**
+  1. `rm -f public/_t.js`
+  2. Commit everything except `docs/review/`, ending the message with
+     `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`.
+  3. `git push origin main`
+  4. `vercel deploy --prod --yes`
+  5. Check the live hash: `curl -s https://project-americas.vercel.app/ | grep -o 'assets/main-[^"]*\.js'`
+     must equal `ls dist/assets | grep main-`.
+
+## 3. Reference images
+
+The 20 Gemini paintings are in `C:\Users\masfr\Downloads` as `Gemini_Generated_Image_pit1bl…*.jpeg` and
+`Gemini_Generated_Image_ptgrta…*.jpeg`, 10 of each. Gemini's notes are in
+`C:\Users\masfr\Downloads\Game Map Review & Generator Fix Notes.pdf`.
+
+**First task of Session 1:** look at each painting and copy it to `assets/refs/overhaul/` with a
+descriptive name. Then record the name list in part 9:
+
+| Name | Shows |
+|---|---|
+| `villa_dock.jpg` | villa with a boat dock |
+| `villa_street_fountain.jpg` | villa street with a fountain |
+| `nightclub_corner.jpg` | nightclub corner with neon |
+| `police_hq.jpg` | police HQ with helipad and lot |
+| `bank_plaza.jpg` | bank with dome and plaza |
+| `mall_vault.jpg` | mall with glass barrel vault |
+| `calle_vieja_block.jpg` | Calle Vieja mixed block |
+| `farmland.jpg` | farmland with ditches and barns |
+| `fuel_depot.jpg` | fuel depot with walls and pipes |
+| `causeway_marina.jpg` | causeway marina with riprap |
+| `beach_boardwalk_1.jpg`, `beach_boardwalk_2.jpg` | two boardwalk beaches |
+| `stadium.jpg` | stadium |
+| `runway.jpg` | runway |
+| `waterfront_villa_1.jpg` to `_3.jpg` | three waterfront villas |
+| `downtown_waterfront.jpg` | downtown waterfront |
+| `tower_helipad.jpg` | tower with helipad |
+| `beach_culdesac.jpg` | beach cul-de-sac |
+| `condo_pool_deck.jpg` | condo pool deck |
+| `villa_pools.jpg` | villa neighbourhood with pools |
+
+These files are local references and are never shipped (keep `assets/refs` out of `public/`).
+
+**What to copy and what not to copy from them:**
+- Copy: materials, how parts touch (deck around the pool, hedge along the lot line, coping on the
+  seawall), how dense the props are, and the colours.
+- Don't copy:
+  - their text (garbled bank names, "LANE 1");
+  - flags;
+  - grid-perfect umbrella rows;
+  - the planted circle in the villa cul-de-sac, which reads as a roundabout;
+  - pure straight grids.
+
+The original screenshots Gemini reviewed are in `docs/review/` (density, screens, map2 folders).
+
+## 4. Where things live in the code (read before changing anything)
+
+- **Generator:** `src/map/gen/city/`.
+  - `geo.ts` (583 lines): coast, islands, river, canals, lakes, marsh, farm fields.
+  - `streets.ts` (1593): district street networks.
+  - `highway.ts`: expressways.
+  - `blocks.ts` (1467): `populate()` places every building, lot, yard, pool, driveway, fence, hedge
+    and prop.
+  - `split.ts`: block splitting.
+  - `shapes.ts`, `roads.ts`, `index.ts`.
+- **Map data types:** `src/map/types.ts`.
+  - `Surface`: grass, dirt, concrete, plaza, parking, sand, water, asphalt, marsh, mangrove, crops,
+    shallows, shoal, pavers, gravel, slab, asphalt_old, boardwalk, wetsand, foam.
+  - `LotKind`, `Wall.kind`: fence, wall, barrier, hedge, chainlink.
+  - `PropType` (about 45 types, plus `decal` and `extra` with a sprite name).
+  - `RoofMaterial`, `Building`, `Entrance`.
+- **Geometry to drawing:**
+  - `src/map/build.ts` (1002 lines) turns map data into layered shapes. Walls are drawn at around
+    line 351 as flat coloured strips, which is part of why they look cheap. Water lots under 400 m²
+    become pools.
+  - `src/map/render.ts` bakes the ground into chunk `RenderTexture`s, so ground detail costs almost
+    nothing per frame.
+  - Also relevant: `views.ts` (sprites for props, roofs), `roof.ts`, `water.ts`, `art.ts`.
+- **Art pipeline:**
+  - Prompt packs live in `assets/prompts/<pack>.json`. `node tools/prompt.mjs <pack> <id>` prints the
+    full prompt: `STYLE_PREFIX` (painted sprites) or `PHOTO_PREFIX` (aerial-photo ground), plus the
+    asset prompt, the background rule and `NEGATIVE`.
+  - Raw downloads go to `assets/raw/<pack>/`. `node tools/process.mjs add <pack> <id> <files…>` does the
+    magenta key, trim, rotation and scale to 64 px/m, writes variants, and seam-blends textures.
+    `node tools/process.mjs choose <id> <n>` publishes to `public/assets/sprites/`.
+  - `tools/atlas.mjs` builds the atlas.
+  - The style bible is `docs/style.md`. Read sections 1–6 and 9.
+- **Map tools:**
+  - `npm run gen:map -- --force` regenerates `public/maps/city.json` (about 20 s).
+  - `npx tsx tools/preview-map.ts out.png x0 y0 x1 y1 ppm` renders any area to a PNG. Use it for
+    before/after shots without starting the game.
+  - Other checks: `npm run check:interiors`, `tools/check-roads.ts`.
+- **Gameplay systems that read the map**, so don't break them:
+  - pedestrian and police A* navigation (`src/game/nav.ts`);
+  - traffic lanes (`src/traffic/traffic.ts`);
+  - the police tree-cover check (`covered()` in `src/police/police.ts`, which uses tree, palm,
+    mangrove and gas-canopy radii);
+  - interiors (`planInterior`), whose doors must stay reachable;
+  - physics colliders for walls and props.
+- **Game in the browser:** the Vite dev server is the "seed" tab on localhost:5173, and `window.game` is
+  available. Step the game by hand with `window.sim(s)` (redefine it after each reload; wait about
+  30 s for the load).
+
+## 5. Art production rules for this overhaul
+
+### 5.1 Prompt formats (add these to `tools/prompt.mjs` in Session 1)
+
+There are four kinds of asset. Add the new kinds `strip` and `hero` next to `sprite` and `texture`.
+
+1. **Texture** (`kind: "texture"`, ground, 2K, 1:1):
+   - `PHOTO_PREFIX` + description + `BG_TEXTURE` + `NEGATIVE`.
+   - Always say the real size of the patch ("a 4 m by 4 m area of…"), so the scale matches 64 px/m.
+2. **Sprite** (`kind: "sprite"`, 1K, 1:1 or 16:9):
+   - `STYLE_PREFIX` + description + `BG_SPRITE` + `NEGATIVE`.
+   - Always give the real size ("a 3 m by 2 m pergola").
+3. **Strip** (`kind: "strip"`, edges that repeat along a line, 1K, 16:9). Use this text:
+   > `STYLE_PREFIX` A perfectly straight horizontal strip of {thing}, seen from directly above,
+   > running the full width of the image from the left edge to the right edge, {width} m wide and about
+   > {length} m long, centred vertically. The left and right ends must continue seamlessly into each
+   > other so the strip tiles endlessly. No end caps, no corners, no gaps. Magenta (#FF00FF) above and
+   > below the strip, nothing else in the image. `NEGATIVE`
+   - `process.mjs` crops it to the strip's bounding rows, blends the left and right ends together so it
+     tiles, and stores it at 64 px/m.
+   - **End caps and posts** are separate small sprites.
+4. **Hero roof** (`kind: "hero"`, landmark roofs, 2K, aspect closest to the footprint):
+   - `STYLE_PREFIX` + "the complete roof of {building}, {w} m by {h} m, seen straight down, filling the
+     whole frame edge to edge" + specific features + `NEGATIVE`.
+   - No magenta: the roof is cut to the footprint polygon by code.
+
+### 5.2 Style lock (keep 2.1 consistent)
+
+- **First batch of every session:** attach 2–3 of the matching Gemini references as Flow ingredients and
+  generate 2 test assets. Compare them with the existing sprites in the game (put both in the same
+  preview PNG) before running the rest.
+- Keep the palette from `docs/style.md` §4.
+- Light from the top-left, no cast shadows. The engine adds drop shadows.
+- Ask for 2 outputs per prompt. Keep the better one and note the other as a variant.
+
+### 5.3 Using the flow-artist agent
+
+- The agent is `.claude/agents/flow-artist.md`. Its default model is Nano Banana 3. **Tell it
+  "Model: Nano Banana 2.1" in every brief.**
+- Give it the exact prompts, the aspect ratio, the resolution, the file names and the target folder
+  (`assets/raw/<pack>/`).
+- Run it in the background **at the very start of the session**, so art arrives while you write code.
+- Split big lists into batches of about 20 prompts per brief.
+- If Flow's daily limit hits:
+  1. switch to account 2;
+  2. if account 2 also runs out, carry on with code using placeholder art (flat coloured shapes with
+     the right footprint);
+  3. list the missing prompts in part 9.
+
+### 5.4 Processing and naming
+
+- Packs for this overhaul: `ground3` (textures), `edges` (strips and caps), `yard` (lot props),
+  `water2`, `roofkit`, `commercial`, `landmark`, `farm2`.
+- Asset ids:
+  - `tex_<name>` for textures;
+  - `edge_<name>` for strips;
+  - `cap_<name>` for caps and posts;
+  - `prop_<name>` for props;
+  - `veg_<name>` for plants;
+  - `roof_<name>` for roof kit pieces;
+  - `hero_<name>` for hero roofs.
+- Run `process.mjs`, look at the variants, choose one and rebuild the atlas.
+- Check that a texture tiles by looking at the 2×2 preview `process.mjs` writes.
+
+### 5.5 Variation without more images
+
+Get variety from code before asking Flow for more images:
+
+- tint (stucco walls in 4 pastel tints, hedge greens ±10%);
+- random rotation for round things (plants, umbrellas);
+- mirroring;
+- scale ±10%;
+- combining parts (a pergola over a dining set, a cabana next to loungers).
+
+One good hedge strip used everywhere beats five average ones.
+
+### 5.6 The redo list
+
+Keep `assets/redo.md` as a table:
+
+| id | pack | model | grade | note |
+|---|---|---|---|---|
+
+- **model** is "NB2.1".
+- **grade** is A, B or C:
+  - A: looks as good as the Gemini references;
+  - B: fine in the game but softer;
+  - C: visibly worse: blurry, wrong angle, wrong scale, a seam, perspective.
+- Grade every asset once it has been seen **in the game**, not just in Flow.
+- **Never redo anything yourself.** The user decides when to redo C (and maybe B) assets with
+  Nano Banana 3.
+- At the end of each session, tell the user how many A, B and C assets there are.
+
+## 6. Engineering rules for the overhaul
+
+1. **Ground goes into the chunk bake.** Paving, decks, lawns, beds, driveways, strips and flat decals are
+   drawn into the baked ground chunks (`render.ts`), not as live sprites. Only things that stand up get
+   sprites: plants, furniture, vehicles, roof equipment.
+2. **Textured strips along lines.** Add a "strip along polyline" draw to `build.ts` and the renderer.
+   It repeats an `edge_*` texture along a line with mitred joins at corners and puts a cap sprite at each
+   open end. Use it for hedges, walls, fences, curbs, pool coping, seawalls, riprap, field edges and
+   ditches.
+3. **Shapes from offsets.** Pool deck = the pool outline offset outward by 1.2–3 m (travertine), plus
+   a coping strip on the pool edge. Patios, paths and garden beds are offsets or strips of the lot plan.
+   Keep the `geom.ts` helpers and add `offsetPoly` if it's missing.
+4. **Natural outlines.** Coasts, islands, ponds and lakes go through domain-warped noise (2–3 octaves,
+   amplitude scaled to the size of the shape) before their shallows rings are made. They must stay
+   simple polygons, and roads, bridges and buildings must still fit. Re-run the road checks.
+5. **Gameplay stays correct.**
+   - Hedges, walls and fences keep physics colliders and block navigation.
+   - Driveways, paths and gates must leave every entrance reachable from the street on foot, and every
+     garage reachable by car.
+   - Low things (loungers, beds, planters under 0.5 m) don't block cars visually, but they do have
+     small colliders.
+   - Big trees count for `covered()`.
+   - Run `npm run check:interiors` and `tools/check-roads.ts` after every generator change.
+6. **Per-frame cost.**
+   - Count the live sprites in view at the busiest spots (downtown, villa streets, beach) before and
+     after each session.
+   - Keep the frame time in the same range, and cull or merge if it gets worse.
+   - Load time may grow.
+7. **New checks script: `tools/check-detail.ts`**, added in Session 1 and grown each session. It prints
+   counts and flags rule breaks:
+   - a pad, parking area or yard with no driveway reaching a road;
+   - a pool with no deck;
+   - a dock or pier with no boat within 10 m (most of them should have one);
+   - a lot boundary between two private lots with no hedge, wall or fence;
+   - a bare grass area over 600 m² inside a block with nothing in it;
+   - a perfectly axis-aligned water or pond rectangle;
+   - a road dead end with no turning circle;
+   - a landmark building using the generic roof.
+
+   The target is 0 breaks in the districts the session covered.
+8. **Before/after shots.**
+   - Keep a fixed camera list in `tools/detail-shots.json`: one spot for each of the 20 references,
+     plus downtown, a suburb street, Calle Vieja, the beach and the marsh.
+   - At the start and end of each session, render them with `preview-map.ts`, and in the game for the
+     5 most important ones.
+   - Save them in `docs/review/detail/sN-before/` and `docs/review/detail/sN-after/`.
+   - Send the user the side-by-side pairs with SendUserFile, and offer them for review in Gemini.
+9. **Determinism.** Everything is seeded by the map seed, so the same map always looks the same.
+
+---
+
+## 7. Sessions
+
+Each session has the same shape:
+
+1. Start the art batch in the background (flow-artist, Nano Banana 2.1).
+2. Take the before shots.
+3. Write the code with placeholder art.
+4. Drop in the real art as it arrives.
+5. Run the checks.
+6. Take the after shots.
+7. Grade the art in the redo list.
+8. Commit and deploy.
+9. Report to the user.
+
+Sizes in the lists are real-world metres. "×2" means two variants are worth keeping.
+
+### Session 1 — Ground, edges, houses and villas (the biggest part of the map)
+
+**Code**
+1. Add the prompt kinds `strip` and `hero` to `prompt.mjs`, and strip processing to `process.mjs`.
+2. Add the strip-along-polyline renderer and cap sprites (rule 6.2). Switch every existing `Wall` from a
+   flat coloured strip to the textured strip:
+   - hedge → `edge_hedge_box` or `edge_hedge_ficus`;
+   - wall → `edge_wall_stucco`, tinted;
+   - fence → `edge_fence_wood`;
+   - chainlink → `edge_chainlink`.
+3. Write the **lot planner** for house and villa lots in `blocks.ts`. Every lot is zoned in order:
+   - **Frontage:**
+     - lawn strip or front garden;
+     - a footpath from the sidewalk to the front door (stepping stones, pavers or concrete);
+     - a driveway from the garage door to the street, always connected, with brick, concrete or
+       pavers by district;
+     - a gate in the street wall or hedge where the path and the drive cross it.
+   - **Lot lines:**
+     - side and back boundaries get a hedge, a stucco wall or a wood fence by district (villas mostly
+       hedges and walls, suburbs fences and hedges);
+     - no more thin dark lines.
+   - **Back yard:**
+     - patio slab by the back door;
+     - a pool, if present, gets a travertine deck (offset 1.2–3 m) with coping, 2–6 loungers along the
+       deck's long side, an umbrella or shade sail, and the pool equipment pad by the side fence;
+     - add 1–3 of: pergola with dining set, outdoor kitchen, hot tub, fire pit circle, playset or
+       trampoline, garden shed, raised beds, hammock between two palms;
+     - mulch and flower beds along the house walls and lot edges;
+     - trees and palms in the corners.
+   - **Side yards:** AC units, bins, a narrow gravel or grass strip.
+
+   Weight by district:
+   - villas and the key: big decks, cabanas, fountains, gates;
+   - leafy suburbs: playsets, sheds, fences;
+   - grove district: fruit trees;
+   - Calle Vieja: tiled courtyards, potted plants.
+4. **Block centres.** When the space between back fences inside a block is over 600 m², fill it with one
+   of these templates, chosen by district and seed:
+   - shared pocket park (paths, benches, trees, a small playground);
+   - tree grove;
+   - backyard pool cluster (split into the neighbours' yards);
+   - community garden (raised beds, shed);
+   - pedestrian cut-through path linking two streets.
+5. **Turning circles.** Rounded cul-de-sac bulbs at every dead end: an asphalt circle with a curb strip.
+   A landscaped island is allowed only when the bulb is over 22 m across. It's a planted bed, not a
+   roundabout: no circulating lane markings, and traffic just U-turns. If in doubt, leave it plain.
+6. **Soft lawn edges.** Lawns meet paving through a curb or edging strip, never a raw texture edge. Grass
+   gets a subtle mowing-stripe variant and darker patches under trees (a bake-time decal).
+7. Write `tools/check-detail.ts` with the first rules (driveway, pool deck, lot lines, empty centres,
+   dead ends) and `tools/detail-shots.json`.
+
+**Art (Nano Banana 2.1)**
+
+Textures, pack `ground3`, 2K, `PHOTO_PREFIX`:
+
+| id | prompt body |
+|---|---|
+| `tex_travertine` | A 4 m by 4 m area of ivory travertine pool-deck pavers in a French pattern (mixed rectangles and squares 40–60 cm), soft honed surface, small natural pits, thin pale grout lines, slight warm colour variation. |
+| `tex_brick_drive` | A 4 m by 4 m area of red-brown clay brick driveway pavers in a herringbone pattern, sand-filled joints, light tyre wear in two faint bands. |
+| `tex_paver_drive` | A 4 m by 4 m area of grey and tan concrete driveway pavers in a random ashlar pattern, sand joints, a few oil spots. |
+| `tex_cobble` | A 4 m by 4 m area of old warm-grey granite cobblestones about 12 cm, rounded tops, dark joints with a little moss, Old Havana courtyard feel. |
+| `tex_terracotta_tile` | A 4 m by 4 m area of square terracotta courtyard floor tiles 30 cm, hand-made colour variation, cream grout, light wear. |
+| `tex_mulch` | A 4 m by 4 m patch of dark red-brown shredded hardwood mulch garden bed, even coverage, a few tiny weeds. |
+| `tex_flowerbed` | A 4 m by 4 m planted flower bed seen from above: low dense tropical bedding plants (pink impatiens, purple and yellow lantana, red pentas) in loose drifts on dark mulch. |
+| `tex_lawn_stripe` | An 8 m by 8 m lush St. Augustine lawn freshly mowed with broad alternating light and dark stripes running across the frame, even coverage. |
+| `tex_lawn_dry` | An 8 m by 8 m patchy sun-dried lawn: green grass with straw-coloured dry patches and a little sandy soil showing, even coverage. |
+| `tex_groundcover` | A 6 m by 6 m area of dense tropical ground cover (asiatic jasmine and liriope) under trees, dark glossy greens with fallen leaves. |
+| `tex_deck_wood` | A 4 m by 4 m outdoor deck of weathered teak-coloured hardwood boards 14 cm wide running across the frame, thin gaps, visible screws in rows. |
+| `tex_stepping` | A 4 m by 4 m area of lawn with irregular natural flagstone stepping stones in a loose path across it. |
+
+Strips, pack `edges`, 1K, 16:9, strip format:
+
+| id | thing / width / length |
+|---|---|
+| `edge_hedge_box` | a clipped dense boxwood-style hedge with a flat top, rich green, slightly irregular leafy edges / 1.0 m / 8 m |
+| `edge_hedge_ficus` | a tall clipped ficus privacy hedge, glossy dark green small leaves, flat top / 1.4 m / 8 m |
+| `edge_hedge_flower` | an informal flowering bougainvillea hedge, green with magenta and orange flowers spilling over / 1.3 m / 8 m |
+| `edge_wall_stucco` | the flat top of a low white stucco garden wall with a slightly wider smooth concrete cap (paint it near-white so code can tint it) / 0.35 m / 8 m |
+| `edge_wall_coral` | the top of a rough coral-stone garden wall with a flat cap stone / 0.45 m / 8 m |
+| `edge_fence_wood` | a privacy fence of vertical cedar boards seen from directly above (only the top edges of the boards and the top rail visible) / 0.15 m / 8 m |
+| `edge_fence_alu` | a black aluminium pool safety fence seen from directly above: a thin top rail with picket tops / 0.08 m / 8 m |
+| `edge_chainlink` | a galvanised chain-link fence seen from directly above: a thin top rail with a faint mesh line / 0.06 m / 8 m |
+| `edge_curb` | a light grey concrete street curb with a gutter: the narrow curb top and the slightly darker sloped gutter / 0.6 m / 8 m |
+| `edge_coping` | travertine bullnose pool coping stones 30 cm wide in a row with thin grout joints / 0.3 m / 6 m |
+| `edge_edging` | garden bed edging of red clay bricks laid end to end in a slightly curved bed line / 0.12 m / 6 m |
+| `edge_bed_strip` | a narrow planted border along a house wall: mulch with clipped shrubs and small flowering plants / 1.0 m / 8 m |
+
+Caps, posts and gates, pack `edges`, 1K, 1:1 sprites:
+
+| id | prompt body |
+|---|---|
+| `cap_pier_stucco` | a square white stucco gate pier 0.6 m with a pyramid concrete cap |
+| `cap_pier_coral` | a square coral-stone gate pier 0.6 m with a flat cap |
+| `cap_hedge_end` | the rounded end of a clipped green hedge, 1.2 m wide |
+| `cap_gate_drive` | a closed black wrought-iron double driveway gate 4 m wide seen from directly above (thin bars and a top rail only) |
+| `cap_gate_walk` | a closed black wrought-iron pedestrian gate 1.2 m |
+| `cap_post_wood` | a square wooden fence post top 12 cm |
+
+Yard props, pack `yard`, 1K sprites (size in brackets):
+
+| id | prompt body |
+|---|---|
+| `prop_pergola` | a white wooden pergola with flat slatted roof beams partly covered by a green flowering vine, a teak outdoor dining table with 6 chairs visible through the slats (4 × 3 m) |
+| `prop_cabana` | a poolside cabana with a cream canvas peaked roof seen from above, tie-backs, a cushion daybed edge showing (3 × 3 m) |
+| `prop_outdoor_kitchen` | an L-shaped outdoor kitchen island with a stone counter, a stainless grill, sink and two bar stools (3 × 2 m) |
+| `prop_hot_tub` | a round in-ground spa with turquoise bubbling water and a travertine rim (2.4 m) |
+| `prop_fire_pit` | a round stone fire pit with ash and logs, four cushioned lounge chairs around it on pavers (4 m) |
+| `prop_lounger_pair` | two white sun loungers with teal cushions side by side, a small side table between them (2 × 2 m) |
+| `prop_umbrella_patio` | an open square patio umbrella in cream canvas seen from directly above (2.7 m) |
+| `prop_umbrella_patio_teal` | the same umbrella in teal and white stripes (2.7 m) |
+| `prop_shade_sail` | a triangular off-white shade sail stretched between three posts (5 m) |
+| `prop_outdoor_sofa` | a wicker outdoor sofa set: an L sofa, two chairs and a coffee table with cushions (3.5 × 3 m) |
+| `prop_pool_equip` | a pool equipment pad: a pump, a round blue filter tank, a heater box and pipes on a small concrete slab (1.5 × 1 m) |
+| `prop_playset` | a backyard wooden swing set and slide fort with a green canopy roof (4 × 3 m) |
+| `prop_raised_beds` | three raised wooden vegetable beds with leafy crops, tomatoes on stakes (3 × 2.5 m) |
+| `prop_hammock` | a striped rope hammock hanging between two short posts (3.5 m) |
+| `prop_kayak_rack` | two kayaks (yellow and red) on a wooden rack (3.5 × 1 m) |
+| `prop_potted_palm` | a large terracotta pot with a small areca palm (1.2 m) |
+| `prop_pot_cluster` | a cluster of 4 glazed pots with tropical plants of different sizes (1.5 m) |
+| `prop_birdbath` | a round stone birdbath with water (0.7 m) |
+| `prop_koi_pond` | a small kidney-shaped garden pond with lily pads, two orange koi and a stone rim (3 × 2 m) |
+| `prop_golf_cart` | a white golf cart with a canopy roof, facing up (2.4 × 1.2 m) |
+| `prop_ac_pair` | two residential AC condenser units side by side with fan grilles (1.6 × 0.8 m) |
+| `prop_sandbox` | a small square kids' sandbox with toys (1.8 m) |
+
+Plants, pack `yard`, 1K sprites:
+
+| id | prompt body |
+|---|---|
+| `veg_foxtail_palm` | a foxtail palm crown seen from directly above, bushy plume fronds (4 m) |
+| `veg_travelers_palm` | a traveler's palm fan seen from above, broad paddle leaves in a flat fan (4 m) |
+| `veg_frangipani` | a frangipani tree canopy with clusters of white and yellow flowers (4 m) |
+| `veg_mango` | a dense mango tree canopy, dark green with a few orange fruits (6 m) |
+| `veg_citrus` | a small round citrus tree with oranges (3 m) |
+| `veg_bird_paradise` | a clump of bird-of-paradise plants, big paddle leaves and orange flowers (1.8 m) |
+| `veg_agave` | a blue-grey agave rosette (1.2 m) |
+| `veg_fern` | a lush boston fern clump (1.2 m) |
+| `veg_saw_palmetto` | a low saw palmetto clump with spiky green fan fronds (2.5 m) |
+| `veg_ornamental_grass` | a clump of pink muhly grass (1.2 m) |
+
+That's 12 textures + 12 strips + 6 caps + 22 props + 10 plants = **62 prompts, about 124 images**.
+If the daily cap runs out, do the strips and textures first: they change the most pixels.
+
+**Done when:**
+- every house and villa lot in the suburbs, villas, the key and the grove has a connected driveway,
+  textured lot lines and a pool deck where there's a pool;
+- block centres are filled;
+- dead ends have turning circles;
+- `check-detail` shows 0 breaks for those rules in those districts;
+- the after shots of `villa_pools`, `villa_street_fountain`, `beach_culdesac` and the waterfront
+  villas read close to the references.
+
+### Session 2 — Water edges, beaches, docks and boats
+
+**Code**
+1. **Noise-warped outlines** for every bay island, pond, lake and marsh pond (rule 6.4). Give the islands
+   different silhouettes: one long and bent, one with a lagoon notch, one lobed. Remove the stray square
+   islet east of the southern oval island, or reshape it into a proper key.
+2. **Shoreline kits.** Every land–water edge is classified and dressed:
+   - **Seawall** (urban, villas): a concrete cap strip along the edge, with water stains.
+   - **Riprap** (causeways, bridges, port, exposed points): a rock strip.
+   - **Natural**: mangrove fringe or sand with wrack.
+   - **Beach**: see step 4.
+
+   Bridges get parapet strips where the road leaves the land.
+3. **Docks and marinas.**
+   - Every waterfront villa with a seawall gets a private dock: a straight walk from the yard to a T or
+     L head, with a boat on a lift or moored alongside about 70% of the time.
+   - Causeway and marina spots get finger piers (a main walk with fingers every 4 m) with boats in about
+     60% of the slips, linked to the sidewalk by a footpath.
+   - Add fuel docks at 2 marinas.
+4. **Beach.**
+   - Vary the sand width along the barrier island with a noise offset, with 3–5 gentle headlands or
+     coves.
+   - A dune strip with dune grass between the beach and the street, with boardwalk crossovers every
+     150–250 m.
+   - 2–3 fishing piers and 4–6 rock groins.
+   - Umbrellas, towels and chairs in **loose clusters** around access points, thinning out away from
+     them; never in rows.
+   - Lifeguard towers every 250 m or so.
+   - A wet-sand band and foam already exist; keep them.
+5. **The middle causeway island:** finish its road across to the beach island as a full marina causeway
+   (preferred), or end it at a harbour loop with a boatyard, a lighthouse park and a marina. Pick the one
+   that fits the road network; no dead end into a lawn.
+6. **Boats on the water.** Anchored boats in the bay near marinas and off the beach. They're static props
+   unless the boats system already supports them.
+7. Extend `check-detail`: docks without boats, shore edges without a kit, axis-aligned ponds.
+
+**Art (Nano Banana 2.1)**
+
+Textures, pack `water2`, 2K: `tex_riprap` (granite boulders 0.5–1.2 m, grey and tan, wet lower
+edges), `tex_boat_ramp` (grooved concrete ramp with algae lines), `tex_dune` (sand with sparse dune
+grass and sea-oats tufts).
+
+Strips, 1K 16:9:
+- `edge_seawall`: a concrete seawall cap 0.6 m with dark water staining on the outer edge;
+- `edge_riprap`: a rock revetment 3 m, boulders, with the waterline on one side;
+- `edge_wrack`: a beach wrack line 0.8 m, seaweed and shells on sand;
+- `edge_parapet`: a bridge parapet top 0.5 m, concrete with drain slots;
+- `edge_dune_fence`: a sand fence 0.1 m, slatted wood and wire;
+- `edge_dock_plank`: a timber dock walk 2 m, boards across with pilings at the edges every 3 m.
+
+Sprites:
+- dock pieces: `prop_dock_t` (T head 6 × 3 m), `prop_dock_finger` (finger pier 8 × 1 m with cleats),
+  `prop_piling` (0.3 m), `prop_boat_lift` (lift frame 4 × 3 m);
+- boats, facing up, white hulls:
+  - `prop_boat_console` (centre console 7 m);
+  - `prop_boat_cruiser` (cabin cruiser 11 m);
+  - `prop_boat_sail` (sailboat 9 m, sails furled);
+  - `prop_boat_yacht` (motor yacht 22 m, **2K**);
+  - `prop_boat_pontoon` (pontoon 7 m with canopy);
+  - `prop_jetski` (3 m);
+  - `prop_kayak_single` (3 m);
+  - `prop_boat_fishing` (shrimp or fishing boat 14 m);
+- `prop_buoy` (mooring buoy), `prop_channel_marker` (red and green post markers);
+- `prop_pier_end` (fishing pier end platform with benches 10 × 8 m), `prop_dune_crossover` (boardwalk
+  steps over a dune 3 × 12 m);
+- `prop_beach_chairs` (rental chairs and an umbrella stack), `prop_beach_cabana` (white cabana with a
+  daybed), `prop_beach_mat` (roll-out access mat);
+- `prop_lighthouse` (white and red lighthouse top 6 m, round gallery), `prop_fuel_dock` (fuel pumps
+  on a pier 2 × 2 m).
+
+About **33 prompts**.
+
+**Done when:**
+- no pill-shaped islands or rectangular ponds remain;
+- every shore edge has a kit;
+- most docks have boats;
+- the middle causeway has a destination;
+- the beach is wavy with piers and groins;
+- the after shots match `causeway_marina`, the two beach boardwalks, `waterfront_villa_*` and
+  `villa_dock`.
+
+### Session 3 — Shops, apartments, industry, and every roof
+
+**Code**
+1. **Lot planners for the other building types:**
+   - **Shops and restaurants:** front sidewalk dressing (awnings in district colours, café sets on the
+     sidewalk, planters, bike racks); a rear service alley or yard with dumpsters in a walled enclosure,
+     grease bins, AC units and a delivery van; a parking lot linked to the road, with striped stalls,
+     tree islands every 8–10 stalls, cart corrals and light poles.
+   - **Apartments and condos:** a courtyard or pool deck (reuse the Session 1 deck), barbecue pavilion,
+     playground, dog run, covered parking rows, mailbox kiosk, gated entry.
+   - **Offices and towers:** an entry plaza (pavers, planters, benches, a fountain or water feature),
+     a drop-off loop (not circular), a garage ramp.
+   - **Industrial and warehouses:** loading dock bays with truck positions and dock bumpers, a truck
+     apron, pallet stacks, propane cages, a generator, transformer pads, chain-link around storage, a
+     guard booth at the gate.
+   - **Gas stations:** they exist; add an air and vacuum pad, a propane cage, an ice box.
+2. **Roof dressing kit.** Every non-landmark roof gets placed equipment by size and type:
+   - HVAC packages in rows with service paths;
+   - exhaust fans, vents, a roof hatch;
+   - a stair or elevator bulkhead on 4+ floors;
+   - water tanks on older buildings;
+   - solar arrays aligned to the roof edges on houses and warehouses;
+   - satellite dishes on apartments;
+   - parapet strips on flat roofs;
+   - rooftop pool decks and gardens on some condos and hotels (`condo_pool_deck` reference);
+   - helipads on the tallest towers (they exist; check the look against `tower_helipad`).
+3. Nightlife: neon strips along the nightclub façade roof edges (glow at night if lighting supports it),
+   string lights over courtyard decks, valet drop-off lanes.
+4. Calle Vieja: rear service alleys, cobbled courtyards, curbed pocket parks, rounded curbs at corners.
+5. Extend `check-detail`: parking lots without stalls or islands, roofs without equipment, shops without
+   a service side.
+
+**Art (Nano Banana 2.1)**
+
+Roof kit, pack `roofkit`, 1K sprites:
+- HVAC units (small 1.5 m, large package 3 × 2 m, a rooftop unit row);
+- exhaust fan, vent cluster, roof hatch;
+- stair bulkhead (3 × 4 m), elevator overrun;
+- wooden water tank (3 m);
+- solar panel block (4 × 2 m, tileable in a row);
+- satellite dish cluster;
+- cooling tower (4 m);
+- skylight row;
+- rooftop garden planter block;
+- rooftop pool deck furniture set;
+- antenna mast;
+- a parapet strip and a gravel-stop strip (strips).
+
+Commercial, pack `commercial`, 1K sprites:
+- awning tops in 4 colours (striped canvas, 4 × 1.5 m);
+- outdoor dining terrace (6 tables with umbrellas, 6 × 4 m);
+- dumpster enclosure (walled, gate, 4 × 3 m);
+- grease bin, delivery van (facing up), box truck (facing up);
+- cart corral, EV charger pair;
+- parking tree island (planter with palm, 2 × 5 m);
+- bus shelter, mailbox kiosk;
+- covered parking canopy row (strip);
+- playground set, dog run with agility parts;
+- BBQ pavilion (6 × 4 m);
+- loading dock bumpers and door edge (strip);
+- propane cage, generator, transformer pad, guard booth;
+- string lights (strip of bulbs on wire), neon roof-edge strip in pink and in teal (strips).
+
+About **40 prompts**.
+
+**Done when:** the shop, apartment and industrial districts pass `check-detail`, no generic bare roof is
+left, and the after shots of `calle_vieja_block`, `nightclub_corner`, `downtown_waterfront` and
+`condo_pool_deck` read close to the references.
+
+### Session 4 — Landmark set pieces
+
+**Code**
+1. A hand-authored layout for each landmark, as a data file per landmark
+   (`src/map/gen/city/landmarks/<id>.ts`). Each one gives the footprint, the hero roof, the ground plan
+   (plazas, lots, beds, walls, fences, props) and the entrances, placed relative to the building and
+   rotated to fit its lot.
+2. Landmarks and what each needs:
+   - **Mall:** glass barrel-vault atrium hero roof, loading docks at the back, striped lot with palm
+     islands, a walkway from the cul-de-sac.
+   - **Bank (midtown):** limestone roof trim with a domed skylight, a stone forecourt plaza, a
+     drive-through canopy, a curbed fountain park, an armoured-van bay.
+   - **Police HQ (and the 4 stations):**
+     - the HQ gets a rooftop helipad with lights, an antenna mast, and a fenced striped patrol lot full
+       of cruisers;
+     - the stations get a smaller kit.
+     - Tie the helipad into the police helicopter if it's cheap: the heli could take off from there.
+   - **Nightclubs:** neon roofs, courtyard decks, a valet lane.
+   - **Fuel depot:** tank tops, concrete containment walls, pipe racks with catwalks between the tank
+     groups, a tanker loading bay, hazard-painted aprons.
+   - **Hospitals (2):** a roof helipad, an ambulance bay canopy.
+   - **Airport terminal:** check against `runway.jpg`; add jet-bridge roofs and an apron.
+   - **Stadium:** the roof sprite exists; check the plaza and the parking.
+   - **City hall or courthouse:** a plaza with a fountain.
+   - **Cathedral or old church** in Calle Vieja.
+   - **Cruise or ferry terminal** at the port.
+   - **One big hotel pool complex** on the resort strip.
+3. Extend `check-detail`: landmarks without a hero roof.
+
+**Art (Nano Banana 2.1, hero roofs at 2K)**
+
+One hero roof per landmark, sized to its footprint (read the footprint from the map first):
+`hero_mall`, `hero_bank`, `hero_police_hq`, `hero_police_station`, `hero_hospital`, `hero_terminal`,
+`hero_city_hall`, `hero_cathedral`, `hero_cruise_terminal`, `hero_hotel_resort`, `hero_nightclub_1`,
+`hero_nightclub_2`.
+
+Plus sprites:
+- fuel tank top (white, 20 m, with a roof ladder and a vent);
+- pipe rack segment (strip);
+- catwalk segment (strip);
+- tanker truck (facing up);
+- drive-through canopy;
+- helipad with lights (`H` markings are allowed: they're symbols, not text);
+- ambulance canopy;
+- armoured van;
+- jet bridge.
+
+About **22 prompts**.
+
+**Done when:** each landmark is recognisable from above without a label, and the after shots match
+`mall_vault`, `bank_plaza`, `police_hq`, `fuel_depot` and `stadium`.
+
+### Session 5 — Farms, marsh and the outer map
+
+**Code**
+1. **Fields.**
+   - Split big crop areas into parcels of different sizes and slightly different row angles.
+   - Crop types: vegetables, sugarcane, citrus grove rows, tomato stakes, fallow, pasture.
+   - Parcels are separated by dirt tracks and irrigation ditches, with hedgerows or tree lines on some
+     edges.
+   - Farmsteads get a driveway apron to the road, a barn and yard, silos, sheds, a tractor and a truck,
+     with a fence around the house.
+2. **Marsh.** Natural pond outlines (Session 2 noise), soft blending between marsh tones instead of one
+   sine stripe, tree islands (hammocks), boardwalk trails.
+3. **Places worth visiting at the edges:**
+   - an airboat dock and swamp tour shack;
+   - a fishing camp with stilt cabins;
+   - a highway rest stop;
+   - an RV park;
+   - a junkyard;
+   - a radio tower;
+   - a roadside fruit stand;
+   - marina slips on the mid-bay islands;
+   - an abandoned motel.
+
+   They're map dressing now, and can become mission spots later.
+4. Fill the empty ocean strip on the east with something:
+   - offshore reef shallows (texture);
+   - a few anchored ships, a buoy line, a sandbar island;
+   - or bring the map frame in.
+
+   **Ask the user** which one before doing it.
+5. Extend `check-detail`: fields without tracks, farmyards without a road link.
+
+**Art (Nano Banana 2.1)**
+
+Textures, 2K:
+- `tex_sugarcane`;
+- `tex_citrus_rows` (rows of round citrus trees on sandy soil);
+- `tex_tomato_rows`;
+- `tex_pasture`;
+- `tex_fallow` (ploughed soil);
+- `tex_marsh_open` (sawgrass prairie, lighter);
+- `tex_reef` (shallow turquoise water over coral and sand).
+
+Strips:
+- `edge_ditch` (an irrigation ditch 2 m, water with grassy banks);
+- `edge_dirt_track` (a farm track 3 m, two wheel ruts with grass in the middle);
+- `edge_hedgerow` (a tree line hedge 3 m);
+- `edge_boardwalk_marsh` (a narrow boardwalk 1.5 m).
+
+Sprites:
+- barn roof (corrugated metal 20 × 12 m);
+- grain silos pair;
+- greenhouse row (strip or sprite);
+- chicken coop;
+- cattle group;
+- fruit stand with a tent;
+- airboat (facing up);
+- swamp shack on stilts;
+- stilt cabin;
+- RV, RV hookup pad;
+- junk car pile;
+- radio tower base;
+- rest stop pavilion;
+- abandoned motel roof (worn).
+
+About **30 prompts**.
+
+**Done when:** the farmland and marsh after shots read like `farmland.jpg`, and the outer edges each have
+at least one place worth exploring.
+
+---
+
+## 8. What to tell the user at the end of each session
+
+- What changed, with 3–5 before/after pairs sent as files.
+- `check-detail` numbers, before and after.
+- Art produced: how many prompts, and the A, B and C grades from `assets/redo.md`.
+- What didn't get done, and what the next session will start with.
+- End with one question and choices, for example "Next session: continue with Session N+1, or fix
+  something here first?"
+
+## 9. Progress log (each session updates this)
+
+- [ ] Session 1 — Ground, edges, houses and villas
+- [ ] Session 2 — Water edges, beaches, docks and boats
+- [ ] Session 3 — Shops, apartments, industry, roofs
+- [ ] Session 4 — Landmark set pieces
+- [ ] Session 5 — Farms, marsh, outer map
+
+Reference file names (filled in by Session 1):
+
+Notes and leftovers:
