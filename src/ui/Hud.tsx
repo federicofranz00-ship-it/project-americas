@@ -85,6 +85,7 @@ export function Stars({ w }: { w: WantedHud }) {
           ★
         </span>
       ))}
+      {w.status && <div class="wanted-status">{w.status}</div>}
       {w.arrest > 0 && (
         <div class="arrest">
           <i style={{ width: `${w.arrest * 100}%` }} />

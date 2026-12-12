@@ -31,9 +31,13 @@ function budget(game: Game): boolean {
   return true;
 }
 
+/** Planning for someone who breaks locked doors down (police): locked leaves don't block. */
+let breaker = false;
+
 /** Door leaves that are locked (they block like walls). */
 function lockedLeaves(game: Game): Set<Body> {
   const out = new Set<Body>();
+  if (breaker) return out;
   for (const inst of game.interiors?.instances() ?? []) for (const l of inst.leaves) if (l.locked) out.add(l.body);
   return out;
 }
@@ -166,7 +170,16 @@ function lineFree(g: Grid, a: number, b: number): boolean {
  * A walking route from `from` to `to` (world points after the start), or null when there is none
  * nearby. With `near` the goal may be any free cell within that many meters of `to`.
  */
-export function findPath(game: Game, from: Vec, to: Vec, near = 1.5): Vec[] | null {
+export function findPath(game: Game, from: Vec, to: Vec, near = 1.5, breakDoors = false): Vec[] | null {
+  breaker = breakDoors;
+  try {
+    return plan(game, from, to, near);
+  } finally {
+    breaker = false;
+  }
+}
+
+function plan(game: Game, from: Vec, to: Vec, near: number): Vec[] | null {
   const m = 10;
   let x0 = Math.min(from[0], to[0]) - m, y0 = Math.min(from[1], to[1]) - m;
   let x1 = Math.max(from[0], to[0]) + m, y1 = Math.max(from[1], to[1]) + m;
@@ -336,7 +349,7 @@ export class Walker {
     this.routes.delete(e);
   }
 
-  toward(e: Entity, P: Vec, goal: Vec, dt: number, arrive = 0.35): Vec | null {
+  toward(e: Entity, P: Vec, goal: Vec, dt: number, arrive = 0.35, breakDoors = false): Vec | null {
     const d = Math.hypot(goal[0] - P[0], goal[1] - P[1]);
     if (d < arrive) return null;
     let r = this.routes.get(e);
@@ -356,7 +369,7 @@ export class Walker {
     if (replan && r.failT <= 0 && budget(this.game)) {
       if (r.path && corridorClear(this.game, P, goal)) r.path = null;
       else {
-        r.path = findPath(this.game, P, goal);
+        r.path = findPath(this.game, P, goal, 1.5, breakDoors);
         r.i = 0;
         r.t = 0;
         r.stuckT = 0;

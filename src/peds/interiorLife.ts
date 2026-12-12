@@ -213,7 +213,7 @@ export class InteriorLife {
       else if (Math.random() < 0.7) this.moveTo(pd, L, pop, P);
     }
     // new customers walk in from the street to keep the place about as busy as it opened
-    if (!COME_GO.has(inst.b.type) || inst.level !== 0 || pop.visitors === 0 || total >= MAX_ALL) return;
+    if (!COME_GO.has(inst.b.type) || inst.level !== 0 || pop.visitors === 0 || total >= MAX_ALL || this.peds.cordoned.has(inst.b.id)) return;
     pop.arriveT -= dt;
     if (pop.arriveT > 0) return;
     pop.arriveT = rnd(12, 35);

@@ -165,6 +165,8 @@ export class Peds {
   /** Witness calls that got through (Step 10 turns these into police response). */
   readonly reports: { p: Vec; t: number; kind: string }[] = [];
   onPoliceCalled: ((p: Vec, kind: string) => void) | null = null;
+  /** Buildings taped off by the police: nobody walks in, nobody comes out of the street door. */
+  readonly cordoned = new Set<string>();
   /** Every crime the player commits (the police check whether an officer or a camera saw it). */
   onCrime: ((kind: string, p: Vec, sev: number) => void) | null = null;
   /** The player aims at someone: the robbery module takes over clerks (returns true). */
@@ -281,7 +283,7 @@ export class Peds {
     const cx = Math.floor(p[0] / 40), cy = Math.floor(p[1] / 40);
     for (let i = -n; i <= n; i++)
       for (let j = -n; j <= n; j++)
-        for (const d of this.doorGrid.get(`${cx + i},${cy + j}`) ?? []) if (dist(d.out, p) < r && (!filter || filter(d))) out.push(d);
+        for (const d of this.doorGrid.get(`${cx + i},${cy + j}`) ?? []) if (dist(d.out, p) < r && !this.cordoned.has(d.b.id) && (!filter || filter(d))) out.push(d);
     return out;
   }
 
@@ -698,7 +700,8 @@ export class Peds {
         pd.callT += dt;
         if (pd.callT >= pd.callTotal) {
           this.endCall(pd);
-          this.policeCalled(P, pd.saw ?? 'witness');
+          // (they tell the police where it happened, not where they are standing)
+          this.policeCalled(pd.threat ?? P, pd.saw ?? 'witness');
           this.calm(pd);
         }
         return;

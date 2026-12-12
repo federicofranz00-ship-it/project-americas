@@ -69,6 +69,8 @@ export interface WantedHud {
   search: boolean;
   /** Arrest in progress, 0..1. */
   arrest: number;
+  /** What the police are doing (pursuit, investigating, building surrounded…). */
+  status?: string;
 }
 
 export interface RadioHud {
