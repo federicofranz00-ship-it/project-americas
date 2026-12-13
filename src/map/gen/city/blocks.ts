@@ -418,6 +418,8 @@ export function populate(data: MapData, net: Net, seed: number, areas: Areas): v
       // the porte-cochère: a valet stand at the door, cars waiting at the kerb
       prop('extra', F(b, 0, -14), Math.atan2(b.t[1], b.t[0]), { sp: 'valet_stand' });
       for (const u of [-9, 9]) prop('parked_car', F(b, u, -14.5), Math.atan2(b.t[1], b.t[0]));
+      // and a pair of the hotel's golf carts beside the door (Session 6 leftovers)
+      for (const u of [-15, -16.6]) prop('extra', F(b, u, -12.5), Math.atan2(b.n[1], b.n[0]) + Math.PI / 2, { sp: 'golf_cart' });
       addLot(deck.poly, 'generic', 'travertine');
       // a kidney pool: an ellipse pinched in the middle
       const pool: Vec[] = [];
@@ -653,7 +655,9 @@ export function populate(data: MapData, net: Net, seed: number, areas: Areas): v
               addLot(dw, 'generic', driveSurf(z));
               driveU = (a + b2) / 2;
               apron(L, toW([driveU, -d.set]), side, 2, 'concrete');
-              prop('parked_car', toW([driveU, v1 - 2.7]), Math.atan2(r.n[1], r.n[0]), rand() < 0.72 ? {} : { vacant: true });
+              // (in the island, villa and grove districts some people get about in a golf cart instead)
+              if ((z === 'island' || z === 'villas' || z === 'grove' || z === 'gables') && rand() < 0.14) prop('extra', toW([driveU, v1 - 1.8]), Math.atan2(r.n[1], r.n[0]) + Math.PI / 2, { sp: 'golf_cart' });
+              else prop('parked_car', toW([driveU, v1 - 2.7]), Math.atan2(r.n[1], r.n[0]), rand() < 0.72 ? {} : { vacant: true });
               break;
             }
           }
@@ -2023,12 +2027,57 @@ export function populate(data: MapData, net: Net, seed: number, areas: Areas): v
   function golf(poly: Vec[]): void {
     addLot(poly, 'golf', 'grass');
     const b = bboxOf(poly);
+    const keepOut: { c: Vec; r: number }[] = []; // bunkers and trees, for the golf carts below
     for (let i = 0; i < 9; i++) {
       const c: Vec = [b.x0 + 40 + rand() * (b.x1 - b.x0 - 80), b.y0 + 40 + rand() * (b.y1 - b.y0 - 80)];
-      if (rand() < 0.5) addLot(rectPoly(c, 10 + rand() * 12, 6 + rand() * 8, rand()), 'generic', 'sand', false);
-      else for (let k = 0; k < 6; k++) prop(rand() < 0.5 ? 'palm' : 'tree', add(c, [(rand() - 0.5) * 50, (rand() - 0.5) * 50]));
+      if (rand() < 0.5) {
+        const bw = 10 + rand() * 12, bh = 6 + rand() * 8;
+        addLot(rectPoly(c, bw, bh, rand()), 'generic', 'sand', false);
+        keepOut.push({ c, r: Math.hypot(bw, bh) / 2 + 2 });
+      } else
+        for (let k = 0; k < 6; k++) {
+          const q = add(c, [(rand() - 0.5) * 50, (rand() - 0.5) * 50]);
+          prop(rand() < 0.5 ? 'palm' : 'tree', q);
+          keepOut.push({ c: q, r: 4 });
+        }
     }
-    lots.push({ id: `l${lid++}`, kind: 'water', surface: 'water', poly: clockwise(round(rectPoly([(b.x0 + b.x1) / 2, (b.y0 + b.y1) / 2], 70, 40, 0.3))) });
+    const pond = rectPoly([(b.x0 + b.x1) / 2, (b.y0 + b.y1) / 2], 70, 40, 0.3);
+    lots.push({ id: `l${lid++}`, kind: 'water', surface: 'water', poly: clockwise(round(pond)) });
+    // golf carts: a row of them parked at the course edge nearest a street, and a few out on the course
+    const inPond = (q: Vec) => pointInPoly(q, pond);
+    // (not blocked(): the course's own lot would block everything; bunkers, trees and the pond are checked here)
+    const okCart = (q: Vec) => pointInPoly(q, poly) && !inPond(q) && !wet(q) && keepOut.every((o) => dist(q, o.c) > o.r) && dist(q, [(b.x0 + b.x1) / 2, (b.y0 + b.y1) / 2]) > 42;
+    let best: { p: Vec; d: number; ln: (typeof lines)[number] } | null = null;
+    for (const L of lines) {
+      const len = L.line.length;
+      for (let s = 0; s <= len; s += 25) {
+        const p = L.line.at(s).p;
+        if (p[0] < b.x0 - 60 || p[0] > b.x1 + 60 || p[1] < b.y0 - 60 || p[1] > b.y1 + 60) continue;
+        let dmin = Infinity;
+        for (let i = 0; i < poly.length; i++) dmin = Math.min(dmin, segDist(p, poly[i], poly[(i + 1) % poly.length]));
+        if (dmin > 2 && (!best || dmin < best.d)) best = { p, d: dmin, ln: L };
+      }
+    }
+    const cc: Vec = [(b.x0 + b.x1) / 2, (b.y0 + b.y1) / 2];
+    if (best) {
+      // walk in from the street until well inside the course, then line the carts up across that direction
+      const dir = norm(sub(cc, best.p));
+      let q = best.p;
+      for (let k = 0; k < 40 && !(pointInPoly(q, poly) && pointInPoly(add(q, mul(dir, -8)), poly)); k++) q = add(q, mul(dir, 4));
+      q = add(q, mul(dir, 6));
+      const side = right(dir);
+      const rot = Math.atan2(dir[1], dir[0]) + Math.PI / 2;
+      for (let i = -3; i <= 3; i++) {
+        const p = add(q, mul(side, i * 1.7));
+        if (okCart(p) && rand() < 0.85) prop('extra', p, rot, { sp: 'golf_cart' });
+      }
+    }
+    for (let k = 0, n = 0; k < 60 && n < 7; k++) {
+      const p: Vec = [b.x0 + 30 + rand() * (b.x1 - b.x0 - 60), b.y0 + 30 + rand() * (b.y1 - b.y0 - 60)];
+      if (!okCart(p) || dist(p, cc) < 45) continue;
+      prop('extra', p, rand() * Math.PI * 2, { sp: 'golf_cart' });
+      n++;
+    }
   }
 
   function park(poly: Vec[], density: number): void {

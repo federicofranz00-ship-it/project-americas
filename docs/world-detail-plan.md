@@ -906,3 +906,8 @@ Notes and leftovers:
   - **Dune fence:** drawn 0.3 m wide instead of 0.12 m (build.ts), with the same art.
   - **Roof water tank:** drawn 2.2 m instead of 3 m (views.ts). Not seen in game after the change.
   - **Grades:** 191 A, 0 B, 0 C.
+- 2026-12-13, golf carts placed:
+  - **Golf course:** a row of carts parked across the course edge nearest a street, and up to seven out on the fairways, kept clear of the bunkers, trees and pond (11 in all). blocked() can't be used inside the course (its own lot blocks everything), so the course keeps its own list of bunkers and trees.
+  - **Resort hotel:** two of the hotel's carts beside the front door.
+  - **Driveways:** in the island, villa, grove and gables districts about one side drive in seven has a golf cart instead of the car (about 225).
+  - **check-detail:** houses with no hedge, wall or fence 57 → 71 and bare ground 53 → 62; the drive carts change the generator's random sequence, so later choices come out differently. One car park flagged before is now 0. Roads and interiors unchanged.
