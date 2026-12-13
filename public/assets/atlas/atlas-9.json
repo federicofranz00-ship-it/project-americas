@@ -1,33 +1,9 @@
 {
  "frames": {
-  "prop_volleyball": {
-   "frame": {
-    "x": 2,
-    "y": 2,
-    "w": 1024,
-    "h": 560
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 1024,
-    "h": 560
-   },
-   "sourceSize": {
-    "w": 1024,
-    "h": 560
-   },
-   "anchor": {
-    "x": 0.5,
-    "y": 0.5
-   }
-  },
   "prop_motel_roof": {
    "frame": {
     "x": 2,
-    "y": 566,
+    "y": 2,
     "w": 1297,
     "h": 546
    },
@@ -51,7 +27,7 @@
   "prop_crane": {
    "frame": {
     "x": 2,
-    "y": 1116,
+    "y": 552,
     "w": 2000,
     "h": 523
    },
@@ -74,8 +50,8 @@
   },
   "prop_rest_pavilion": {
    "frame": {
-    "x": 1030,
-    "y": 2,
+    "x": 2,
+    "y": 1079,
     "w": 896,
     "h": 521
    },
@@ -99,7 +75,7 @@
   "prop_swamp_shack": {
    "frame": {
     "x": 1303,
-    "y": 566,
+    "y": 2,
     "w": 512,
     "h": 491
    },
@@ -114,6 +90,30 @@
    "sourceSize": {
     "w": 512,
     "h": 491
+   },
+   "anchor": {
+    "x": 0.5,
+    "y": 0.5
+   }
+  },
+  "prop_stilt_cabin": {
+   "frame": {
+    "x": 902,
+    "y": 1079,
+    "w": 448,
+    "h": 456
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 448,
+    "h": 456
+   },
+   "sourceSize": {
+    "w": 448,
+    "h": 456
    },
    "anchor": {
     "x": 0.5,

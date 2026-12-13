@@ -1,32 +1,8 @@
 {
  "frames": {
-  "prop_stilt_cabin": {
-   "frame": {
-    "x": 2,
-    "y": 2,
-    "w": 448,
-    "h": 456
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 448,
-    "h": 456
-   },
-   "sourceSize": {
-    "w": 448,
-    "h": 456
-   },
-   "anchor": {
-    "x": 0.5,
-    "y": 0.5
-   }
-  },
   "prop_jet_bridge": {
    "frame": {
-    "x": 454,
+    "x": 2,
     "y": 2,
     "w": 1311,
     "h": 453
@@ -50,8 +26,8 @@
   },
   "veg_royal_palm": {
    "frame": {
-    "x": 2,
-    "y": 462,
+    "x": 1317,
+    "y": 2,
     "w": 448,
     "h": 453
    },
@@ -74,8 +50,8 @@
   },
   "veg_tree": {
    "frame": {
-    "x": 454,
-    "y": 462,
+    "x": 2,
+    "y": 459,
     "w": 448,
     "h": 451
    },
@@ -98,8 +74,8 @@
   },
   "prop_greenhouse": {
    "frame": {
-    "x": 906,
-    "y": 462,
+    "x": 454,
+    "y": 459,
     "w": 1024,
     "h": 450
    },
@@ -113,30 +89,6 @@
    },
    "sourceSize": {
     "w": 1024,
-    "h": 450
-   },
-   "anchor": {
-    "x": 0.5,
-    "y": 0.5
-   }
-  },
-  "prop_ambulance_canopy": {
-   "frame": {
-    "x": 2,
-    "y": 919,
-    "w": 768,
-    "h": 450
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 768,
-    "h": 450
-   },
-   "sourceSize": {
-    "w": 768,
     "h": 450
    },
    "anchor": {
@@ -146,8 +98,8 @@
   },
   "prop_cattle_group": {
    "frame": {
-    "x": 774,
-    "y": 919,
+    "x": 2,
+    "y": 914,
     "w": 768,
     "h": 439
    },
@@ -170,8 +122,8 @@
   },
   "prop_junk_pile": {
    "frame": {
-    "x": 2,
-    "y": 1373,
+    "x": 774,
+    "y": 914,
     "w": 768,
     "h": 439
    },
@@ -186,6 +138,54 @@
    "sourceSize": {
     "w": 768,
     "h": 439
+   },
+   "anchor": {
+    "x": 0.5,
+    "y": 0.5
+   }
+  },
+  "veh_cargo_body": {
+   "frame": {
+    "x": 2,
+    "y": 1357,
+    "w": 1920,
+    "h": 438
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 1920,
+    "h": 438
+   },
+   "sourceSize": {
+    "w": 1920,
+    "h": 438
+   },
+   "anchor": {
+    "x": 0.5,
+    "y": 0.5
+   }
+  },
+  "veg_coconut_palm": {
+   "frame": {
+    "x": 1482,
+    "y": 459,
+    "w": 448,
+    "h": 436
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 448,
+    "h": 436
+   },
+   "sourceSize": {
+    "w": 448,
+    "h": 436
    },
    "anchor": {
     "x": 0.5,

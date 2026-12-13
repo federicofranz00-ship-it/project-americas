@@ -1,33 +1,9 @@
 {
  "frames": {
-  "bld_gas_canopy": {
-   "frame": {
-    "x": 2,
-    "y": 2,
-    "w": 1408,
-    "h": 716
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 1408,
-    "h": 716
-   },
-   "sourceSize": {
-    "w": 1408,
-    "h": 716
-   },
-   "anchor": {
-    "x": 0.5,
-    "y": 0.5
-   }
-  },
   "hero_hospital": {
    "frame": {
     "x": 2,
-    "y": 722,
+    "y": 2,
     "w": 1306,
     "h": 706
    },
@@ -51,7 +27,7 @@
   "prop_pier_end": {
    "frame": {
     "x": 1312,
-    "y": 722,
+    "y": 2,
     "w": 640,
     "h": 685
    },
@@ -66,6 +42,102 @@
    "sourceSize": {
     "w": 640,
     "h": 685
+   },
+   "anchor": {
+    "x": 0.5,
+    "y": 0.5
+   }
+  },
+  "prop_barn_roof": {
+   "frame": {
+    "x": 2,
+    "y": 712,
+    "w": 1084,
+    "h": 665
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 1084,
+    "h": 665
+   },
+   "sourceSize": {
+    "w": 1084,
+    "h": 665
+   },
+   "anchor": {
+    "x": 0.5,
+    "y": 0.5
+   }
+  },
+  "hero_nightclub_1": {
+   "frame": {
+    "x": 2,
+    "y": 1381,
+    "w": 996,
+    "h": 656
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 996,
+    "h": 656
+   },
+   "sourceSize": {
+    "w": 996,
+    "h": 656
+   },
+   "anchor": {
+    "x": 0.5,
+    "y": 0.5
+   }
+  },
+  "prop_tank": {
+   "frame": {
+    "x": 1090,
+    "y": 712,
+    "w": 640,
+    "h": 640
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 640,
+    "h": 640
+   },
+   "sourceSize": {
+    "w": 640,
+    "h": 640
+   },
+   "anchor": {
+    "x": 0.5,
+    "y": 0.5
+   }
+  },
+  "veg_oak": {
+   "frame": {
+    "x": 1002,
+    "y": 1381,
+    "w": 640,
+    "h": 612
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 640,
+    "h": 612
+   },
+   "sourceSize": {
+    "w": 640,
+    "h": 612
    },
    "anchor": {
     "x": 0.5,

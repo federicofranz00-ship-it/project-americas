@@ -157,7 +157,7 @@ export class Lighting {
       // (not up on the highway decks)
       if (up.has(rg.road.a) || up.has(rg.road.b)) continue;
       for (let s = 12; s < rg.line.length - 12; s += 30) {
-        const h = hashStr(`${rg.road.id}:${Math.round(s)}`);
+        const h = hashStr(`${rg.road.id}:${Math.round(s)}`) & 0x7fffffff; // (kept positive: a negative hash gave tiny puddles off the road)
         if (h % 3) continue;
         const { p, t } = rg.line.at(s + (h % 17));
         const side = (h >> 4) % 2 ? 1 : -1;
@@ -198,7 +198,7 @@ export class Lighting {
     for (const b of data.buildings) {
       const lit = LIT[b.type];
       if (!lit) continue;
-      const h = hashStr(b.id);
+      const h = hashStr(b.id) & 0x7fffffff;
       if ((h % 100) / 100 > lit[0]) continue;
       const on = 18 + ((h >> 7) % 40) / 10;
       const P = b.poly;
@@ -358,11 +358,11 @@ export class Lighting {
             s.position.set(p.x, p.y);
             s.rotation = p.rot;
             // (they spread as it gets wetter)
-            // (drawn bigger and half see-through, so the painted rim reads as wet tarmac, not a pothole)
-            const sc = ((p.w * 1.6) / tx.width) * (0.5 + 0.5 * this.wet);
+            // (a little see-through, so the road shows at the thin wet edge)
+            const sc = ((p.w * 1.3) / tx.width) * (0.5 + 0.5 * this.wet);
             s.scale.set(sc);
-            s.tint = 0xdfe6ee;
-            s.alpha = Math.min(0.6, this.wet * 0.9);
+            s.tint = 0xc8d0d8;
+            s.alpha = Math.min(0.75, this.wet * 1.0);
             used++;
           }
     }

@@ -12357,9 +12357,21 @@
             512,
             512
           ]
+        },
+        {
+          "n": 3,
+          "raw": "tex_lawn_stripe_2.jpg",
+          "files": {
+            "main": "variants/tex_lawn_stripe/v3.png",
+            "tiled": "variants/tex_lawn_stripe/v3_tiled.png"
+          },
+          "size": [
+            512,
+            512
+          ]
         }
       ],
-      "chosen": 1,
+      "chosen": 3,
       "published": {
         "main": "sprites/tex_lawn_stripe.png"
       }
@@ -12425,9 +12437,21 @@
             256,
             256
           ]
+        },
+        {
+          "n": 3,
+          "raw": "tex_stepping_1.jpg",
+          "files": {
+            "main": "variants/tex_stepping/v3.png",
+            "tiled": "variants/tex_stepping/v3_tiled.png"
+          },
+          "size": [
+            256,
+            256
+          ]
         }
       ],
-      "chosen": 1,
+      "chosen": 3,
       "published": {
         "main": "sprites/tex_stepping.png"
       }
@@ -12493,9 +12517,21 @@
             256,
             256
           ]
+        },
+        {
+          "n": 3,
+          "raw": "tex_paver_drive_2.jpg",
+          "files": {
+            "main": "variants/tex_paver_drive/v3.png",
+            "tiled": "variants/tex_paver_drive/v3_tiled.png"
+          },
+          "size": [
+            256,
+            256
+          ]
         }
       ],
-      "chosen": 1,
+      "chosen": 3,
       "published": {
         "main": "sprites/tex_paver_drive.png"
       }
@@ -12840,6 +12876,17 @@
             77,
             10
           ]
+        },
+        {
+          "n": 2,
+          "raw": "cap_gate_walk_1.jpg",
+          "files": {
+            "main": "variants/cap_gate_walk/v2.png"
+          },
+          "size": [
+            77,
+            6
+          ]
         }
       ],
       "chosen": 1,
@@ -12883,9 +12930,21 @@
             434,
             32
           ]
+        },
+        {
+          "n": 2,
+          "raw": "edge_fence_wood_1.jpg",
+          "files": {
+            "main": "variants/edge_fence_wood/v2.png",
+            "tiled": "variants/edge_fence_wood/v2_tiled.png"
+          },
+          "size": [
+            521,
+            32
+          ]
         }
       ],
-      "chosen": 1,
+      "chosen": 2,
       "published": {
         "main": "sprites/edge_fence_wood.png"
       }
@@ -13025,9 +13084,21 @@
             1759,
             32
           ]
+        },
+        {
+          "n": 2,
+          "raw": "edge_chainlink_1.jpg",
+          "files": {
+            "main": "variants/edge_chainlink/v2.png",
+            "tiled": "variants/edge_chainlink/v2_tiled.png"
+          },
+          "size": [
+            983,
+            32
+          ]
         }
       ],
-      "chosen": 1,
+      "chosen": 2,
       "published": {
         "main": "sprites/edge_chainlink.png"
       }
@@ -13047,9 +13118,21 @@
             1136,
             32
           ]
+        },
+        {
+          "n": 2,
+          "raw": "edge_fence_alu_1.jpg",
+          "files": {
+            "main": "variants/edge_fence_alu/v2.png",
+            "tiled": "variants/edge_fence_alu/v2_tiled.png"
+          },
+          "size": [
+            2149,
+            32
+          ]
         }
       ],
-      "chosen": 1,
+      "chosen": 2,
       "published": {
         "main": "sprites/edge_fence_alu.png"
       }
@@ -13068,9 +13151,20 @@
             8,
             8
           ]
+        },
+        {
+          "n": 2,
+          "raw": "cap_post_wood_2.jpg",
+          "files": {
+            "main": "variants/cap_post_wood/v2.png"
+          },
+          "size": [
+            8,
+            8
+          ]
         }
       ],
-      "chosen": 1,
+      "chosen": 2,
       "published": {
         "main": "sprites/cap_post_wood.png"
       }
@@ -13089,9 +13183,20 @@
             256,
             16
           ]
+        },
+        {
+          "n": 2,
+          "raw": "cap_gate_drive_2.jpg",
+          "files": {
+            "main": "variants/cap_gate_drive/v2.png"
+          },
+          "size": [
+            256,
+            21
+          ]
         }
       ],
-      "chosen": 1,
+      "chosen": 2,
       "published": {
         "main": "sprites/cap_gate_drive.png"
       }
@@ -13385,9 +13490,20 @@
             256,
             262
           ]
+        },
+        {
+          "n": 2,
+          "raw": "prop_playset_2.jpg",
+          "files": {
+            "main": "variants/prop_playset/v2.png"
+          },
+          "size": [
+            256,
+            167
+          ]
         }
       ],
-      "chosen": 1,
+      "chosen": 2,
       "published": {
         "main": "sprites/prop_playset.png"
       }
@@ -13427,9 +13543,20 @@
             224,
             63
           ]
+        },
+        {
+          "n": 2,
+          "raw": "prop_hammock_1.jpg",
+          "files": {
+            "main": "variants/prop_hammock/v2.png"
+          },
+          "size": [
+            224,
+            73
+          ]
         }
       ],
-      "chosen": 1,
+      "chosen": 2,
       "published": {
         "main": "sprites/prop_hammock.png"
       }
@@ -13891,9 +14018,21 @@
             256,
             256
           ]
+        },
+        {
+          "n": 2,
+          "raw": "tex_boat_ramp_1.jpg",
+          "files": {
+            "main": "variants/tex_boat_ramp/v2.png",
+            "tiled": "variants/tex_boat_ramp/v2_tiled.png"
+          },
+          "size": [
+            256,
+            256
+          ]
         }
       ],
-      "chosen": 1,
+      "chosen": 2,
       "published": {
         "main": "sprites/tex_boat_ramp.png"
       }
@@ -13979,9 +14118,21 @@
             246,
             64
           ]
+        },
+        {
+          "n": 2,
+          "raw": "edge_wrack_1.jpg",
+          "files": {
+            "main": "variants/edge_wrack/v2.png",
+            "tiled": "variants/edge_wrack/v2_tiled.png"
+          },
+          "size": [
+            273,
+            64
+          ]
         }
       ],
-      "chosen": 1,
+      "chosen": 2,
       "published": {
         "main": "sprites/edge_wrack.png"
       }
@@ -14021,6 +14172,18 @@
           },
           "size": [
             76,
+            32
+          ]
+        },
+        {
+          "n": 2,
+          "raw": "edge_dune_fence_1.jpg",
+          "files": {
+            "main": "variants/edge_dune_fence/v2.png",
+            "tiled": "variants/edge_dune_fence/v2_tiled.png"
+          },
+          "size": [
+            235,
             32
           ]
         }
@@ -14109,9 +14272,20 @@
             512,
             84
           ]
+        },
+        {
+          "n": 2,
+          "raw": "prop_dock_finger_2.jpg",
+          "files": {
+            "main": "variants/prop_dock_finger/v2.png"
+          },
+          "size": [
+            512,
+            98
+          ]
         }
       ],
-      "chosen": 1,
+      "chosen": 2,
       "published": {
         "main": "sprites/prop_dock_finger.png"
       }
@@ -14489,9 +14663,21 @@
             330,
             48
           ]
+        },
+        {
+          "n": 2,
+          "raw": "edge_roof_parapet_2.jpg",
+          "files": {
+            "main": "variants/edge_roof_parapet/v2.png",
+            "tiled": "variants/edge_roof_parapet/v2_tiled.png"
+          },
+          "size": [
+            330,
+            48
+          ]
         }
       ],
-      "chosen": 1,
+      "chosen": 2,
       "published": {
         "main": "sprites/edge_roof_parapet.png"
       }
@@ -14636,9 +14822,20 @@
             993,
             999
           ]
+        },
+        {
+          "n": 2,
+          "raw": "roof_helipad_1.jpg",
+          "files": {
+            "main": "variants/roof_helipad/v2.png"
+          },
+          "size": [
+            864,
+            864
+          ]
         }
       ],
-      "chosen": 1,
+      "chosen": 2,
       "published": {
         "main": "sprites/roof_helipad.png"
       }
@@ -14849,6 +15046,18 @@
             1214,
             32
           ]
+        },
+        {
+          "n": 2,
+          "raw": "edge_neon_pink_2.jpg",
+          "files": {
+            "main": "variants/edge_neon_pink/v2.png",
+            "tiled": "variants/edge_neon_pink/v2_tiled.png"
+          },
+          "size": [
+            1214,
+            32
+          ]
         }
       ],
       "chosen": 1,
@@ -14869,6 +15078,18 @@
           },
           "size": [
             199,
+            32
+          ]
+        },
+        {
+          "n": 2,
+          "raw": "edge_neon_teal_2.jpg",
+          "files": {
+            "main": "variants/edge_neon_teal/v2.png",
+            "tiled": "variants/edge_neon_teal/v2_tiled.png"
+          },
+          "size": [
+            482,
             32
           ]
         }
@@ -15397,9 +15618,20 @@
             768,
             450
           ]
+        },
+        {
+          "n": 2,
+          "raw": "prop_ambulance_canopy_2.jpg",
+          "files": {
+            "main": "variants/prop_ambulance_canopy/v2.png"
+          },
+          "size": [
+            768,
+            390
+          ]
         }
       ],
-      "chosen": 1,
+      "chosen": 2,
       "published": {
         "main": "sprites/prop_ambulance_canopy.png"
       }
@@ -15461,9 +15693,20 @@
             1125,
             726
           ]
+        },
+        {
+          "n": 2,
+          "raw": "hero_church_1.jpg",
+          "files": {
+            "main": "variants/hero_church/v2.png"
+          },
+          "size": [
+            1249,
+            608
+          ]
         }
       ],
-      "chosen": 1,
+      "chosen": 2,
       "published": {
         "main": "sprites/hero_church.png"
       }
@@ -15587,9 +15830,20 @@
             640,
             265
           ]
+        },
+        {
+          "n": 2,
+          "raw": "prop_drive_canopy_2.jpg",
+          "files": {
+            "main": "variants/prop_drive_canopy/v2.png"
+          },
+          "size": [
+            640,
+            428
+          ]
         }
       ],
-      "chosen": 1,
+      "chosen": 2,
       "published": {
         "main": "sprites/prop_drive_canopy.png"
       }
@@ -15990,9 +16244,20 @@
             638,
             1207
           ]
+        },
+        {
+          "n": 2,
+          "raw": "prop_rv_pad_2.jpg",
+          "files": {
+            "main": "variants/prop_rv_pad/v2.png"
+          },
+          "size": [
+            580,
+            1188
+          ]
         }
       ],
-      "chosen": 1,
+      "chosen": 2,
       "published": {
         "main": "sprites/prop_rv_pad.png"
       }
@@ -16119,9 +16384,21 @@
             768,
             768
           ]
+        },
+        {
+          "n": 2,
+          "raw": "tex_pasture_1.jpg",
+          "files": {
+            "main": "variants/tex_pasture/v2.png",
+            "tiled": "variants/tex_pasture/v2_tiled.png"
+          },
+          "size": [
+            768,
+            768
+          ]
         }
       ],
-      "chosen": 1,
+      "chosen": 2,
       "published": {
         "main": "sprites/tex_pasture.png"
       }
@@ -16141,9 +16418,21 @@
             1536,
             1536
           ]
+        },
+        {
+          "n": 2,
+          "raw": "tex_reef_1.jpg",
+          "files": {
+            "main": "variants/tex_reef/v2.png",
+            "tiled": "variants/tex_reef/v2_tiled.png"
+          },
+          "size": [
+            1536,
+            1536
+          ]
         }
       ],
-      "chosen": 1,
+      "chosen": 2,
       "published": {
         "main": "sprites/tex_reef.png"
       }
@@ -16376,9 +16665,20 @@
             256,
             255
           ]
+        },
+        {
+          "n": 2,
+          "raw": "prop_roof_water_tank_2.jpg",
+          "files": {
+            "main": "variants/prop_roof_water_tank/v2.png"
+          },
+          "size": [
+            256,
+            263
+          ]
         }
       ],
-      "chosen": 1,
+      "chosen": 2,
       "published": {
         "main": "sprites/prop_roof_water_tank.png"
       }
@@ -16418,9 +16718,20 @@
             205,
             185
           ]
+        },
+        {
+          "n": 2,
+          "raw": "prop_puddle_1_1.jpg",
+          "files": {
+            "main": "variants/prop_puddle_1/v2.png"
+          },
+          "size": [
+            205,
+            196
+          ]
         }
       ],
-      "chosen": 1,
+      "chosen": 2,
       "published": {
         "main": "sprites/prop_puddle_1.png"
       }
@@ -16439,9 +16750,20 @@
             288,
             122
           ]
+        },
+        {
+          "n": 2,
+          "raw": "prop_puddle_2_2.jpg",
+          "files": {
+            "main": "variants/prop_puddle_2/v2.png"
+          },
+          "size": [
+            288,
+            67
+          ]
         }
       ],
-      "chosen": 1,
+      "chosen": 2,
       "published": {
         "main": "sprites/prop_puddle_2.png"
       }
@@ -16460,9 +16782,20 @@
             128,
             127
           ]
+        },
+        {
+          "n": 2,
+          "raw": "prop_puddle_3_1.jpg",
+          "files": {
+            "main": "variants/prop_puddle_3/v2.png"
+          },
+          "size": [
+            128,
+            112
+          ]
         }
       ],
-      "chosen": 1,
+      "chosen": 2,
       "published": {
         "main": "sprites/prop_puddle_3.png"
       }

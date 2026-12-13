@@ -4,44 +4,44 @@
    "frame": {
     "x": 2,
     "y": 2,
-    "w": 638,
-    "h": 1207
+    "w": 580,
+    "h": 1188
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 638,
-    "h": 1207
+    "w": 580,
+    "h": 1188
    },
    "sourceSize": {
-    "w": 638,
-    "h": 1207
+    "w": 580,
+    "h": 1188
    },
    "anchor": {
     "x": 0.5,
     "y": 0.5
    }
   },
-  "roof_helipad": {
+  "prop_fuel_tank": {
    "frame": {
-    "x": 644,
+    "x": 586,
     "y": 2,
-    "w": 993,
-    "h": 999
+    "w": 948,
+    "h": 946
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 993,
-    "h": 999
+    "w": 948,
+    "h": 946
    },
    "sourceSize": {
-    "w": 993,
-    "h": 999
+    "w": 948,
+    "h": 946
    },
    "anchor": {
     "x": 0.5,

@@ -6,16 +6,16 @@ Every asset made with Nano Banana 2.1 for docs/world-detail-plan.md. Grade: A = 
 |---|---|---|---|---|
 | tex_travertine | ground3 | NB2.1 | A | |
 | tex_brick_drive | ground3 | NB2.1 | A | |
-| tex_paver_drive | ground3 | NB2.1 | B | dark spots repeat visibly |
+| tex_paver_drive | ground3 | NB3 | A | NB3 redo v3 (2026-12-13) |
 | tex_cobble | ground3 | NB2.1 | A | |
 | tex_terracotta_tile | ground3 | NB2.1 | A | |
 | tex_mulch | ground3 | NB2.1 | A | |
 | tex_flowerbed | ground3 | NB2.1 | A | |
-| tex_lawn_stripe | ground3 | NB2.1 | B | diagonal stripes; check they don't look world-aligned across lots |
+| tex_lawn_stripe | ground3 | NB3 | A | NB3 redo v3 (2026-12-13) |
 | tex_lawn_dry | ground3 | NB2.1 | A | |
 | tex_groundcover | ground3 | NB2.1 | A | |
 | tex_deck_wood | ground3 | NB2.1 | A | |
-| tex_stepping | ground3 | NB2.1 | C | a path can't tile; replace with stepping-stone sprites or a strip in Session 1 |
+| tex_stepping | ground3 | NB3 | A | NB3 redo v3 (2026-12-13) |
 
 All ground3 files are 1024 px: Flow offers no 2K for Nano Banana 2.1.
 
@@ -27,12 +27,12 @@ Raw files in assets/raw/edges/ (16:9 strips 1376x768, caps 1024x1024). Session 1
 |---|---|---|---|---|---|
 | edge_hedge_box | edges | NB2.1 | A | _2 | lighter green; _1 is a thinner band |
 | edge_hedge_ficus | edges | NB2.1 | A | _1 | dark glossy |
-| edge_hedge_flower | edges | NB2.1 | C | _2 | the chroma key ate the magenta flowers: redo on a green key or with NB3 |
+| edge_hedge_flower | edges | NB2.1 | — | _2 | the chroma key ate the magenta flowers: redo on a green key or with NB3  replaced by the leftovers pack version (graded there) |
 | edge_wall_stucco | edges | NB2.1 | A | _1 | near-white, tintable |
 | edge_wall_coral | edges | NB2.1 | A | _1 | _2's blocks are too big |
-| edge_fence_wood | edges | NB2.1 | B | _2 | _1 is just a dark rail |
-| edge_fence_alu | edges | NB2.1 | B | _2 | very thin, fine for a 8 cm fence |
-| edge_chainlink | edges | NB2.1 | B | _1 | |
+| edge_fence_wood | edges | NB3 | A | _2 | NB3 redo v2 (2026-12-13) |
+| edge_fence_alu | edges | NB3 | A | _2 | NB3 redo v2 (2026-12-13) |
+| edge_chainlink | edges | NB3 | A | _1 | NB3 redo v2 (2026-12-13) |
 | edge_curb | edges | NB2.1 | A | _1 | |
 | edge_coping | edges | NB2.1 | A | _2 | |
 | edge_edging | edges | NB2.1 | A | _1 | |
@@ -40,9 +40,9 @@ Raw files in assets/raw/edges/ (16:9 strips 1376x768, caps 1024x1024). Session 1
 | cap_pier_stucco | edges | NB2.1 | A | _2 | |
 | cap_pier_coral | edges | NB2.1 | A | _1 | |
 | cap_hedge_end | edges | NB2.1 | A | _1 | |
-| cap_gate_drive | edges | NB2.1 | B | _2 | reads as a thin rail with end posts; may swap with gate_walk |
-| cap_gate_walk | edges | NB2.1 | B | _1 | same look as the drive gate |
-| cap_post_wood | edges | NB2.1 | B | _1 | cracked end grain, a bit chunky |
+| cap_gate_drive | edges | NB3 | A | _2 | NB3 redo v2 (2026-12-13) |
+| cap_gate_walk | edges | NB2.1 | B | _1 | NB3 tried 2026-12-13, both came out as plain iron rails with no pillars; kept the old one |
+| cap_post_wood | edges | NB3 | A | _1 | NB3 redo v2 (2026-12-13) |
 
 ## yard (Session 1, 2026-12-13)
 
@@ -59,15 +59,15 @@ Raw files in assets/raw/edges/ (16:9 strips 1376x768, caps 1024x1024). Session 1
 | prop_shade_sail | yard | NB2.1 | A | _1 |  |
 | prop_outdoor_sofa | yard | NB2.1 | A | _1 |  |
 | prop_pool_equip | yard | NB2.1 | A | _1 |  |
-| prop_playset | yard | NB2.1 | B | _2 | small and busy from above |
+| prop_playset | yard | NB3 | A | _2 | NB3 redo v2 (2026-12-13) |
 | prop_raised_beds | yard | NB2.1 | A | _1 |  |
-| prop_hammock | yard | NB2.1 | B | _2 | a thin strip |
+| prop_hammock | yard | NB3 | A | _2 | NB3 redo v2 (2026-12-13) |
 | prop_kayak_rack | yard | NB2.1 | A | _1 |  |
 | prop_potted_palm | yard | NB2.1 | A | _2 |  |
 | prop_pot_cluster | yard | NB2.1 | A | _1 |  |
 | prop_birdbath | yard | NB2.1 | A | _2 |  |
 | prop_koi_pond | yard | NB2.1 | A | _1 |  |
-| prop_golf_cart | yard | NB2.1 | B | _1 | reads a bit like a small SUV |
+| prop_golf_cart | yard | NB2.1 | B | _1 | NB3 tried 2026-12-13, both came out as small SUVs; kept the old one |
 | prop_ac_pair | yard | NB2.1 | A | _1 |  |
 | prop_sandbox | yard | NB2.1 | A | _2 |  |
 | prop_stepping_stone | yard | NB2.1 | A | _1 |  |
@@ -88,17 +88,17 @@ Raw files in assets/raw/edges/ (16:9 strips 1376x768, caps 1024x1024). Session 1
 | id | pack | model | grade | pick | note |
 |---|---|---|---|---|---|
 | tex_riprap | water2 | NB2.1 | A | _1 |  |
-| tex_boat_ramp | water2 | NB2.1 | B | _2 | mottled more than grooved; not placed yet |
+| tex_boat_ramp | water2 | NB3 | A | _2 | NB3 redo v2 (2026-12-13) |
 | tex_dune | water2 | NB2.1 | A | _1 |  |
 | edge_seawall | water2 | NB2.1 | A | _2 |  |
 | edge_riprap | water2 | NB2.1 | A | _1 |  |
-| edge_wrack | water2 | NB2.1 | B | _2 | thin, reads like a dark line from far out |
+| edge_wrack | water2 | NB3 | A | _2 | NB3 redo v2 (2026-12-13) |
 | edge_parapet | water2 | NB2.1 | A | _2 |  |
-| edge_dune_fence | water2 | NB2.1 | B | _1 | very thin |
+| edge_dune_fence | water2 | NB2.1 | B | _1 | NB3 tried 2026-12-13, came out thinner; kept the old one |
 | edge_dock_plank | water2 | NB2.1 | A | _1 |  |
 | edge_beach_mat | water2 | NB2.1 | A | _2 |  |
 | prop_dock_t | water2 | NB2.1 | A | _2 | not placed yet |
-| prop_dock_finger | water2 | NB2.1 | B | _1 | not placed yet |
+| prop_dock_finger | water2 | NB3 | A | _1 | NB3 redo v2 (2026-12-13) |
 | prop_piling | water2 | NB2.1 | A | _2 |  |
 | prop_boat_lift | water2 | NB2.1 | A | _1 |  |
 | prop_boat_console | water2 | NB2.1 | A | _1 |  |
@@ -121,14 +121,14 @@ Raw files in assets/raw/edges/ (16:9 strips 1376x768, caps 1024x1024). Session 1
 | id | pack | model | grade | pick | note |
 |---|---|---|---|---|---|
 | edge_gravel_stop | roofkit | NB2.1 | A | _2 | not placed yet |
-| edge_roof_parapet | roofkit | NB2.1 | B | _1 | faint seam at the tile ends |
+| edge_roof_parapet | roofkit | NB3 | A | _1 | NB3 redo v2 (2026-12-13) |
 | roof_antenna | roofkit | NB2.1 | A | _1 |  |
 | roof_cooling_tower | roofkit | NB2.1 | A | _1 |  |
 | roof_elevator_overrun | roofkit | NB2.1 | A | _2 |  |
 | roof_exhaust_fan | roofkit | NB2.1 | A | _1 |  |
 | roof_garden | roofkit | NB2.1 | A | _2 |  |
 | roof_hatch | roofkit | NB2.1 | A | _1 |  |
-| roof_helipad | roofkit | NB2.1 | B | _1 | pink safety net mostly lost to the key |
+| roof_helipad | roofkit | NB3 | A | _1 | NB3 redo v2 (2026-12-13) |
 | roof_hvac_large | roofkit | NB2.1 | A | _1 |  |
 | roof_hvac_row | roofkit | NB2.1 | A | _1 |  |
 | roof_pool_set | roofkit | NB2.1 | A | _1 |  |
@@ -143,8 +143,8 @@ Raw files in assets/raw/edges/ (16:9 strips 1376x768, caps 1024x1024). Session 1
 |---|---|---|---|---|---|
 | edge_canopy_parking | commercial | NB2.1 | A | _1 |  |
 | edge_dock_bumpers | commercial | NB2.1 | A | _2 |  |
-| edge_neon_pink | commercial | NB2.1 | B | _1 | reads as a dark red line in daylight |
-| edge_neon_teal | commercial | NB2.1 | B | _2 | same: needs a night glow |
+| edge_neon_pink | commercial | NB2.1 | B | _1 | NB3 tried 2026-12-13, still loses its pink to the magenta key; needs a green key |
+| edge_neon_teal | commercial | NB2.1 | B | _2 | NB3 tried 2026-12-13, the glow came out thinner; kept the old one |
 | edge_string_lights | commercial | NB2.1 | A | _2 |  |
 | prop_awning_blue | commercial | NB2.1 | A | _1 |  |
 | prop_awning_coral | commercial | NB2.1 | A | _2 |  |
@@ -174,7 +174,7 @@ Raw files in assets/raw/edges/ (16:9 strips 1376x768, caps 1024x1024). Session 1
 | hero_police_station | landmarks1 | NB2.1 | A | _1 |  |
 | hero_clinic | landmarks1 | NB2.1 | A | _2 |  |
 | hero_hospital | landmarks1 | NB2.1 | A | _1 |  |
-| prop_ambulance_canopy | landmarks1 | NB2.1 | B | _1 | its asphalt pad and shadow are baked in |
+| prop_ambulance_canopy | landmarks1 | NB3 | A | _1 | NB3 redo v2 (2026-12-13) |
 
 ## landmarks2 (Session 4 part 2, 2026-12-13)
 
@@ -182,13 +182,13 @@ Raw files in assets/raw/edges/ (16:9 strips 1376x768, caps 1024x1024). Session 1
 |---|---|---|---|---|---|
 | edge_pipe_rack | landmarks2 | NB2.1 | A | _2 |  |
 | hero_bank | landmarks2 | NB2.1 | A | _2 | on 4-sided banks 12 m+ wide (57 of 124) |
-| hero_church | landmarks2 | NB2.1 | B | _2 | tower and dome stick out of the nave, so its corners are see-through |
+| hero_church | landmarks2 | NB3 | A | _2 | NB3 redo v2 (2026-12-13) |
 | hero_city_hall | landmarks2 | NB2.1 | A | _2 |  |
 | hero_cruise_terminal | landmarks2 | NB2.1 | A | _2 |  |
 | hero_nightclub_1 | landmarks2 | NB2.1 | A | _1 | black roof, round lounge |
 | hero_nightclub_2 | landmarks2 | NB2.1 | A | _2 | purple deco roof, plunge pool |
 | prop_armored_van | landmarks2 | NB2.1 | A | _2 | _1 had police-style lights |
-| prop_drive_canopy | landmarks2 | NB2.1 | B | _2 | its asphalt pad is baked in |
+| prop_drive_canopy | landmarks2 | NB3 | A | _2 | NB3 redo v2 (2026-12-13) |
 | prop_fuel_tank | landmarks2 | NB2.1 | A | _1 |  |
 | prop_jet_bridge | landmarks2 | NB2.1 | A | _1 |  |
 | prop_tanker_truck | landmarks2 | NB2.1 | A | _1 |  |
@@ -212,15 +212,15 @@ Raw files in assets/raw/edges/ (16:9 strips 1376x768, caps 1024x1024). Session 1
 | prop_radio_tower | rural | NB2.1 | A | _2 | guy wires spread wide |
 | prop_rest_pavilion | rural | NB2.1 | A | _1 |  |
 | prop_rv | rural | NB2.1 | A | _1 |  |
-| prop_rv_pad | rural | NB2.1 | B | _1 | grass edge is a blob, not a rectangle |
+| prop_rv_pad | rural | NB3 | A | _1 | NB3 redo v2 (2026-12-13) |
 | prop_silos | rural | NB2.1 | A | _1 |  |
 | prop_stilt_cabin | rural | NB2.1 | A | _2 |  |
 | prop_swamp_shack | rural | NB2.1 | A | _1 |  |
 | tex_citrus_rows | rural | NB2.1 | A | _1 |  |
 | tex_fallow | rural | NB2.1 | A | _1 |  |
 | tex_marsh_open | rural | NB2.1 | A | _2 |  |
-| tex_pasture | rural | NB2.1 | B | _2 | cow paths repeat visibly |
-| tex_reef | rural | NB2.1 | B | _2 | busy at close range, hard patch edges |
+| tex_pasture | rural | NB3 | A | _2 | NB3 redo v2 (2026-12-13) |
+| tex_reef | rural | NB3 | A | _2 | NB3 redo v2 (2026-12-13) |
 | tex_sugarcane | rural | NB2.1 | A | _1 |  |
 | tex_tomato_rows | rural | NB2.1 | A | _1 |  |
 
@@ -236,16 +236,16 @@ Raw files in assets/raw/edges/ (16:9 strips 1376x768, caps 1024x1024). Session 1
 | prop_cruise_ship | leftovers | NB2.1 | A | _1 |  |
 | prop_regional_jet | leftovers | NB2.1 | A | _2 |  |
 | prop_roof_dish | leftovers | NB2.1 | A | _2 |  |
-| prop_roof_water_tank | leftovers | NB2.1 | B | _1 | fills its frame, reads big next to HVAC units |
+| prop_roof_water_tank | leftovers | NB3 | B | _1 | NB3 v2: cleaner, still fills its frame |
 | prop_valet_stand | leftovers | NB2.1 | A | _1 |  |
 
 ## life (Sessions 7–8, 2026-12-13)
 
 | id | pack | model | grade | pick | note |
 |---|---|---|---|---|---|
-| prop_puddle_1 | life | NB2.1 | B | _2 | dark crumbly rim reads as a pothole; drawn bigger, tinted and half see-through |
-| prop_puddle_2 | life | NB2.1 | B | _2 | same rim problem |
-| prop_puddle_3 | life | NB2.1 | B | _2 | ring in the middle looks a bit like a drain lid |
+| prop_puddle_1 | life | NB3 | A | _2 | NB3 redo v2 (2026-12-13) |
+| prop_puddle_2 | life | NB3 | A | _2 | NB3 redo v2 (2026-12-13) |
+| prop_puddle_3 | life | NB3 | A | _2 | NB3 redo v2 (2026-12-13) |
 | chr_beach_m_parts | life | NB2.1 | A | _1 | |
 | chr_beach_f_parts | life | NB2.1 | A | _1 | |
 | chr_farmhand_parts | life | NB2.1 | A | _1 | |

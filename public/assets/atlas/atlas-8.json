@@ -1,95 +1,23 @@
 {
  "frames": {
-  "prop_barn_roof": {
+  "hero_church": {
    "frame": {
     "x": 2,
     "y": 2,
-    "w": 1084,
-    "h": 665
+    "w": 1249,
+    "h": 608
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 1084,
-    "h": 665
+    "w": 1249,
+    "h": 608
    },
    "sourceSize": {
-    "w": 1084,
-    "h": 665
-   },
-   "anchor": {
-    "x": 0.5,
-    "y": 0.5
-   }
-  },
-  "hero_nightclub_1": {
-   "frame": {
-    "x": 2,
-    "y": 671,
-    "w": 996,
-    "h": 656
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 996,
-    "h": 656
-   },
-   "sourceSize": {
-    "w": 996,
-    "h": 656
-   },
-   "anchor": {
-    "x": 0.5,
-    "y": 0.5
-   }
-  },
-  "prop_tank": {
-   "frame": {
-    "x": 1090,
-    "y": 2,
-    "w": 640,
-    "h": 640
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 640,
-    "h": 640
-   },
-   "sourceSize": {
-    "w": 640,
-    "h": 640
-   },
-   "anchor": {
-    "x": 0.5,
-    "y": 0.5
-   }
-  },
-  "veg_oak": {
-   "frame": {
-    "x": 1002,
-    "y": 671,
-    "w": 640,
-    "h": 612
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 640,
-    "h": 612
-   },
-   "sourceSize": {
-    "w": 640,
-    "h": 612
+    "w": 1249,
+    "h": 608
    },
    "anchor": {
     "x": 0.5,
@@ -99,7 +27,7 @@
   "hero_cruise_terminal": {
    "frame": {
     "x": 2,
-    "y": 1331,
+    "y": 614,
     "w": 1244,
     "h": 598
    },
@@ -114,6 +42,30 @@
    "sourceSize": {
     "w": 1244,
     "h": 598
+   },
+   "anchor": {
+    "x": 0.5,
+    "y": 0.5
+   }
+  },
+  "prop_volleyball": {
+   "frame": {
+    "x": 2,
+    "y": 1216,
+    "w": 1024,
+    "h": 560
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 1024,
+    "h": 560
+   },
+   "sourceSize": {
+    "w": 1024,
+    "h": 560
    },
    "anchor": {
     "x": 0.5,

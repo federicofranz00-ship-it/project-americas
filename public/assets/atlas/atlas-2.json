@@ -1,47 +1,47 @@
 {
  "frames": {
-  "prop_fuel_tank": {
+  "veg_banyan": {
    "frame": {
     "x": 2,
     "y": 2,
-    "w": 948,
-    "h": 946
+    "w": 896,
+    "h": 884
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 948,
-    "h": 946
+    "w": 896,
+    "h": 884
    },
    "sourceSize": {
-    "w": 948,
-    "h": 946
+    "w": 896,
+    "h": 884
    },
    "anchor": {
     "x": 0.5,
     "y": 0.5
    }
   },
-  "veg_banyan": {
+  "roof_helipad": {
    "frame": {
-    "x": 954,
+    "x": 902,
     "y": 2,
-    "w": 896,
-    "h": 884
+    "w": 864,
+    "h": 864
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 896,
-    "h": 884
+    "w": 864,
+    "h": 864
    },
    "sourceSize": {
-    "w": 896,
-    "h": 884
+    "w": 864,
+    "h": 864
    },
    "anchor": {
     "x": 0.5,
@@ -51,7 +51,7 @@
   "bld_minimarket_roof": {
    "frame": {
     "x": 2,
-    "y": 952,
+    "y": 890,
     "w": 1152,
     "h": 796
    },
