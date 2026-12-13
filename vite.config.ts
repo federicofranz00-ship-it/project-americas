@@ -1,7 +1,7 @@
 import { defineConfig, type Plugin } from 'vite';
 import preact from '@preact/preset-vite';
 import { resolve } from 'node:path';
-import { writeFile } from 'node:fs/promises';
+import { mkdir, writeFile } from 'node:fs/promises';
 import { execFile } from 'node:child_process';
 
 /**
@@ -56,6 +56,33 @@ function assetTools(): Plugin {
             if (data.id !== id || !Array.isArray(data.doors) || !data.handling) throw new Error('not a vehicle');
             await writeFile(resolve(__dirname, 'public/vehicles', `${id}.json`), text);
             res.end('ok');
+          } catch (e) {
+            res.statusCode = 500;
+            res.end(String(e));
+          }
+        });
+      });
+
+      // overhaulShots() in the game: POST /__shot?phase=<phase>&name=<spot> with a JPEG body
+      // -> docs/review/overhaul/<phase>/<spot>.jpg (city overhaul test-spot pictures)
+      server.middlewares.use('/__shot', (req, res) => {
+        const q = new URL(req.url ?? '', 'http://x').searchParams;
+        const phase = q.get('phase') ?? '', name = q.get('name') ?? '';
+        if (req.method !== 'POST' || !/^[a-z0-9_-]+$/.test(phase) || !/^[a-z0-9_-]+$/.test(name)) {
+          res.statusCode = 400;
+          res.end('bad request');
+          return;
+        }
+        const chunks: Buffer[] = [];
+        req.on('data', (c: Buffer) => chunks.push(c));
+        req.on('end', async () => {
+          try {
+            const body = Buffer.concat(chunks);
+            if (body[0] !== 0xff || body[1] !== 0xd8) throw new Error('not a JPEG');
+            const dir = resolve(__dirname, 'docs/review/overhaul', phase);
+            await mkdir(dir, { recursive: true });
+            await writeFile(resolve(dir, `${name}.jpg`), body);
+            res.end(`docs/review/overhaul/${phase}/${name}.jpg`);
           } catch (e) {
             res.statusCode = 500;
             res.end(String(e));

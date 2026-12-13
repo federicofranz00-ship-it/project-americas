@@ -1,0 +1,10 @@
+{
+  "note": "City overhaul test spots (docs/city-overhaul-plan.md, Phase 0): [name, centre x, centre y, width in m]. Captured in game at noon, clear weather, without the HUD: on the dev server run overhaulShots('<phase>') in the console; pictures land in docs/review/overhaul/<phase>/.",
+  "spots": [
+    ["downtown", 3480, 3700, 240],
+    ["downtown_wide", 3480, 3700, 480],
+    ["suburb", 1080, 6150, 240],
+    ["industrial", 1950, 1950, 240],
+    ["industrial_wide", 1950, 1950, 480]
+  ]
+}

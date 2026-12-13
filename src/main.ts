@@ -9,3 +9,5 @@ document.getElementById('loading')?.remove();
 
 // Handy for debugging from the browser console.
 (window as unknown as { game: Game }).game = game;
+// Dev server only: overhaulShots('<phase>') saves the city overhaul test-spot pictures (src/dev/shots.ts).
+if (import.meta.env.DEV) (await import('./dev/shots')).installShots(game);

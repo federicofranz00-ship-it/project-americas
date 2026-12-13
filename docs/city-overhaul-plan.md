@@ -372,3 +372,61 @@ A table in the generator, one line per prop type, giving:
 3. **After downtown and midtown in Phase 2:** whether plots-first beats the old layout enough to continue to the other districts.
 4. **After the five proof templates:** whether templates are worth the full set, and which ones first.
 5. **At the end:** whether to drop the old generator entirely.
+
+---
+
+## 13. Log
+
+### 2026-12-13: Phase 0 done
+
+**Test spots** (`tools/overhaul-spots.json`, as name, centre and width):
+- `downtown` (3480, 3700), 240 m, and `downtown_wide`, 480 m. Towers along a diagonal avenue, the domed bank, paved squares with a lone tree. The same kind of junction as the review screenshot, which itself was taken on an earlier map.
+- `suburb` (1080, 6150), 240 m. Curved and straight streets of houses with pools.
+- `industrial` (1950, 1950), 240 m, and `industrial_wide`, 480 m. Sheds, warehouses and a tank yard.
+
+**Capture:** on the dev server, run `overhaulShots('<phase>')` in the browser console (`src/dev/shots.ts`). For each spot it:
+- sets noon and clear weather;
+- moves the camera to fit the spot's width and waits for the map to stream in;
+- renders the world without the HUD at twice the screen size (2048 × 1536);
+- saves it through the dev-server endpoint `/__shot` to `docs/review/overhaul/<phase>/<spot>.jpg`.
+
+`overhaulShots('<phase>', '<spot>')` takes one spot. The "before" set is in `docs/review/overhaul/phase0/` (not committed, like the rest of `docs/review`).
+
+**What the before pictures show:**
+- **Downtown:**
+  - most towers share one blue tiled roof, with equipment scattered evenly over it;
+  - buildings sit at their own angles to the diagonal avenue, with wide bare concrete between them;
+  - paved squares with a single tree float in that concrete;
+  - an empty dark pad sits behind a building;
+  - plazas appear where gaps happened to be.
+- **Suburb:**
+  - every house has the same red tile;
+  - the middle of each block is an empty lawn;
+  - fences close some yards and not others;
+  - setbacks wander along one street;
+  - a long, narrow green with only an outline floats in a block middle.
+- **Industrial:**
+  - small sheds are turned at random angles;
+  - a tank stands alone in open concrete;
+  - most of the ground is bare concrete with no yards, fences or truck courts that belong to a building.
+
+**Target looks.** What each spot should look like when the overhaul is done:
+- **Downtown:**
+  - a continuous street wall along each avenue, following the diagonal;
+  - towers set back on podiums;
+  - each roof with a parapet, a core box and equipment in rows, no two neighbouring roofs alike;
+  - one designed plaza per block at most, opening onto a street;
+  - service yards and car parks behind the buildings, reached by a drive or alley;
+  - trees, lamps and bins in a line by the kerb.
+- **Suburb:**
+  - houses in a row along each street with a steady setback (varied by a metre or two, not ten);
+  - each lot fenced or hedged along its side and back lines, the back yards meeting at a shared back line;
+  - no empty block middles;
+  - roofs in several tile colours and wear;
+  - greens only where a plot was left on purpose, laid out as a small park.
+- **Industrial:**
+  - big plots, each with a warehouse or workshop squared to its street;
+  - a truck court in front with a curb cut;
+  - a fenced work yard behind;
+  - tanks inside a bunded, fenced tank farm;
+  - concrete only where a plot uses it, scrub and grass along the edges.
