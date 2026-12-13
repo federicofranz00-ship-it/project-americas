@@ -1642,7 +1642,10 @@ export function planInterior(b: Building, level: number): FloorPlan {
   };
 }
 
-/** Air-conditioning units on flat roofs: spaced apart, clear of the roof hatch, walkable around. */
+/**
+ * Air-conditioning units on flat roofs: one tidy row along a long edge of the roof (a second row on
+ * the far edge if the first is full), evenly spaced, clear of the roof hatch, walkable around.
+ */
 function roofEquipment(ctx: Ctx): void {
   const b = ctx.b;
   if ((b.roof ?? defaultRoof(b.type)) === 'terracotta') return;
@@ -1653,22 +1656,35 @@ function roofEquipment(ctx: Ctx): void {
   const ir = P.inner(roof);
   const want = Math.min(6, Math.max(1, Math.floor((ctx.W * ctx.D) / 120)));
   const GAP = 0.7; // room to walk between units
+  const STEP = 2.4; // unit spacing along the row
+  const [fw, fd] = footprint('ac_unit', 0);
+  const alongU = ir[2] - ir[0] >= ir[3] - ir[1];
+  const lo = alongU ? ir[0] : ir[1], hi = alongU ? ir[2] : ir[3];
+  const across = alongU ? [ir[1], ir[3]] : [ir[0], ir[2]];
+  const len = hi - lo - fw - 2 * GAP;
+  if (len < 0) return;
+  // the cluster's middle, and which edge first
+  const mid = lo + fw / 2 + GAP + len * (0.3 + rnd() * 0.4);
+  const edges = [across[0] + fd / 2 + GAP + 0.5, across[1] - fd / 2 - GAP - 0.5];
+  if (rnd() < 0.5) edges.reverse();
   let n = 0;
-  for (let tries = 0; tries < want * 12 && n < want; tries++) {
-    const rot = rnd() < 0.5 ? 0 : 1;
-    const [fw, fd] = footprint('ac_unit', rot);
-    const u = ir[0] + fw / 2 + GAP + rnd() * Math.max(0, ir[2] - ir[0] - fw - 2 * GAP);
-    const v = ir[1] + fd / 2 + GAP + rnd() * Math.max(0, ir[3] - ir[1] - fd - 2 * GAP);
-    const grown: R = [u - fw / 2 - GAP, v - fd / 2 - GAP, u + fw / 2 + GAP, v + fd / 2 + GAP];
-    if (!P.free(grown, roof)) continue;
-    const inside = [[grown[0], grown[1]], [grown[2], grown[1]], [grown[2], grown[3]], [grown[0], grown[3]]].every((q) => pointInPoly(q as Vec, ctx.f.outline));
-    if (!inside) continue;
-    P.put('ac_unit', roof, [u, v], rot);
-    n++;
+  for (const e of edges) {
+    const slots: number[] = [];
+    for (let t = lo + fw / 2 + GAP; t <= hi - fw / 2 - GAP + 1e-6; t += STEP) slots.push(t);
+    slots.sort((p, q) => Math.abs(p - mid) - Math.abs(q - mid));
+    for (const t of slots) {
+      if (n >= want) return;
+      const u = alongU ? t : e, v = alongU ? e : t;
+      const grown: R = [u - fw / 2 - GAP, v - fd / 2 - GAP, u + fw / 2 + GAP, v + fd / 2 + GAP];
+      if (!P.free(grown, roof)) continue;
+      const inside = [[grown[0], grown[1]], [grown[2], grown[1]], [grown[2], grown[3]], [grown[0], grown[3]]].every((q) => pointInPoly(q as Vec, ctx.f.outline));
+      if (!inside) continue;
+      P.put('ac_unit', roof, [u, v], 0);
+      n++;
+    }
   }
 }
 
-/** World positions and angles of a building's roof units (drawn by its roof view). */
 export function roofUnits(b: Building): { p: Vec; angle: number }[] {
   const plan = planInterior(b, levelsOf(b));
   const f = plan.frame;

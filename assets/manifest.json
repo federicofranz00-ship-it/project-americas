@@ -16978,6 +16978,556 @@
       "published": {
         "main": "sprites/edge_neon_white.png"
       }
+    },
+    "tex_asphalt_b": {
+      "pack": "roofs2",
+      "kind": "texture",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "tex_asphalt_2.jpg",
+          "files": {
+            "main": "variants/tex_asphalt_b/v1.png",
+            "tiled": "variants/tex_asphalt_b/v1_tiled.png"
+          },
+          "size": [
+            384,
+            384
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/tex_asphalt_b.png"
+      }
+    },
+    "tex_sidewalk_b": {
+      "pack": "roofs2",
+      "kind": "texture",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "tex_sidewalk_1.jpg",
+          "files": {
+            "main": "variants/tex_sidewalk_b/v1.png",
+            "tiled": "variants/tex_sidewalk_b/v1_tiled.png"
+          },
+          "size": [
+            256,
+            256
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/tex_sidewalk_b.png"
+      }
+    },
+    "tex_grass_b": {
+      "pack": "roofs2",
+      "kind": "texture",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "tex_grass_2.jpg",
+          "files": {
+            "main": "variants/tex_grass_b/v1.png",
+            "tiled": "variants/tex_grass_b/v1_tiled.png"
+          },
+          "size": [
+            512,
+            512
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/tex_grass_b.png"
+      }
+    },
+    "tex_concrete_e": {
+      "pack": "roofs2",
+      "kind": "texture",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "tex_concrete_e.jpg",
+          "files": {
+            "main": "variants/tex_concrete_e/v1.png",
+            "tiled": "variants/tex_concrete_e/v1_tiled.png"
+          },
+          "size": [
+            384,
+            384
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/tex_concrete_e.png"
+      }
+    },
+    "tex_concrete_f": {
+      "pack": "roofs2",
+      "kind": "texture",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "tex_concrete_f.jpg",
+          "files": {
+            "main": "variants/tex_concrete_f/v1.png",
+            "tiled": "variants/tex_concrete_f/v1_tiled.png"
+          },
+          "size": [
+            384,
+            384
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/tex_concrete_f.png"
+      }
+    },
+    "tex_grass_e": {
+      "pack": "roofs2",
+      "kind": "texture",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "tex_grass_e.jpg",
+          "files": {
+            "main": "variants/tex_grass_e/v1.png",
+            "tiled": "variants/tex_grass_e/v1_tiled.png"
+          },
+          "size": [
+            512,
+            512
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/tex_grass_e.png"
+      }
+    },
+    "tex_grass_f": {
+      "pack": "roofs2",
+      "kind": "texture",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "tex_grass_f.jpg",
+          "files": {
+            "main": "variants/tex_grass_f/v1.png",
+            "tiled": "variants/tex_grass_f/v1_tiled.png"
+          },
+          "size": [
+            512,
+            512
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/tex_grass_f.png"
+      }
+    },
+    "tex_roof_gravel_b": {
+      "pack": "roofs2",
+      "kind": "texture",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "tex_roof_gravel_b.jpg",
+          "files": {
+            "main": "variants/tex_roof_gravel_b/v1.png",
+            "tiled": "variants/tex_roof_gravel_b/v1_tiled.png"
+          },
+          "size": [
+            384,
+            384
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/tex_roof_gravel_b.png"
+      }
+    },
+    "tex_roof_gravel_c": {
+      "pack": "roofs2",
+      "kind": "texture",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "tex_roof_gravel_c.jpg",
+          "files": {
+            "main": "variants/tex_roof_gravel_c/v1.png",
+            "tiled": "variants/tex_roof_gravel_c/v1_tiled.png"
+          },
+          "size": [
+            384,
+            384
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/tex_roof_gravel_c.png"
+      }
+    },
+    "tex_roof_gravel_d": {
+      "pack": "roofs2",
+      "kind": "texture",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "tex_roof_gravel_d.jpg",
+          "files": {
+            "main": "variants/tex_roof_gravel_d/v1.png",
+            "tiled": "variants/tex_roof_gravel_d/v1_tiled.png"
+          },
+          "size": [
+            384,
+            384
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/tex_roof_gravel_d.png"
+      }
+    },
+    "tex_roof_membrane_b": {
+      "pack": "roofs2",
+      "kind": "texture",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "tex_roof_membrane_b.jpg",
+          "files": {
+            "main": "variants/tex_roof_membrane_b/v1.png",
+            "tiled": "variants/tex_roof_membrane_b/v1_tiled.png"
+          },
+          "size": [
+            384,
+            384
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/tex_roof_membrane_b.png"
+      }
+    },
+    "tex_roof_membrane_c": {
+      "pack": "roofs2",
+      "kind": "texture",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "tex_roof_membrane_c.jpg",
+          "files": {
+            "main": "variants/tex_roof_membrane_c/v1.png",
+            "tiled": "variants/tex_roof_membrane_c/v1_tiled.png"
+          },
+          "size": [
+            384,
+            384
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/tex_roof_membrane_c.png"
+      }
+    },
+    "tex_roof_membrane_d": {
+      "pack": "roofs2",
+      "kind": "texture",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "tex_roof_membrane_d.jpg",
+          "files": {
+            "main": "variants/tex_roof_membrane_d/v1.png",
+            "tiled": "variants/tex_roof_membrane_d/v1_tiled.png"
+          },
+          "size": [
+            384,
+            384
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/tex_roof_membrane_d.png"
+      }
+    },
+    "tex_roof_membrane_e": {
+      "pack": "roofs2",
+      "kind": "texture",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "tex_roof_membrane_e.jpg",
+          "files": {
+            "main": "variants/tex_roof_membrane_e/v1.png",
+            "tiled": "variants/tex_roof_membrane_e/v1_tiled.png"
+          },
+          "size": [
+            384,
+            384
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/tex_roof_membrane_e.png"
+      }
+    },
+    "tex_roof_metal_b": {
+      "pack": "roofs2",
+      "kind": "texture",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "tex_roof_metal_b.jpg",
+          "files": {
+            "main": "variants/tex_roof_metal_b/v1.png",
+            "tiled": "variants/tex_roof_metal_b/v1_tiled.png"
+          },
+          "size": [
+            384,
+            384
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/tex_roof_metal_b.png"
+      }
+    },
+    "tex_roof_metal_c": {
+      "pack": "roofs2",
+      "kind": "texture",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "tex_roof_metal_c.jpg",
+          "files": {
+            "main": "variants/tex_roof_metal_c/v1.png",
+            "tiled": "variants/tex_roof_metal_c/v1_tiled.png"
+          },
+          "size": [
+            384,
+            384
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/tex_roof_metal_c.png"
+      }
+    },
+    "tex_roof_metal_d": {
+      "pack": "roofs2",
+      "kind": "texture",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "tex_roof_metal_d.jpg",
+          "files": {
+            "main": "variants/tex_roof_metal_d/v1.png",
+            "tiled": "variants/tex_roof_metal_d/v1_tiled.png"
+          },
+          "size": [
+            384,
+            384
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/tex_roof_metal_d.png"
+      }
+    },
+    "tex_roof_tar_b": {
+      "pack": "roofs2",
+      "kind": "texture",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "tex_roof_tar_b.jpg",
+          "files": {
+            "main": "variants/tex_roof_tar_b/v1.png",
+            "tiled": "variants/tex_roof_tar_b/v1_tiled.png"
+          },
+          "size": [
+            384,
+            384
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/tex_roof_tar_b.png"
+      }
+    },
+    "tex_roof_tar_c": {
+      "pack": "roofs2",
+      "kind": "texture",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "tex_roof_tar_c.jpg",
+          "files": {
+            "main": "variants/tex_roof_tar_c/v1.png",
+            "tiled": "variants/tex_roof_tar_c/v1_tiled.png"
+          },
+          "size": [
+            384,
+            384
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/tex_roof_tar_c.png"
+      }
+    },
+    "tex_roof_tar_d": {
+      "pack": "roofs2",
+      "kind": "texture",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "tex_roof_tar_d.jpg",
+          "files": {
+            "main": "variants/tex_roof_tar_d/v1.png",
+            "tiled": "variants/tex_roof_tar_d/v1_tiled.png"
+          },
+          "size": [
+            384,
+            384
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/tex_roof_tar_d.png"
+      }
+    },
+    "tex_roof_terracotta_b": {
+      "pack": "roofs2",
+      "kind": "texture",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "tex_roof_terracotta_b.jpg",
+          "files": {
+            "main": "variants/tex_roof_terracotta_b/v1.png",
+            "tiled": "variants/tex_roof_terracotta_b/v1_tiled.png"
+          },
+          "size": [
+            256,
+            256
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/tex_roof_terracotta_b.png"
+      }
+    },
+    "tex_roof_terracotta_c": {
+      "pack": "roofs2",
+      "kind": "texture",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "tex_roof_terracotta_c.jpg",
+          "files": {
+            "main": "variants/tex_roof_terracotta_c/v1.png",
+            "tiled": "variants/tex_roof_terracotta_c/v1_tiled.png"
+          },
+          "size": [
+            256,
+            256
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/tex_roof_terracotta_c.png"
+      }
+    },
+    "tex_roof_terracotta_d": {
+      "pack": "roofs2",
+      "kind": "texture",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "tex_roof_terracotta_d.jpg",
+          "files": {
+            "main": "variants/tex_roof_terracotta_d/v1.png",
+            "tiled": "variants/tex_roof_terracotta_d/v1_tiled.png"
+          },
+          "size": [
+            256,
+            256
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/tex_roof_terracotta_d.png"
+      }
+    },
+    "tex_roof_terracotta_e": {
+      "pack": "roofs2",
+      "kind": "texture",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "tex_roof_terracotta_e.jpg",
+          "files": {
+            "main": "variants/tex_roof_terracotta_e/v1.png",
+            "tiled": "variants/tex_roof_terracotta_e/v1_tiled.png"
+          },
+          "size": [
+            256,
+            256
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/tex_roof_terracotta_e.png"
+      }
+    },
+    "tex_roof_terracotta_f": {
+      "pack": "roofs2",
+      "kind": "texture",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "tex_roof_terracotta_f.jpg",
+          "files": {
+            "main": "variants/tex_roof_terracotta_f/v1.png",
+            "tiled": "variants/tex_roof_terracotta_f/v1_tiled.png"
+          },
+          "size": [
+            256,
+            256
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/tex_roof_terracotta_f.png"
+      }
     }
   }
 }

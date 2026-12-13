@@ -109,6 +109,16 @@ export const MATS: Record<string, Mat> = {
   e_curb: { color: 0xcfc9bd, tex: 'edge_curb' },
 };
 
+/**
+ * Ground materials whose texture is blended with its variants (repeating every BLEND_REPS tiles
+ * instead of every tile), and those that get the large wear layer on top (city overhaul Phase 1).
+ */
+const BLENDED = new Set(['asphalt', 'alley', 'parking', 'sidewalk', 'concrete', 'grass', 'lawn']);
+const BLEND_REPS = 4;
+const WORN = new Set(['asphalt', 'alley', 'parking', 'sidewalk', 'concrete', 'plaza', 'grass', 'lawn', 'lawn_dry', 'dirt', 'gravel', 'slab', 'asphalt_old', 'pavers', 'paver_drive', 'brick', 'cobble', 'travertine', 'pasture', 'fallow']);
+/** Size of the wear layer's repeat, m. */
+const WEAR_TILE = 72;
+
 /** Bake chunks are CHUNK meters square, rendered at one of these pixel-per-meter levels. */
 const CHUNK = 16;
 const LEVELS = [16, 32, 64];
@@ -284,7 +294,8 @@ class ChunkPlane {
     const pts = b.x0 >= x0 && b.y0 >= y0 && b.x1 <= x1 && b.y1 <= y1 ? s.pts : clipRect(s.pts, x0, y0, x1, y1);
     if (pts.length < 3) return;
     const m = MATS[s.mat] ?? { color: 0xff00ff };
-    const tex = m.tex ? this.art.texture(m.tex) : undefined;
+    const blend = !s.uv && m.tex && BLENDED.has(s.mat);
+    const tex = m.tex ? (blend ? this.art.blended(m.tex, BLEND_REPS) : this.art.texture(m.tex)) : undefined;
     g.poly(pts.flat());
     if (tex && s.uv) {
       // a strip: the texture's height spans the strip, repeating along the line
@@ -298,7 +309,7 @@ class ChunkPlane {
         matrix: new Matrix(tx * k, ty * k, nx * k, ny * k, ox - tx * s0 - nx * (w / 2), oy - ty * s0 - ny * (w / 2)),
       });
     } else if (tex) {
-      const tile = m.tile ?? 4;
+      const tile = (m.tile ?? 4) * (blend && tex !== this.art.texture(m.tex!) ? BLEND_REPS : 1);
       if (m.texAlpha !== undefined) {
         g.fill({ color: m.color, alpha: m.alpha ?? 1 });
         g.poly(pts.flat());
@@ -310,6 +321,10 @@ class ChunkPlane {
         textureSpace: 'global',
         matrix: new Matrix().scale(tile / tex.width, tile / tex.height).rotate(s.rot ?? 0),
       });
+      if (WORN.has(s.mat)) {
+        const wear = this.art.wear('ground');
+        g.poly(pts.flat()).fill({ texture: wear, textureSpace: 'global', matrix: new Matrix().scale(WEAR_TILE / wear.width, WEAR_TILE / wear.height) });
+      }
     } else g.fill({ color: m.color, alpha: m.alpha ?? 1 });
   }
 

@@ -1,0 +1,256 @@
+{
+  "pack": "roofs2",
+  "notes": "City overhaul Phase 1 (2026-12-13): roof and ground texture variants, picked per building or blended per area to stop visible repeats.",
+  "assets": [
+    {
+      "id": "tex_roof_gravel_b",
+      "kind": "texture",
+      "photo": true,
+      "aspect": "1:1",
+      "prompt": "A 6 m by 6 m area of part of the flat roof of a commercial building in subtropical Florida: light grey crushed stone ballast over the roof membrane, small angular stones in pale and mid greys, a few darker damp patches, even coverage.",
+      "post": {
+        "tileMeters": 6
+      }
+    },
+    {
+      "id": "tex_roof_gravel_c",
+      "kind": "texture",
+      "photo": true,
+      "aspect": "1:1",
+      "prompt": "A 6 m by 6 m area of part of the flat roof of a commercial building in subtropical Florida: weathered white and buff pea gravel ballast, thinned out in places so faint patches of the black membrane underneath show through, light dust.",
+      "post": {
+        "tileMeters": 6
+      }
+    },
+    {
+      "id": "tex_roof_gravel_d",
+      "kind": "texture",
+      "photo": true,
+      "aspect": "1:1",
+      "prompt": "A 6 m by 6 m area of part of the flat roof of a commercial building in subtropical Florida: dark slate-grey gravel ballast, uniform medium stones, faint rust-brown water stains in soft blotches, even coverage.",
+      "post": {
+        "tileMeters": 6
+      }
+    },
+    {
+      "id": "tex_roof_membrane_b",
+      "kind": "texture",
+      "photo": true,
+      "aspect": "1:1",
+      "prompt": "A 6 m by 6 m area of part of the flat roof of a commercial building in subtropical Florida: white TPO single-ply membrane in long sheets about 2 m wide with straight heat-welded seams, light grey dirt streaks along the seams, a few small repair patches.",
+      "post": {
+        "tileMeters": 6
+      }
+    },
+    {
+      "id": "tex_roof_membrane_c",
+      "kind": "texture",
+      "photo": true,
+      "aspect": "1:1",
+      "prompt": "A 6 m by 6 m area of part of the flat roof of a commercial building in subtropical Florida: aged light grey PVC membrane, sheets about 2 m wide with straight seams, soft dried ponding-water rings and dust stains, slightly uneven tone.",
+      "post": {
+        "tileMeters": 6
+      }
+    },
+    {
+      "id": "tex_roof_membrane_d",
+      "kind": "texture",
+      "photo": true,
+      "aspect": "1:1",
+      "prompt": "A 6 m by 6 m area of part of the flat roof of a commercial building in subtropical Florida: white elastomeric cool-roof coating rolled over an older roof, faint roller marks, hairline crazing, a few greyish worn spots and a couple of square patched areas.",
+      "post": {
+        "tileMeters": 6
+      }
+    },
+    {
+      "id": "tex_roof_membrane_e",
+      "kind": "texture",
+      "photo": true,
+      "aspect": "1:1",
+      "prompt": "A 6 m by 6 m area of part of the flat roof of a commercial building in subtropical Florida: off-white weathered EPDM rubber membrane with straight taped seams about 3 m apart, light algae-green and grey grime in soft blotches.",
+      "post": {
+        "tileMeters": 6
+      }
+    },
+    {
+      "id": "tex_roof_tar_b",
+      "kind": "texture",
+      "photo": true,
+      "aspect": "1:1",
+      "prompt": "A 6 m by 6 m area of part of the flat roof of a commercial building in subtropical Florida: dark grey modified-bitumen roll roofing with a fine mineral-granule surface, overlapping sheets about 1 m wide with straight lapped seams, a few lighter scuffed areas.",
+      "post": {
+        "tileMeters": 6
+      }
+    },
+    {
+      "id": "tex_roof_tar_c",
+      "kind": "texture",
+      "photo": true,
+      "aspect": "1:1",
+      "prompt": "A 6 m by 6 m area of part of the flat roof of a commercial building in subtropical Florida: silver aluminium-coated bitumen roof, slightly patchy silver-grey coating with darker worn areas showing black underneath, straight seams about 1 m apart.",
+      "post": {
+        "tileMeters": 6
+      }
+    },
+    {
+      "id": "tex_roof_tar_d",
+      "kind": "texture",
+      "photo": true,
+      "aspect": "1:1",
+      "prompt": "A 6 m by 6 m area of part of the flat roof of a commercial building in subtropical Florida: old black tar-and-gravel built-up roof, black tar with embedded small grey stones, some smoother bare tar patches and a few cracks.",
+      "post": {
+        "tileMeters": 6
+      }
+    },
+    {
+      "id": "tex_roof_metal_b",
+      "kind": "texture",
+      "photo": true,
+      "aspect": "1:1",
+      "prompt": "A 6 m by 6 m area of part of the flat roof of a commercial building in subtropical Florida: galvanised steel standing-seam roof, straight raised seams about 45 cm apart running top to bottom, slightly mottled zinc grey, faint dust.",
+      "post": {
+        "tileMeters": 6
+      }
+    },
+    {
+      "id": "tex_roof_metal_c",
+      "kind": "texture",
+      "photo": true,
+      "aspect": "1:1",
+      "prompt": "A 6 m by 6 m area of part of the flat roof of a commercial building in subtropical Florida: white-painted trapezoidal steel roof panels, ribs about 30 cm apart running top to bottom, chalky faded paint with light grey grime in the valleys.",
+      "post": {
+        "tileMeters": 6
+      }
+    },
+    {
+      "id": "tex_roof_metal_d",
+      "kind": "texture",
+      "photo": true,
+      "aspect": "1:1",
+      "prompt": "A 6 m by 6 m area of part of the flat roof of a commercial building in subtropical Florida: weathered corrugated steel roof sheets, fine corrugations running top to bottom, overlapping sheet ends in one straight line across, scattered small rust-orange spots and streaks.",
+      "post": {
+        "tileMeters": 6
+      }
+    },
+    {
+      "id": "tex_concrete_e",
+      "kind": "texture",
+      "photo": true,
+      "aspect": "1:1",
+      "prompt": "A 6 m by 6 m area of plain light grey poured concrete paving, as in a parking lot or loading yard: broom-finished surface, straight saw-cut joints in a 3 m grid, faint tyre marks and a couple of old oil stains.",
+      "post": {
+        "tileMeters": 6
+      }
+    },
+    {
+      "id": "tex_concrete_f",
+      "kind": "texture",
+      "photo": true,
+      "aspect": "1:1",
+      "prompt": "A 6 m by 6 m area of older pale concrete paving with a warm beige tint: smooth trowel finish, straight joints in a 3 m grid, a few hairline cracks, light weathering and dust.",
+      "post": {
+        "tileMeters": 6
+      }
+    },
+    {
+      "id": "tex_grass_e",
+      "kind": "texture",
+      "photo": true,
+      "aspect": "1:1",
+      "prompt": "An 8 m by 8 m patch of Florida St. Augustine lawn grass in summer: dense broad-bladed grass, slightly darker green with soft patchy tone variation and a few clover patches, even coverage with no paths, objects or bare spots.",
+      "post": {
+        "tileMeters": 8
+      }
+    },
+    {
+      "id": "tex_grass_f",
+      "kind": "texture",
+      "photo": true,
+      "aspect": "1:1",
+      "prompt": "An 8 m by 8 m patch of a sunny Florida lawn in the dry season: mixed bahia and St. Augustine grass, mid green with pale yellowish dry patches, even coverage with no paths, objects or bare spots.",
+      "post": {
+        "tileMeters": 8
+      }
+    },
+    {
+      "id": "tex_roof_terracotta_b",
+      "kind": "texture",
+      "photo": true,
+      "aspect": "1:1",
+      "prompt": "A 4 m by 4 m area of the pitched roof of a house in subtropical Florida, covered in weathered brown-orange concrete S-shaped roof tiles in straight rows running horizontally, mottled tones from tile to tile, light dark streaks of mildew.",
+      "post": {
+        "tileMeters": 4
+      }
+    },
+    {
+      "id": "tex_roof_terracotta_c",
+      "kind": "texture",
+      "photo": true,
+      "aspect": "1:1",
+      "prompt": "A 4 m by 4 m area of the pitched roof of a house in subtropical Florida, covered in flat grey concrete roof tiles in straight overlapping rows running horizontally, slightly uneven light and mid grey tones, a little lichen and dust.",
+      "post": {
+        "tileMeters": 4
+      }
+    },
+    {
+      "id": "tex_roof_terracotta_d",
+      "kind": "texture",
+      "photo": true,
+      "aspect": "1:1",
+      "prompt": "A 4 m by 4 m area of the pitched roof of a house in subtropical Florida, covered in sand-beige clay barrel tiles in straight rows running horizontally, warm pale tones with some pinkish and ochre tiles mixed in, light weathering.",
+      "post": {
+        "tileMeters": 4
+      }
+    },
+    {
+      "id": "tex_roof_terracotta_e",
+      "kind": "texture",
+      "photo": true,
+      "aspect": "1:1",
+      "prompt": "A 4 m by 4 m area of the pitched roof of a house in subtropical Florida, covered in dark charcoal-grey architectural asphalt shingles in straight overlapping courses running horizontally, subtle tone variation between shingles, slight sun fading.",
+      "post": {
+        "tileMeters": 4
+      }
+    },
+    {
+      "id": "tex_roof_terracotta_f",
+      "kind": "texture",
+      "photo": true,
+      "aspect": "1:1",
+      "prompt": "A 4 m by 4 m area of the pitched roof of a house in subtropical Florida, covered in white-painted flat concrete roof tiles in straight overlapping rows running horizontally, chalky white with faint grey grime and black mildew streaks in places.",
+      "post": {
+        "tileMeters": 4
+      }
+    },
+    {
+      "id": "tex_asphalt_b",
+      "kind": "texture",
+      "photo": true,
+      "aspect": "1:1",
+      "prompt": "(spare variant of tex_asphalt, from assets/raw/ground)",
+      "post": {
+        "tileMeters": 6
+      }
+    },
+    {
+      "id": "tex_sidewalk_b",
+      "kind": "texture",
+      "photo": true,
+      "aspect": "1:1",
+      "prompt": "(spare variant of tex_sidewalk, from assets/raw/ground)",
+      "post": {
+        "tileMeters": 4
+      }
+    },
+    {
+      "id": "tex_grass_b",
+      "kind": "texture",
+      "photo": true,
+      "aspect": "1:1",
+      "prompt": "(spare variant of tex_grass, from assets/raw/ground)",
+      "post": {
+        "tileMeters": 8
+      }
+    }
+  ]
+}

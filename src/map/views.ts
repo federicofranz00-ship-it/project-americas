@@ -64,8 +64,13 @@ export function buildingView(b: Building, art: MapArt): Container {
   const mat = roofMaterial(b);
   const shade = 0.9 + rand() * 0.18;
   const cast = mat === 'metal' ? METAL_TINT[Math.floor(rand() * METAL_TINT.length)] : mat === 'glass' ? 0xffffff : FLAT_TINT[Math.floor(rand() * FLAT_TINT.length)];
-  const tex = art.texture(`tex_roof_${mat}`);
-  const base = mat === 'pastel' ? PASTEL[Math.floor(rand() * PASTEL.length)] : mat === 'terracotta' ? TILE_TINT[Math.floor(rand() * TILE_TINT.length)] : cast;
+  // one of the material's variants, by building (city overhaul Phase 1: neighbours no longer match)
+  const vars = art.variants(`tex_roof_${mat}`);
+  // (house tiles: the classic orange clay counts twice, and the other colours come untinted)
+  const pick = mat === 'terracotta' ? Math.max(0, Math.floor(rand() * (vars.length + 1)) - 1) : Math.floor(rand() * vars.length);
+  const tex = vars.length ? vars[pick] : undefined;
+  const tower = b.roof === 'glass' || b.floors >= 12;
+  const base = mat === 'pastel' ? PASTEL[Math.floor(rand() * PASTEL.length)] : mat === 'terracotta' ? (pick > 0 ? 0xffffff : TILE_TINT[Math.floor(rand() * TILE_TINT.length)]) : cast;
   // (a roof strip, edge_*, repeats along the building instead of stretching: the airport terminal)
   const roofSprite = b.roofSprite ? (b.roofSprite.startsWith('edge_') ? art.texture(b.roofSprite) : art.sprite(b.roofSprite)) : undefined;
 
@@ -84,18 +89,33 @@ export function buildingView(b: Building, art: MapArt): Container {
   } else {
     g.poly(flat);
     if (tex) {
+      // tiles at 64 px/m, turned to the building's own axes (a quarter turn or not), shifted by a
+      // random amount so no two roofs start the pattern at the same place
+      const tileM = tex.width / 64;
+      const fr = frame(b.poly);
+      const turn = Math.atan2(fr.ax[1], fr.ax[0]) + (rand() < 0.5 ? 0 : Math.PI / 2) + (rand() < 0.5 ? 0 : Math.PI);
       g.fill({
         texture: tex,
         color: tint(base, shade),
         textureSpace: 'global',
-        matrix: new Matrix().scale((mat === 'glass' ? 6 : 4) / tex.width, (mat === 'glass' ? 6 : 4) / tex.height),
+        matrix: new Matrix().scale(tileM / tex.width, tileM / tex.height).translate(rand() * tileM, rand() * tileM).rotate(turn),
       });
     } else g.fill(tint(mat === 'pastel' ? base : mulColor(ROOF_COLOR[mat], cast), shade));
+    // the large wear layer: stains and faded patches, each roof at its own place in it
+    const wear = art.wear('roof');
+    const WT = 44;
+    g.poly(flat).fill({
+      texture: wear,
+      alpha: mat === 'terracotta' ? 0.6 : 1,
+      textureSpace: 'global',
+      matrix: new Matrix().scale(WT / wear.width, WT / wear.height).translate(rand() * 200, rand() * 200),
+    });
     // parapet / roof edge
     const edge = mat === 'tar' ? 0x8a8c92 : mat === 'glass' ? 0xc8ced6 : mat === 'pastel' ? tint(base, 1.06) : 0xf1efe8;
     const parapet = mat !== 'terracotta' && mat !== 'glass' ? art.texture('edge_roof_parapet') : undefined;
-    if (parapet) roofEdgeStrip(g, b.poly, parapet, 0.45, tint(edge, shade));
-    else g.poly(flat).stroke({ width: mat === 'glass' ? 0.6 : 0.45, color: tint(edge, shade), alignment: 1 });
+    // towers: a wider, darker parapet
+    if (parapet) roofEdgeStrip(g, b.poly, parapet, tower ? 0.6 : 0.45, tint(edge, shade * (tower ? 0.82 : 1)));
+    else g.poly(flat).stroke({ width: tower ? 0.6 : 0.45, color: tint(edge, shade * (tower ? 0.82 : 1)), alignment: 1 });
     // neon along the front of the clubs (and some bars on the beach strip)
     if (b.type === 'nightclub' || (b.type === 'bar' && rand() < 0.3)) {
       // one white tube tinted pink or teal (a pink tube painted on the magenta key loses its colour when keyed)
@@ -106,7 +126,7 @@ export function buildingView(b: Building, art: MapArt): Container {
       if (neon && fe) roofEdgeStrip(g, [b.poly[fe.edge], b.poly[(fe.edge + 1) % b.poly.length]], neon, 0.7, white ? (pink ? 0xff4fc0 : 0x33f0e0) : 0xffffff, 0.95, false);
     }
     g.poly(flat).stroke({ width: 0.08, color: 0x1d1f24, alpha: 0.55, alignment: 0 });
-    roofDetails(g, view, b, mat, rand, art);
+    roofDetails(g, view, b, mat, rand, art, tint(base, shade));
   }
 
   view.addChildAt(g, 0);
@@ -145,7 +165,7 @@ export function awningView(b: Building): Container | null {
   return aw;
 }
 
-function roofDetails(g: Graphics, view: Container, b: Building, mat: RoofMaterial, rand: () => number, art: MapArt): void {
+function roofDetails(g: Graphics, view: Container, b: Building, mat: RoofMaterial, rand: () => number, art: MapArt, roofColor = 0xffffff): void {
   const f = frame(b.poly);
   const at = (u: number, v: number): Vec => add(f.c, add(mul(f.ax, u * f.w), mul(f.ay, v * f.h)));
   if (mat === 'terracotta') {
@@ -155,6 +175,34 @@ function roofDetails(g: Graphics, view: Container, b: Building, mat: RoofMateria
   const units = roofUnits(b);
   const kit = roofKit(b, units.map((u) => u.p));
   if (kit.pool) roofPool(g, f, kit.pool);
+  const boxPts = (r: { u: number; v: number; w: number; h: number }, du = 0, dv = 0, grow = 0): number[] => {
+    const q = (a: number, c: number) => add(f.c, add(mul(f.ax, r.u + a), mul(f.ay, r.v + c)));
+    const w = r.w / 2 + grow, h = r.h / 2 + grow;
+    return [q(-w, -h), q(w, -h), q(w, h), q(-w, h)].flatMap((p) => [p[0] + du, p[1] + dv]);
+  };
+  // walkway pads: pale concrete pavers with joints
+  for (const pd of kit.pads) {
+    g.poly(boxPts(pd)).fill({ color: 0xdedbd2, alpha: 0.9 });
+    const along = pd.w >= pd.h;
+    const n = Math.floor((along ? pd.w : pd.h) / 0.9);
+    for (let i = 1; i < n; i++) {
+      const t = -((along ? pd.w : pd.h) / 2) + i * 0.9;
+      const a = along ? at((pd.u + t) / f.w, (pd.v - pd.h / 2) / f.h) : at((pd.u - pd.w / 2) / f.w, (pd.v + t) / f.h);
+      const c = along ? at((pd.u + t) / f.w, (pd.v + pd.h / 2) / f.h) : at((pd.u + pd.w / 2) / f.w, (pd.v + t) / f.h);
+      g.moveTo(a[0], a[1]).lineTo(c[0], c[1]);
+    }
+    if (n > 1) g.stroke({ width: 0.04, color: 0x8a867c, alpha: 0.6 });
+  }
+  // the stair and lift core: a raised box, its shadow to the lower right, its own small roof and parapet
+  if (kit.core) {
+    g.poly(boxPts(kit.core, 1.1, 1.1)).fill({ color: 0x0b0d14, alpha: 0.28 });
+    g.poly(boxPts(kit.core)).fill(tint(roofColor === 0xffffff ? 0xd8d6cf : roofColor, 0.97));
+    const ctex = art.texture('tex_roof_membrane');
+    if (ctex)
+      g.poly(boxPts(kit.core, 0, 0, -0.35)).fill({ texture: ctex, color: 0xf2f0ea, textureSpace: 'global', matrix: new Matrix().scale(4 / ctex.width, 4 / ctex.height).rotate(Math.atan2(f.ax[1], f.ax[0])) });
+    g.poly(boxPts(kit.core)).stroke({ width: 0.35, color: 0xb9b5ab, alignment: 1 });
+    g.poly(boxPts(kit.core)).stroke({ width: 0.06, color: 0x1d1f24, alpha: 0.5, alignment: 0 });
+  }
   for (const it of kit.items) {
     const tex = art.sprite(it.sp);
     if (!tex) continue;
@@ -176,7 +224,8 @@ function roofDetails(g: Graphics, view: Container, b: Building, mat: RoofMateria
     s.scale.set(k);
     view.addChild(s);
   }
-  if (mat === 'metal') {
+  // (painted seams only where the metal texture is missing: the textures have their own ribs)
+  if (mat === 'metal' && !art.texture('tex_roof_metal')) {
     for (let k = -0.45; k <= 0.45; k += 0.06) {
       const p = at(k, -0.47), q = at(k, 0.47);
       g.moveTo(p[0], p[1]).lineTo(q[0], q[1]);

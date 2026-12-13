@@ -1,4 +1,8 @@
 import { Assets, Texture, type Spritesheet } from 'pixi.js';
+import { blendVariants, wearTexture } from './wear';
+
+/** Suffixes of a texture's extra variants: tex_roof_gravel, tex_roof_gravel_b, _c ... */
+const VARIANT_SUFFIX = ['_b', '_c', '_d', '_e', '_f', '_g', '_h'];
 
 /**
  * Loads the generated art: atlas pages (sprites) and tiling textures (separate files so they can
@@ -8,6 +12,9 @@ import { Assets, Texture, type Spritesheet } from 'pixi.js';
 export class MapArt {
   private sprites = new Map<string, Texture>();
   private textures = new Map<string, Texture>();
+  private variantLists = new Map<string, Texture[]>();
+  private blends = new Map<string, Texture | undefined>();
+  private wears = new Map<string, Texture>();
 
   static async load(base = import.meta.env.BASE_URL): Promise<MapArt> {
     const art = new MapArt();
@@ -51,5 +58,45 @@ export class MapArt {
 
   texture(id: string): Texture | undefined {
     return this.textures.get(id);
+  }
+
+  /** A texture and its extra variants (`<id>_b`, `<id>_c` ...), those that loaded. */
+  variants(id: string): Texture[] {
+    let l = this.variantLists.get(id);
+    if (!l) {
+      l = [id, ...VARIANT_SUFFIX.map((s) => id + s)].map((v) => this.textures.get(v)).filter((t): t is Texture => !!t);
+      this.variantLists.set(id, l);
+    }
+    return l;
+  }
+
+  /**
+   * A ground texture with its variants blended in through soft patches (repeats every `reps`
+   * tiles instead of every tile); the plain texture when it has no variants.
+   */
+  blended(id: string, reps = 4): Texture | undefined {
+    if (!this.blends.has(id)) {
+      const l = this.variants(id);
+      let t: Texture | undefined = l[0];
+      if (l.length > 1) {
+        try {
+          t = blendVariants(l, id.length * 7919 + id.charCodeAt(4), reps);
+        } catch (e) {
+          console.warn('blend failed', id, e);
+        }
+      }
+      this.blends.set(id, t);
+    }
+    return this.blends.get(id);
+  }
+
+  /** The large wear layer (stains, dust, sun-faded patches; mostly transparent). */
+  wear(kind: 'ground' | 'roof' = 'ground'): Texture {
+    let t = this.wears.get(kind);
+    if (!t) {
+      t = kind === 'roof' ? wearTexture(7331, 1) : wearTexture(1979, 0.8);
+      this.wears.set(kind, t);
+    }
+    return t;
   }
 }

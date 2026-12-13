@@ -430,3 +430,31 @@ A table in the generator, one line per prop type, giving:
   - a fenced work yard behind;
   - tanks inside a bunded, fenced tank farm;
   - concrete only where a plot uses it, scrub and grass along the edges.
+
+### 2026-12-13: Phase 1 done (roofs and textures)
+
+**Textures:** 22 new ones from Flow (Nano Banana 3, 2K), prompts in `assets/raw/roofs2/` and pack `assets/prompts/roofs2.json`:
+- roofs: gravel `_b`–`_d`, membrane `_b`–`_e`, tar `_b`–`_d`, metal `_b`–`_d`;
+- house tiles: terracotta `_b`–`_f` (brown S-tile, grey concrete, sand barrel, charcoal shingle, white concrete);
+- ground: concrete `_e` and `_f`, grass `_e` and `_f`.
+
+Three spare ground variants already on disk are published too (`tex_asphalt_b`, `tex_sidewalk_b`, `tex_grass_b`). Variants are any loaded texture named `<id>_b` … `<id>_h` (`MapArt.variants`).
+
+**Roofs** (`src/map/views.ts`, `src/map/roofkit.ts`):
+- **1.1, glass tops:** gone. `roofMaterial` turns `glass` into gravel (3 in 4) or membrane. Towers (12+ floors) get a wider, darker parapet.
+- **1.2, variants:** each building picks a variant (the orange clay tile counts twice among house tiles, and the other tile colours come untinted). Each also gets the building's own axis plus a quarter or half turn, a random offset and the old tint and shade.
+- **1.3, wear:** a procedural wear layer (`src/map/wear.ts`) at 44 m, each roof at its own offset.
+- **1.4, layout:**
+  - mid- and high-rise roofs over 14 × 10 m get a core box (stairs and lifts) in the middle, with the lift overrun and the mast on it;
+  - HVAC packages go in a row along the long edge facing away from the AC units, with exhaust fans in a row inside them and a cooling tower at the end of the row;
+  - walkway pads run along the plant row and from the core or hatch out to it;
+  - skylights sit in a grid in the middle band (never on cored roofs), solar in blocks;
+  - the roof AC units from the floor plan (`src/interior/plan.ts`) now go in one row along a long edge, a second on the far edge if needed.
+
+**1.5, ground** (`src/map/render.ts`):
+- asphalt, alley, parking, sidewalk, concrete, grass and lawn draw a blend of their variants through soft noise patches (repeating every 4 tiles instead of every tile);
+- most paved and grass surfaces get the ground wear layer at 72 m, continuous in world space so there are no seams.
+
+**Checks:** tsc and build pass. check-detail is unchanged (flat roofs with no equipment: 0). check:interiors is OK.
+
+**Pictures:** `docs/review/overhaul/phase1/` has the after pictures plus `compare_<spot>.jpg` (before left, after right).
