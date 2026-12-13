@@ -3,8 +3,8 @@
  *
  * World detail Session 9: how furnished the interiors are. Plans the ground floor (and one upper floor)
  * of up to 60 buildings of each type and reports, by room kind, the share of rooms that are bare:
- * more than 10 m² with less than one piece of furniture per 14 m² (rugs and other floor items don't
- * count). Corridors, stairs, lifts, halls, roofs, garages and warehouses are left out.
+ * more than 10 m² with less than one piece of furniture per 14 m² (a big piece counts as its footprint
+ * over 3 m²; rugs and mats don't count). Corridors, stairs, lifts, halls, roofs, garages and warehouses are left out.
  */
 import { readFileSync } from 'node:fs';
 import type { MapData } from '../src/map/types';
@@ -37,7 +37,14 @@ for (const [type, bs] of byType) {
         if (SKIP.has(r.kind)) continue;
         const area = (r.r[2] - r.r[0]) * (r.r[3] - r.r[1]);
         if (area < 10) continue;
-        const n = plan.items.filter((it) => it.room === r.id && !spec(it.type).floor && !spec(it.type).overhead).length;
+        // big pieces count by their footprint (a car lift is about five benches' worth); rugs and mats don't count
+        let n = 0;
+        for (const it of plan.items) {
+          if (it.room !== r.id) continue;
+          const s = spec(it.type);
+          if (s.overhead || (s.floor && !s.collide && !['car_lift', 'dance_floor'].includes(it.type))) continue;
+          n += Math.max(1, (s.w * s.d) / 3);
+        }
         const key = `${type}/${r.kind}`;
         const s = rooms.get(key) ?? { n: 0, bare: 0, where: [] };
         s.n++;

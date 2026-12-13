@@ -1185,6 +1185,29 @@ function furnish(ctx: Ctx): void {
         P.wall('armchair', room, ['left', 'right']);
         if (k === 'apt') P.wall('kitchen_counter', room, ['right', 'left']);
         else P.wall('desk_set', room, ['right', 'left']);
+        // (bigger units: a second nightstand, a wardrobe, a sitting corner; apartments a stove, fridge and table)
+        if (area(room) > 20) {
+          P.wall('nightstand', room, ['top', 'bottom'], 0.9);
+          P.wall('wardrobe', room, ['right', 'left', 'bottom'], 0.85);
+          P.wall('plant', room, ['left', 'right'], 0.95);
+          if (k === 'apt') {
+            P.wall('stove', room, ['right', 'left'], 0.25);
+            P.wall('fridge', room, ['right', 'left'], 0.05);
+          }
+        }
+        if (area(room) > 30) {
+          P.center('rug', room, 0, true);
+          P.wall('sofa', room, ['bottom', 'left', 'right']);
+          P.center('coffee_table', room, 0, false, [0, 0.8]);
+          if (k === 'apt') P.wall('table_4', room, ['left', 'right', 'top'], 0.7);
+          else P.wall('dresser', room, ['left', 'right', 'bottom'], 0.3);
+          P.wall('floor_lamp', room, ['left', 'right'], 0.05);
+        }
+        if (area(room) > 50) {
+          P.wall('bookshelf', room, ['left', 'right', 'top'], 0.5);
+          P.wall('armchair', room, ['right', 'left'], 0.3);
+          P.wall('side_table', room, ['left', 'right'], 0.75);
+        }
         break;
       }
       case 'open_office':
@@ -1460,11 +1483,14 @@ function furnishShop(ctx: Ctx, P: Placer, room: Room, shop: string, counter: (si
   switch (shop) {
     case 'jewelry':
       counter();
-      P.grid('jewel_case', room, isLong ? 0 : 1, 1.5, 1.5, 1.5, 6);
-      P.wall('jewel_case', room, ['left', 'right'], 0.5);
-      P.wall('jewel_case', room, ['right', 'left'], 0.5);
+      // (the grids scale with the floor, so a big shop isn't six cases in a hall)
+      P.grid('jewel_case', room, isLong ? 0 : 1, 1.5, 1.5, 1.5, Math.max(6, Math.floor(area / 16)));
+      for (const at of [0.25, 0.5, 0.75]) P.wall('jewel_case', room, ['left', 'right'], at);
+      for (const at of [0.25, 0.5, 0.75]) P.wall('jewel_case', room, ['right', 'left'], at);
       P.wall('jewel_case', room, ['bottom'], 0.5);
+      P.wall('waiting_chairs', room, ['top', 'left'], 0.3);
       P.wall('plant', room, ['top', 'left'], 0.05);
+      P.wall('plant_palm', room, ['top', 'right'], 0.95);
       return true;
     case 'electronics':
       counter();
@@ -1472,7 +1498,13 @@ function furnishShop(ctx: Ctx, P: Placer, room: Room, shop: string, counter: (si
       P.wall('tv_wall', room, ['right', 'left'], 0.5);
       P.wall('tv_wall', room, ['bottom'], 0.5);
       P.wall('tv_wall', room, ['bottom'], 0.15);
-      P.grid('display_table', room, isLong ? 0 : 1, 1.5, 1.5, 1.6, 6);
+      P.grid('display_table', room, isLong ? 0 : 1, 1.5, 1.5, 1.6, Math.max(6, Math.floor(area / 16)));
+      P.wall('tv_wall', room, ['left', 'right'], 0.2);
+      P.wall('tv_wall', room, ['right', 'left'], 0.8);
+      P.wall('tv_wall', room, ['bottom'], 0.85);
+      P.wall('wall_shelf', room, ['left', 'right'], 0.85);
+      P.wall('wall_shelf', room, ['right', 'left'], 0.15);
+      P.wall('arcade_machine', room, ['top', 'right'], 0.9);
       return true;
     case 'clothing':
     case 'shoes':
@@ -1497,6 +1529,12 @@ function furnishShop(ctx: Ctx, P: Placer, room: Room, shop: string, counter: (si
       P.wall('soda_fountain', room, ['bottom', 'right', 'left'], 0.7);
       counter(['bottom', 'right', 'left'], 0.5);
       P.wall('ff_booth', room, ['left', 'right'], 0.5);
+      // (and seats in front of it: booths down the sides, tables in the middle)
+      P.wall('ff_booth', room, ['right', 'left'], 0.5);
+      P.wall('ff_booth', room, ['left', 'right'], 0.2);
+      P.wall('ff_booth', room, ['right', 'left'], 0.2);
+      P.grid('table_4', room, 0, 1.4, 1.4, 2.2, Math.floor(area / 25));
+      P.wall('office_bin', room, ['top', 'left'], 0.95);
       return true;
     case 'bank':
       // tellers behind a long counter at the back, the vault behind them
@@ -1508,6 +1546,15 @@ function furnishShop(ctx: Ctx, P: Placer, room: Room, shop: string, counter: (si
       P.wall('atm', room, ['top'], 0.9);
       P.wall('plant', room, ['left', 'right'], 0.05);
       P.wall('plant', room, ['right', 'left'], 0.95);
+      // (a bank hall is more than one counter: advisers' desks, more seats, a brochure rack, water)
+      P.wall('desk_set', room, ['right', 'left'], 0.6);
+      P.wall('desk_set', room, ['left', 'right'], 0.6);
+      if (area > 150) P.wall('desk_set', room, ['right', 'left'], 0.85);
+      P.wall('waiting_chairs', room, ['right', 'left'], 0.1);
+      P.wall('waiting_chairs', room, ['top'], 0.35);
+      P.wall('magazine_rack', room, ['top'], 0.65);
+      P.wall('water_cooler', room, ['left', 'right'], 0.95);
+      P.center('rug_runner', room, isLong ? 1 : 0, true);
       return true;
     case 'gym':
       P.wall('reception_desk', room, ['top', 'left'], cAtOf(ctx), 0.9);

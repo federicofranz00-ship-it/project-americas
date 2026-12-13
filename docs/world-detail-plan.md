@@ -887,3 +887,9 @@ Notes and leftovers:
   - **No new art:** the furniture catalogue (about 100 items with sprites) already covered every room; the gap was layout, not art.
   - **Still bare by the audit's measure:** big workshops (44 of 60, warehouse-sized floors), a few hotel rooms and apartments (2% and 8%), and the big bank, mall, electronics and jewelry sales floors (about 20%).
   - check:interiors passes.
+- 2026-12-13, leftovers polish (Sessions 8–9):
+  - **Anglers on piers and long docks:** a fishing spot every 14 m along both rails of every dock line over 40 m (62 spots, about one in five taken, 5:30–20:00), standing at the rail facing the water. (The "pier_coral"/"pier_stucco" props are gate pillars, not piers.)
+  - **Beachfront joggers:** within about 150 m of a beach, three times as many joggers; about a third of them in beach clothes.
+  - **Interiors:** big jewelry and electronics floors get case and table grids that scale with the floor, more wall cases, TV walls and shelves; mall food units get booths and tables in front; bank halls get advisers' desks, more seats, a brochure rack, a water cooler and a runner rug; hotel rooms and apartments over 20 m² get a wardrobe, a second nightstand and a plant (apartments a stove and fridge), over 30 m² a sofa corner with a rug and coffee table, over 50 m² a bookshelf and a second armchair.
+  - **Audit rule changed:** check-interior-detail now counts a big piece by its footprint (a car lift is about five benches), since workshops held 7 lifts and 15 other pieces but showed as bare. With the same rule: 137 bare rooms before this pass, 18 after (of 14,856 sampled).
+  - check:interiors passes.

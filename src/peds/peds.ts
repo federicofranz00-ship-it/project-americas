@@ -133,7 +133,7 @@ export interface Ped {
 /** A place where people gather (Session 8): a towel on the sand, a café terrace, a pier end, a field, a club door. */
 interface Scene {
   id: string;
-  kind: 'beach' | 'lounge' | 'terrace' | 'pier' | 'field' | 'club';
+  kind: 'beach' | 'lounge' | 'terrace' | 'pier' | 'rail' | 'field' | 'club';
   p: Vec;
   face: number;
 }
@@ -412,12 +412,37 @@ export class Peds {
     }
   }
 
+  private beachCells?: Set<string>;
+
+  /** Within about 150 m of a beach (a 100 m grid built once from the beach lots). */
+  private nearBeach(p: Vec): boolean {
+    if (!this.beachCells) {
+      this.beachCells = new Set();
+      for (const l of this.game.map?.geo.data.lots ?? []) {
+        if (l.kind !== 'beach') continue;
+        let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+        for (const q of l.poly) (x0 = Math.min(x0, q[0])), (y0 = Math.min(y0, q[1])), (x1 = Math.max(x1, q[0])), (y1 = Math.max(y1, q[1]));
+        // (sampled every 25 m, so thin strips of sand count too)
+        for (let x = x0; x <= x1; x += 25)
+          for (let y = y0; y <= y1; y += 25) {
+            if (!pointInPoly([x, y], l.poly)) continue;
+            const cx = Math.floor(x / 100), cy = Math.floor(y / 100);
+            for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) this.beachCells.add(`${cx + dx},${cy + dy}`);
+          }
+      }
+    }
+    return this.beachCells.has(`${Math.floor(p[0] / 100)},${Math.floor(p[1] / 100)}`);
+  }
+
   private spawnOnSidewalk(p: Vec): void {
     const h = this.clock.hour;
     const r = Math.random();
-    const joggy = (h > 6 && h < 9.5) || (h > 17 && h < 20.5) ? 0.14 : 0.05;
+    const rush = (h > 6 && h < 9.5) || (h > 17 && h < 20.5);
+    // (Session 8 leftovers) the beachfront is where people run: about three times as many there
+    const beach = this.nearBeach(p);
+    const joggy = (rush ? 0.14 : 0.05) * (beach ? 3 : 1);
     if (r < joggy) {
-      const pd = this.make(p[0], p[1], 'jogger', Math.random() < 0.6 ? 'jogger' : 'hoodie');
+      const pd = this.make(p[0], p[1], 'jogger', beach && Math.random() < 0.35 ? (Math.random() < 0.5 ? 'beach_m' : 'beach_f') : Math.random() < 0.6 ? 'jogger' : 'hoodie');
       pd.pace = rnd(2.7, 3.3);
       this.jog(pd);
       return;
@@ -1666,6 +1691,21 @@ export class Peds {
         else if (p.type === 'extra' && p.sp === 'dining_terrace') add({ id: p.id, kind: 'terrace', p: at, face: rot });
         else if (p.type === 'extra' && (p.sp === 'pier_end' || p.sp === 'stilt_cabin')) add({ id: p.id, kind: 'pier', p: at, face: rot });
       }
+      // anglers along the rails of piers and long docks, one spot every 14 m, alternating sides
+      for (const e of data.edges ?? []) {
+        if (e.kind !== 'dock') continue;
+        for (let i = 0; i + 1 < e.pts.length; i++) {
+          const a = e.pts[i], b = e.pts[i + 1];
+          const L = dist(a, b);
+          if (L < 40) continue;
+          const u: Vec = [(b[0] - a[0]) / L, (b[1] - a[1]) / L];
+          for (let s = 20, k = 0; s < L - 6; s += 14, k++) {
+            const side = k % 2 ? 1 : -1, off = (e.w ?? 3) / 2 - 0.45;
+            const q: Vec = [a[0] + u[0] * s - u[1] * side * off, a[1] + u[1] * s + u[0] * side * off];
+            add({ id: `dk${i}_${Math.round(a[0])}_${Math.round(a[1])}_${k}`, kind: 'rail', p: q, face: Math.atan2(u[0] * side, -u[1] * side) });
+          }
+        }
+      }
       // one work spot in about one field in four
       for (const l of data.lots) {
         if (l.kind !== 'field' || !['crops', 'sugarcane', 'citrus', 'tomato'].includes(l.surface) || hashStr(l.id) % 4) continue;
@@ -1693,6 +1733,7 @@ export class Peds {
             : s.kind === 'lounge' ? h >= 9 && h < 18.5 && roll < 25
             : s.kind === 'terrace' ? ((h >= 11.5 && h < 14.5) || (h >= 18 && h < 23)) && roll < 70
             : s.kind === 'pier' ? h >= 5.5 && h < 20 && roll < 60
+            : s.kind === 'rail' ? h >= 5.5 && h < 20 && roll < 22
             : s.kind === 'field' ? h >= 7 && h < 17.5 && roll < 50
             : false;
           if (!open || this.seen(s.p, 4)) continue;
@@ -1750,6 +1791,9 @@ export class Peds {
         }
         break;
       }
+      case 'rail':
+        put(s.p, 'angler', { p: s.p, face: s.face, pose: 'work', act: 'work' }, 'fishing', [240, 600]);
+        break;
       case 'pier': {
         const q = P(1.5, (Math.random() - 0.5) * 2);
         put(q, 'angler', { p: q, face: s.face, pose: 'work', act: 'work' }, 'fishing', [240, 600]);
