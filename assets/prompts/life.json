@@ -1,0 +1,168 @@
+{
+ "pack": "life",
+ "notes": "World detail Sessions 7-8 (2026-12-13), Nano Banana 2.1: rain puddles and new pedestrian skins.",
+ "assets": [
+  {
+   "id": "prop_puddle_1",
+   "kind": "sprite",
+   "aspect": "1:1",
+   "prompt": "A shallow rain puddle on dark asphalt seen exactly from directly above: an irregular rounded patch of still water with soft edges, reflecting a pale grey sky, a few ripple rings, nothing outside the puddle.",
+   "post": {
+    "widthMeters": 3.2
+   }
+  },
+  {
+   "id": "prop_puddle_2",
+   "kind": "sprite",
+   "aspect": "1:1",
+   "prompt": "A long shallow rain puddle along a road edge seen exactly from directly above: an elongated irregular patch of still water with soft wet edges, reflecting pale grey sky, nothing outside the puddle.",
+   "post": {
+    "widthMeters": 4.5
+   }
+  },
+  {
+   "id": "prop_puddle_3",
+   "kind": "sprite",
+   "aspect": "1:1",
+   "prompt": "A small round rain puddle seen exactly from directly above: a little patch of still water with a darker wet rim and one ripple ring, nothing outside the puddle.",
+   "post": {
+    "widthMeters": 2
+   }
+  },
+  {
+   "id": "chr_beach_m_parts",
+   "kind": "sprite",
+   "aspect": "1:1",
+   "refs": [
+    "chr_hero_topdown"
+   ],
+   "prompt": "Using the attached top-down character only as a reference for the camera angle, scale, proportions and painterly art style (not for his clothes or looks), create a sprite-parts sheet of a DIFFERENT person for a top-down game rig. Straight overhead camera looking down from the ceiling. Everything faces the TOP of the image. Flat pure magenta background. Six separate whole pieces with wide magenta gaps, nothing touching: CENTRE: the torso and shoulders only (no head, no arms): a wide rounded oval about twice as wide as it is deep, the chest along the TOP edge, a small round neck hole in the middle, the upper back toward the BOTTOM edge. ABOVE the torso: the head only, seen from straight above (top of the hair or hat, ears at the sides, nose tip just showing at the TOP edge). FAR LEFT and FAR RIGHT: the left and right arm, each lying straight: shoulder end at the BOTTOM, sleeve, forearm, open hand at the TOP. BELOW the torso: the two shoes seen from straight above, side by side, toes pointing to the TOP. The person: a young man with tanned skin and short dark curly hair, shirtless with bare shoulders and arms, bright turquoise swim shorts at the waist edge, flip-flops.",
+   "post": {
+    "slice": [
+     "head",
+     "torso",
+     "arm_l",
+     "arm_r",
+     "foot_l",
+     "foot_r"
+    ],
+    "rig": true,
+    "rotate": 90,
+    "torsoMeters": 0.5,
+    "partScale": {
+     "head": 1.3,
+     "foot_l": 1.5,
+     "foot_r": 1.5
+    }
+   }
+  },
+  {
+   "id": "chr_beach_f_parts",
+   "kind": "sprite",
+   "aspect": "1:1",
+   "refs": [
+    "chr_hero_topdown"
+   ],
+   "prompt": "Using the attached top-down character only as a reference for the camera angle, scale, proportions and painterly art style (not for his clothes or looks), create a sprite-parts sheet of a DIFFERENT person for a top-down game rig. Straight overhead camera looking down from the ceiling. Everything faces the TOP of the image. Flat pure magenta background. Six separate whole pieces with wide magenta gaps, nothing touching: CENTRE: the torso and shoulders only (no head, no arms): a wide rounded oval about twice as wide as it is deep, the chest along the TOP edge, a small round neck hole in the middle, the upper back toward the BOTTOM edge. ABOVE the torso: the head only, seen from straight above (top of the hair or hat, ears at the sides, nose tip just showing at the TOP edge). FAR LEFT and FAR RIGHT: the left and right arm, each lying straight: shoulder end at the BOTTOM, sleeve, forearm, open hand at the TOP. BELOW the torso: the two shoes seen from straight above, side by side, toes pointing to the TOP. The person: a woman with brown skin and long dark hair under a wide straw sun hat, a bright yellow swimsuit with bare shoulders and arms, a sheer white sarong, sandals.",
+   "post": {
+    "slice": [
+     "head",
+     "torso",
+     "arm_l",
+     "arm_r",
+     "foot_l",
+     "foot_r"
+    ],
+    "rig": true,
+    "rotate": 90,
+    "torsoMeters": 0.5,
+    "partScale": {
+     "head": 1.3,
+     "foot_l": 1.5,
+     "foot_r": 1.5
+    }
+   }
+  },
+  {
+   "id": "chr_farmhand_parts",
+   "kind": "sprite",
+   "aspect": "1:1",
+   "refs": [
+    "chr_hero_topdown"
+   ],
+   "prompt": "Using the attached top-down character only as a reference for the camera angle, scale, proportions and painterly art style (not for his clothes or looks), create a sprite-parts sheet of a DIFFERENT person for a top-down game rig. Straight overhead camera looking down from the ceiling. Everything faces the TOP of the image. Flat pure magenta background. Six separate whole pieces with wide magenta gaps, nothing touching: CENTRE: the torso and shoulders only (no head, no arms): a wide rounded oval about twice as wide as it is deep, the chest along the TOP edge, a small round neck hole in the middle, the upper back toward the BOTTOM edge. ABOVE the torso: the head only, seen from straight above (top of the hair or hat, ears at the sides, nose tip just showing at the TOP edge). FAR LEFT and FAR RIGHT: the left and right arm, each lying straight: shoulder end at the BOTTOM, sleeve, forearm, open hand at the TOP. BELOW the torso: the two shoes seen from straight above, side by side, toes pointing to the TOP. The person: a weathered older man with a sun-worn face under a wide straw cowboy hat, a faded red plaid work shirt with sleeves rolled up, worn brown leather boots.",
+   "post": {
+    "slice": [
+     "head",
+     "torso",
+     "arm_l",
+     "arm_r",
+     "foot_l",
+     "foot_r"
+    ],
+    "rig": true,
+    "rotate": 90,
+    "torsoMeters": 0.5,
+    "partScale": {
+     "head": 1.3,
+     "foot_l": 1.5,
+     "foot_r": 1.5
+    }
+   }
+  },
+  {
+   "id": "chr_angler_parts",
+   "kind": "sprite",
+   "aspect": "1:1",
+   "refs": [
+    "chr_hero_topdown"
+   ],
+   "prompt": "Using the attached top-down character only as a reference for the camera angle, scale, proportions and painterly art style (not for his clothes or looks), create a sprite-parts sheet of a DIFFERENT person for a top-down game rig. Straight overhead camera looking down from the ceiling. Everything faces the TOP of the image. Flat pure magenta background. Six separate whole pieces with wide magenta gaps, nothing touching: CENTRE: the torso and shoulders only (no head, no arms): a wide rounded oval about twice as wide as it is deep, the chest along the TOP edge, a small round neck hole in the middle, the upper back toward the BOTTOM edge. ABOVE the torso: the head only, seen from straight above (top of the hair or hat, ears at the sides, nose tip just showing at the TOP edge). FAR LEFT and FAR RIGHT: the left and right arm, each lying straight: shoulder end at the BOTTOM, sleeve, forearm, open hand at the TOP. BELOW the torso: the two shoes seen from straight above, side by side, toes pointing to the TOP. The person: a heavy-set man with a grey beard under an olive bucket hat, a tan fishing vest with many pockets over a white t-shirt, bare forearms, rubber boots.",
+   "post": {
+    "slice": [
+     "head",
+     "torso",
+     "arm_l",
+     "arm_r",
+     "foot_l",
+     "foot_r"
+    ],
+    "rig": true,
+    "rotate": 90,
+    "torsoMeters": 0.5,
+    "partScale": {
+     "head": 1.3,
+     "foot_l": 1.5,
+     "foot_r": 1.5
+    }
+   }
+  },
+  {
+   "id": "chr_party_parts",
+   "kind": "sprite",
+   "aspect": "1:1",
+   "refs": [
+    "chr_hero_topdown"
+   ],
+   "prompt": "Using the attached top-down character only as a reference for the camera angle, scale, proportions and painterly art style (not for his clothes or looks), create a sprite-parts sheet of a DIFFERENT person for a top-down game rig. Straight overhead camera looking down from the ceiling. Everything faces the TOP of the image. Flat pure magenta background. Six separate whole pieces with wide magenta gaps, nothing touching: CENTRE: the torso and shoulders only (no head, no arms): a wide rounded oval about twice as wide as it is deep, the chest along the TOP edge, a small round neck hole in the middle, the upper back toward the BOTTOM edge. ABOVE the torso: the head only, seen from straight above (top of the hair or hat, ears at the sides, nose tip just showing at the TOP edge). FAR LEFT and FAR RIGHT: the left and right arm, each lying straight: shoulder end at the BOTTOM, sleeve, forearm, open hand at the TOP. BELOW the torso: the two shoes seen from straight above, side by side, toes pointing to the TOP. The person: a young woman with dark skin and a big curly afro, a sparkly silver sequin mini dress with bare shoulders and arms, silver high heels.",
+   "post": {
+    "slice": [
+     "head",
+     "torso",
+     "arm_l",
+     "arm_r",
+     "foot_l",
+     "foot_r"
+    ],
+    "rig": true,
+    "rotate": 90,
+    "torsoMeters": 0.5,
+    "partScale": {
+     "head": 1.3,
+     "foot_l": 1.5,
+     "foot_r": 1.5
+    }
+   }
+  }
+ ]
+}

@@ -35,6 +35,8 @@ import { respawn } from './respawn';
 import { teleport } from './teleport';
 import { Walker } from './nav';
 import { Levels } from './levels';
+import { Lighting } from './lighting';
+import { Ambient } from './ambient';
 import { WEAPON_ORDER, WEAPONS } from '../combat/weapons';
 
 /** Owns every engine service and runs the systems in order. */
@@ -60,6 +62,8 @@ export class Game {
   vehicles?: VehicleManager;
   traffic?: Traffic;
   ships?: Ships;
+  lighting?: Lighting;
+  ambient?: Ambient;
   peds?: Peds;
   combat?: Combat;
   police?: Police;
@@ -131,6 +135,8 @@ export class Game {
     this.combat = new Combat(this);
     this.combat.onPlayerDeath = () => respawn(this, 'hospital');
     this.peds = new Peds(this);
+    this.lighting = new Lighting(this);
+    this.ambient = new Ambient(this);
     this.police = new Police(this);
     this.minimap = new Minimap(mount, this.map.geo, this.traffic.graph);
     this.minimap.onTeleport = (p) => teleport(this, p);
@@ -207,6 +213,7 @@ export class Game {
       this.peds?.update(dt);
       this.vehicles?.update(dt);
       this.ships?.update(dt);
+      this.ambient?.update(dt, [this.camera.x, this.camera.y]);
       this.crime?.update(dt);
       this.economy?.update(dt);
     }
@@ -216,6 +223,7 @@ export class Game {
     renderSyncSystem(this, this.paused ? 1 : alpha);
     cameraSystem(this, dt, this.paused ? 1 : alpha);
     this.map?.update(this);
+    this.lighting?.update(this.paused ? 0 : dt);
     this.minimap?.update(this, dt);
     if (this.debug) this.debugDraw.draw(this.camera.scale, this.camera.viewRect());
 

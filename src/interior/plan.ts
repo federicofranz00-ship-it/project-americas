@@ -1028,10 +1028,14 @@ function furnish(ctx: Ctx): void {
         if (!P.wall('bathtub', room, ['bottom', 'top', 'left', 'right'], 0.5)) P.wall('shower', room, ['bottom', 'right', 'left', 'top'], 0.9);
         if (area(room) > 6) P.wall('washer', room, ['right', 'left']);
         break;
-      case 'restroom':
-        P.wall('toilet', room, ['top', 'bottom', 'left', 'right'], 0.2);
-        P.wall('bath_sink', room, ['top', 'bottom', 'left', 'right'], 0.7);
+      case 'restroom': {
+        // a row of toilets on one wall and basins on the other, as many as the room takes (Session 9)
+        const n = Math.max(1, Math.min(5, Math.floor(area(room) / 8)));
+        for (let i = 0; i < n; i++) P.wall('toilet', room, ['top', 'bottom', 'left', 'right'], n === 1 ? 0.2 : 0.12 + (i / (n - 1)) * 0.76);
+        for (let i = 0; i < Math.max(1, Math.ceil(n / 2)); i++) P.wall('bath_sink', room, ['bottom', 'top', 'right', 'left'], n === 1 ? 0.7 : 0.25 + i * 0.25);
+        if (area(room) > 16) P.wall('mop_bucket', room, ['left', 'right'], 0.9);
         break;
+      }
       case 'office':
         if (isHome(ctx.b)) {
           // the safehouse: the office is where you sleep
@@ -1066,6 +1070,11 @@ function furnish(ctx: Ctx): void {
         P.wall('wall_shelf', room, ['bottom', 'top', 'right', 'left'], 0.8);
         if (area(room) > 10) P.center('boxes', room, rnd() < 0.5 ? 0 : 1);
         if (robbable(ctx.b) && !ctx.items.some((i) => i.type === 'safe')) P.wall('safe', room, ['left', 'right', 'bottom', 'top'], 0.9);
+        // (Session 9) stock stacked along the free walls, a mop in the corner
+        P.wall('stock_boxes', room, ['left', 'right', 'top'], 0.5);
+        if (area(room) > 20) P.wall('wall_shelf', room, ['right', 'left'], 0.5);
+        if (area(room) > 24) P.wall('stock_boxes', room, ['bottom', 'top'], 0.5);
+        P.wall('mop_bucket', room, ['left', 'right', 'bottom'], 0.05);
         break;
       case 'sales': {
         const kind = storeKind(ctx.b);
@@ -1088,9 +1097,14 @@ function furnish(ctx: Ctx): void {
         } else {
           P.wall('drinks_cooler', room, ['bottom', 'left', 'right'], 0.5);
           P.wall('drinks_cooler', room, ['bottom', 'left', 'right'], 0.5);
-          P.grid('shelf_gondola', room, isLong(room) ? 1 : 0, 1.5, 1.5, 1.5);
+          // (Session 9: small shops got no aisles at the wider spacing; try tighter before giving up)
+          if (P.grid('shelf_gondola', room, isLong(room) ? 1 : 0, 1.5, 1.5, 1.5) < 2) P.grid('shelf_gondola', room, isLong(room) ? 1 : 0, 1.1, 1.2, 1.0);
           P.wall('wall_shelf', room, ['left', 'right'], 0.6);
           P.wall('wall_shelf', room, ['right', 'left'], 0.6);
+          P.wall('drinks_cooler', room, ['left', 'right'], 0.25);
+          P.wall('magazine_rack', room, ['bottom', 'left', 'right'], 0.1);
+          P.wall('basket_stack', room, ['bottom', 'left'], 0.9);
+          if (area(room) > 60) P.wall('vending_machine', room, ['bottom', 'right'], 0.2);
         }
         break;
       }
@@ -1198,6 +1212,13 @@ function furnish(ctx: Ctx): void {
         P.wall('exam_bed', room, ['left', 'right', 'top', 'bottom'], 0.5);
         P.wall('desk_set', room, ['right', 'left', 'bottom', 'top'], 0.5);
         P.wall('filing_cabinet', room, ['top', 'bottom'], 0.9);
+        // (bigger rooms: a second bed with a curtain gap, a basin, chairs for whoever came along)
+        if (area(room) > 30) P.wall('exam_bed', room, ['left', 'right', 'top', 'bottom'], 0.15);
+        if (area(room) > 45) P.wall('exam_bed', room, ['right', 'left', 'bottom', 'top'], 0.85);
+        P.wall('bath_sink', room, ['top', 'bottom', 'left'], 0.15);
+        if (area(room) > 14) P.wall('waiting_chairs', room, ['bottom', 'top', 'right'], 0.5);
+        P.wall('office_bin', room, ['right', 'left'], 0.05);
+        if (area(room) > 20) P.wall('plant', room, ['bottom', 'left'], 0.95);
         break;
       case 'warehouse':
         P.grid('pallet_rack', room, isLong(room) ? 0 : 1, 1.0, 3.0, 1.6);
@@ -1216,7 +1237,16 @@ function furnish(ctx: Ctx): void {
         P.wall('workbench', room, ['bottom', 'left', 'right'], 0.7);
         P.wall('tool_cabinet', room, ['left', 'right', 'bottom'], 0.5);
         P.wall('tool_cabinet', room, ['right', 'left', 'bottom'], 0.5);
+        // (Session 9) racks of parts down the back wall, benches round the rest, lifts in the big shops
+        for (const at of [0.15, 0.4, 0.65, 0.9]) P.wall('pallet_rack', room, ['top'], at);
+        for (const at of [0.2, 0.8]) P.wall('workbench', room, ['left', 'right'], at);
+        if (area(room) > 80) P.center('car_lift', room, isLong(room) ? 1 : 0, true, [-(room.r[2] - room.r[0]) * 0.22, 0]);
+        if (area(room) > 160) P.center('car_lift', room, isLong(room) ? 1 : 0, true, [(room.r[2] - room.r[0]) * 0.22, 0]);
+        if (area(room) > 220) P.grid('car_lift', room, isLong(room) ? 1 : 0, 3, 3, 3, 4);
+        for (const at of [0.3, 0.7]) P.wall('tool_cabinet', room, ['bottom'], at);
         if (area(room) > 120) P.grid('pallets', room, 0, 3, 3, 2.5, 3);
+        P.wall('stock_boxes', room, ['right', 'left'], 0.5);
+        P.wall('mop_bucket', room, ['bottom', 'left'], 0.95);
         break;
       case 'concourse': {
         // kiosks down the middle, benches and planters between the shop fronts; tables by the food stalls

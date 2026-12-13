@@ -16403,6 +16403,204 @@
       "published": {
         "main": "sprites/prop_valet_stand.png"
       }
+    },
+    "prop_puddle_1": {
+      "pack": "life",
+      "kind": "sprite",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "prop_puddle_1_2.jpg",
+          "files": {
+            "main": "variants/prop_puddle_1/v1.png"
+          },
+          "size": [
+            205,
+            185
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/prop_puddle_1.png"
+      }
+    },
+    "prop_puddle_2": {
+      "pack": "life",
+      "kind": "sprite",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "prop_puddle_2_2.jpg",
+          "files": {
+            "main": "variants/prop_puddle_2/v1.png"
+          },
+          "size": [
+            288,
+            122
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/prop_puddle_2.png"
+      }
+    },
+    "prop_puddle_3": {
+      "pack": "life",
+      "kind": "sprite",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "prop_puddle_3_2.jpg",
+          "files": {
+            "main": "variants/prop_puddle_3/v1.png"
+          },
+          "size": [
+            128,
+            127
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/prop_puddle_3.png"
+      }
+    },
+    "chr_beach_m_parts": {
+      "pack": "life",
+      "kind": "sprite",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "chr_beach_m_parts_1.jpg",
+          "files": {
+            "torso": "variants/chr_beach_m_parts/v1_torso.png",
+            "head": "variants/chr_beach_m_parts/v1_head.png",
+            "arm_l": "variants/chr_beach_m_parts/v1_arm_l.png",
+            "arm_r": "variants/chr_beach_m_parts/v1_arm_r.png",
+            "foot_l": "variants/chr_beach_m_parts/v1_foot_l.png",
+            "foot_r": "variants/chr_beach_m_parts/v1_foot_r.png"
+          }
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "torso": "sprites/chr_beach_m_parts__torso.png",
+        "head": "sprites/chr_beach_m_parts__head.png",
+        "arm_l": "sprites/chr_beach_m_parts__arm_l.png",
+        "arm_r": "sprites/chr_beach_m_parts__arm_r.png",
+        "foot_l": "sprites/chr_beach_m_parts__foot_l.png",
+        "foot_r": "sprites/chr_beach_m_parts__foot_r.png"
+      }
+    },
+    "chr_beach_f_parts": {
+      "pack": "life",
+      "kind": "sprite",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "chr_beach_f_parts_1.jpg",
+          "files": {
+            "torso": "variants/chr_beach_f_parts/v1_torso.png",
+            "head": "variants/chr_beach_f_parts/v1_head.png",
+            "arm_l": "variants/chr_beach_f_parts/v1_arm_l.png",
+            "arm_r": "variants/chr_beach_f_parts/v1_arm_r.png",
+            "foot_l": "variants/chr_beach_f_parts/v1_foot_l.png",
+            "foot_r": "variants/chr_beach_f_parts/v1_foot_r.png"
+          }
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "torso": "sprites/chr_beach_f_parts__torso.png",
+        "head": "sprites/chr_beach_f_parts__head.png",
+        "arm_l": "sprites/chr_beach_f_parts__arm_l.png",
+        "arm_r": "sprites/chr_beach_f_parts__arm_r.png",
+        "foot_l": "sprites/chr_beach_f_parts__foot_l.png",
+        "foot_r": "sprites/chr_beach_f_parts__foot_r.png"
+      }
+    },
+    "chr_farmhand_parts": {
+      "pack": "life",
+      "kind": "sprite",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "chr_farmhand_parts_1.jpg",
+          "files": {
+            "torso": "variants/chr_farmhand_parts/v1_torso.png",
+            "head": "variants/chr_farmhand_parts/v1_head.png",
+            "arm_l": "variants/chr_farmhand_parts/v1_arm_l.png",
+            "arm_r": "variants/chr_farmhand_parts/v1_arm_r.png",
+            "foot_l": "variants/chr_farmhand_parts/v1_foot_l.png",
+            "foot_r": "variants/chr_farmhand_parts/v1_foot_r.png"
+          }
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "torso": "sprites/chr_farmhand_parts__torso.png",
+        "head": "sprites/chr_farmhand_parts__head.png",
+        "arm_l": "sprites/chr_farmhand_parts__arm_l.png",
+        "arm_r": "sprites/chr_farmhand_parts__arm_r.png",
+        "foot_l": "sprites/chr_farmhand_parts__foot_l.png",
+        "foot_r": "sprites/chr_farmhand_parts__foot_r.png"
+      }
+    },
+    "chr_angler_parts": {
+      "pack": "life",
+      "kind": "sprite",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "chr_angler_parts_1.jpg",
+          "files": {
+            "torso": "variants/chr_angler_parts/v1_torso.png",
+            "head": "variants/chr_angler_parts/v1_head.png",
+            "arm_l": "variants/chr_angler_parts/v1_arm_l.png",
+            "arm_r": "variants/chr_angler_parts/v1_arm_r.png",
+            "foot_l": "variants/chr_angler_parts/v1_foot_l.png",
+            "foot_r": "variants/chr_angler_parts/v1_foot_r.png"
+          }
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "torso": "sprites/chr_angler_parts__torso.png",
+        "head": "sprites/chr_angler_parts__head.png",
+        "arm_l": "sprites/chr_angler_parts__arm_l.png",
+        "arm_r": "sprites/chr_angler_parts__arm_r.png",
+        "foot_l": "sprites/chr_angler_parts__foot_l.png",
+        "foot_r": "sprites/chr_angler_parts__foot_r.png"
+      }
+    },
+    "chr_party_parts": {
+      "pack": "life",
+      "kind": "sprite",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "chr_party_parts_1.jpg",
+          "files": {
+            "torso": "variants/chr_party_parts/v1_torso.png",
+            "head": "variants/chr_party_parts/v1_head.png",
+            "arm_l": "variants/chr_party_parts/v1_arm_l.png",
+            "arm_r": "variants/chr_party_parts/v1_arm_r.png",
+            "foot_l": "variants/chr_party_parts/v1_foot_l.png",
+            "foot_r": "variants/chr_party_parts/v1_foot_r.png"
+          }
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "torso": "sprites/chr_party_parts__torso.png",
+        "head": "sprites/chr_party_parts__head.png",
+        "arm_l": "sprites/chr_party_parts__arm_l.png",
+        "arm_r": "sprites/chr_party_parts__arm_r.png",
+        "foot_l": "sprites/chr_party_parts__foot_l.png",
+        "foot_r": "sprites/chr_party_parts__foot_r.png"
+      }
     }
   }
 }

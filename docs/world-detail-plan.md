@@ -804,9 +804,9 @@ truck, terminal roof strip, valet stand, rooftop water tank, satellite dish, flo
 - [x] Session 4 — Landmark set pieces (2026-12-13)
 - [x] Session 5 — Farms, marsh, outer map (2026-12-13)
 - [x] Session 6 — Leftovers from Sessions 1–5 (2026-12-13)
-- [ ] Session 7 — Night and weather
-- [ ] Session 8 — People and traffic life
-- [ ] Session 9 — Interiors
+- [x] Session 7 — Night and weather (2026-12-13)
+- [x] Session 8 — People and traffic life (2026-12-13)
+- [x] Session 9 — Interiors (2026-12-13)
 
 Reference file names (filled in by Session 1), in assets/refs/overhaul/ (gitignored):
 villa_pools, condo_pool_deck, beach_culdesac, tower_helipad, downtown_waterfront, waterfront_villa, runway, stadium,
@@ -871,3 +871,19 @@ Notes and leftovers:
   - **Not a fault:** the "car park with no way to a street" flag (one, at a different spot each run) is a curved road the check misreads; the lot has its kerb cuts.
   - **check-detail:** shops with no service side 40 → 50 (side terraces take the space), docks with no boat 6 → 9 (more marinas); the rest unchanged.
   - **Not done:** painted valet drop-off lanes (only the stands); the police helicopter still doesn't use roof helipads (gameplay, not dressing).
+- 2026-12-13, Session 7 done (night and weather):
+  - **New src/game/lighting.ts:** a screen-size multiply overlay tints the world by the clock (dawn, day, dusk, night) and the weather; lights are drawn into it additively: streetlights, car park lamps, lit windows that switch on between 18:00 and 22:00, club neon, pool glow, pier and boardwalk lamps, pavilion and cabin lights, the cruise ship and airliners, buoys. Traffic switches headlights on at dusk or in rain; cars draw beams and tail lights.
+  - **Weather:** clear, cloudy, rain or storm, changing every 2–7 game hours; rain streaks, lightning in storms, roads wet up in rain and dry over about 90 s, with puddles toward the kerb on a third of the roads.
+  - **Art:** pack life (8, NB2.1, account 1): three puddles and five character sheets (Session 8). The puddles have a dark rim that reads as a pothole, so they are drawn bigger, tinted and half see-through (grade B).
+  - **Cost:** no measurable frame-rate drop in the test pane (30.7 fps day and night).
+- 2026-12-13, Session 8 done (people and traffic life):
+  - **Scenes (peds.ts):** people are placed where the places are, by the hour: sunbathers and friends by beach towels (8:30–18:30), people on pool loungers (a quarter of them), diners at café terraces (lunch and evening), anglers at pier ends and stilt cabins (5:30–20:00), farmhands crouched in one field in four (7:00–17:30), queues at nightclub doors (21:30–3:00). They only appear out of view and leave when their time is up.
+  - **New skins:** beach man, beach woman, farmhand, angler, partygoer (rigged parts, A).
+  - **New src/game/ambient.ts:** airliners take off from and land on the main runway one at a time (the shadow slides off as they climb); three airboats loop over the marsh by the swamp tour.
+  - **Not done:** anglers on the long beach piers (their geometry isn't in the props); more joggers on the promenade.
+- 2026-12-13, Session 9 done (interiors):
+  - **Audit (new tools/check-interior-detail.ts):** samples 60 buildings of each type and counts bare rooms (over 10 m² with less than one piece per 14 m²): 485 bare of 14,856 rooms (3%) → 188 (1%).
+  - **Fuller rooms:** public restrooms get a row of toilets and basins sized to the room; clinic exam rooms get extra beds, a basin, chairs; workshops get parts racks, more benches, car lifts and tool cabinets; stockrooms get stock and shelving; small shops get tighter aisles, coolers, magazine racks, baskets and vending machines; gas station and minimarket shops get a second row of aisles, impulse racks and more coolers.
+  - **No new art:** the furniture catalogue (about 100 items with sprites) already covered every room; the gap was layout, not art.
+  - **Still bare by the audit's measure:** big workshops (44 of 60, warehouse-sized floors), a few hotel rooms and apartments (2% and 8%), and the big bank, mall, electronics and jewelry sales floors (about 20%).
+  - check:interiors passes.

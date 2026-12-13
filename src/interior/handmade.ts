@@ -81,6 +81,12 @@ function miniMarket(ctx: Ctx): () => void {
     const sideU = right ? W - IN - 0.4 : IN + 0.4;
     for (let v = 1.4; v + 2.0 < sv1 - 0.3; v += 2.05) put(ctx, P, 'drinks_cooler', sales, [sideU, v + 1.0], right ? 1 : 3);
     P.wall('plant', R_(ctx, sales), ['top'], right ? 0.02 : 0.98);
+    // (Session 9) shelving along the back wall, impulse buys by the till and the door
+    for (const at of [0.3, 0.5, 0.7]) P.wall('wall_shelf', R_(ctx, sales), ['top'], at);
+    P.wall('magazine_rack', R_(ctx, sales), ['bottom'], right ? 0.08 : 0.92);
+    P.wall('basket_stack', R_(ctx, sales), ['bottom'], right ? 0.6 : 0.4);
+    P.wall('vending_machine', R_(ctx, sales), ['bottom'], right ? 0.75 : 0.25);
+    P.wall('stock_boxes', R_(ctx, store), ['left', 'top'], 0.4);
     // back of house
     P.wall('desk_set', R_(ctx, office), ['bottom', 'left']);
     P.wall('safe', R_(ctx, office), ['right', 'left', 'top'], 0.9);
@@ -151,6 +157,18 @@ function gasStore(ctx: Ctx): () => void {
     P.wall('safe', R_(ctx, office), ['right', 'left', 'top'], 0.9);
     P.wall('wall_shelf', R_(ctx, store), ['bottom', 'right'], 0.5);
     P.wall('boxes', R_(ctx, store), ['right', 'bottom'], 0.7);
+    // (Session 9) a fuller shop: a second row of aisles, more coolers, snacks and magazines by the till
+    for (let i = 0; i < 3; i++) put(ctx, P, 'shelf_gondola', sales, [counterLeft ? eu + 2.2 + i * 2.2 : eu - 2.2 - i * 2.2, vc - 2.4], 1);
+    P.wall('drinks_cooler', R_(ctx, sales), [counterLeft ? 'right' : 'left', 'bottom'], 0.25);
+    P.wall('drinks_cooler', R_(ctx, sales), ['top'], counterLeft ? 0.85 : 0.15);
+    P.wall('magazine_rack', R_(ctx, sales), ['bottom'], counterLeft ? 0.35 : 0.65);
+    P.wall('basket_stack', R_(ctx, sales), ['bottom'], counterLeft ? 0.62 : 0.38);
+    P.wall('wall_shelf', R_(ctx, sales), [counterLeft ? 'left' : 'right'], 0.3);
+    // whatever floor is still open gets aisles, a walkway round each
+    P.grid('shelf_gondola', R_(ctx, sales), 1, 1.4, 1.5, 1.6, 6);
+    P.wall('stock_boxes', R_(ctx, store), ['left', 'top'], 0.3);
+    P.wall('stock_boxes', R_(ctx, store), ['top', 'left'], 0.7);
+    P.wall('mop_bucket', R_(ctx, store), ['bottom', 'left'], 0.1);
     P.wall('toilet', R_(ctx, wc), ['bottom', 'left'], 0.2);
     P.wall('bath_sink', R_(ctx, wc), ['left', 'right', 'bottom'], 0.3);
   };

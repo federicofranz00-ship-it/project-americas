@@ -238,3 +238,16 @@ Raw files in assets/raw/edges/ (16:9 strips 1376x768, caps 1024x1024). Session 1
 | prop_roof_dish | leftovers | NB2.1 | A | _2 |  |
 | prop_roof_water_tank | leftovers | NB2.1 | B | _1 | fills its frame, reads big next to HVAC units |
 | prop_valet_stand | leftovers | NB2.1 | A | _1 |  |
+
+## life (Sessions 7–8, 2026-12-13)
+
+| id | pack | model | grade | pick | note |
+|---|---|---|---|---|---|
+| prop_puddle_1 | life | NB2.1 | B | _2 | dark crumbly rim reads as a pothole; drawn bigger, tinted and half see-through |
+| prop_puddle_2 | life | NB2.1 | B | _2 | same rim problem |
+| prop_puddle_3 | life | NB2.1 | B | _2 | ring in the middle looks a bit like a drain lid |
+| chr_beach_m_parts | life | NB2.1 | A | _1 | |
+| chr_beach_f_parts | life | NB2.1 | A | _1 | |
+| chr_farmhand_parts | life | NB2.1 | A | _1 | |
+| chr_angler_parts | life | NB2.1 | A | _1 | |
+| chr_party_parts | life | NB2.1 | A | _1 | |

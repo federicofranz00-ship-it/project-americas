@@ -130,9 +130,17 @@ export interface Ped {
   looted?: boolean;
 }
 
+/** A place where people gather (Session 8): a towel on the sand, a café terrace, a pier end, a field, a club door. */
+interface Scene {
+  id: string;
+  kind: 'beach' | 'lounge' | 'terrace' | 'pier' | 'field' | 'club';
+  p: Vec;
+  face: number;
+}
+
 interface Site {
   id: string;
-  kind: 'delivery' | 'garden' | 'roadwork' | 'busstop';
+  kind: 'delivery' | 'garden' | 'roadwork' | 'busstop' | 'scene';
   p: Vec;
   peds: Set<Entity>;
   props?: Container;
@@ -1636,6 +1644,136 @@ export class Peds {
     }
   }
 
+  // --- scenes: people where the places are (Session 8) ----------------------------------------------
+
+  private sceneGrid?: Map<string, Scene[]>;
+
+  private scenes(): Map<string, Scene[]> {
+    if (this.sceneGrid) return this.sceneGrid;
+    const grid = new Map<string, Scene[]>();
+    const add = (s: Scene) => {
+      const k = `${Math.floor(s.p[0] / 100)},${Math.floor(s.p[1] / 100)}`;
+      let a = grid.get(k);
+      if (!a) grid.set(k, (a = []));
+      a.push(s);
+    };
+    const data = this.game.map?.geo.data;
+    if (data) {
+      for (const p of data.props) {
+        const at: Vec = [p.x, p.y], rot = p.rot ?? 0;
+        if (p.type === 'extra' && p.sp === 'towel') add({ id: p.id, kind: 'beach', p: at, face: rot });
+        else if (p.type === 'extra' && (p.sp === 'beach_chairs' || p.sp === 'beach_cabana' || p.sp === 'lounger_pair')) add({ id: p.id, kind: 'lounge', p: at, face: rot });
+        else if (p.type === 'extra' && p.sp === 'dining_terrace') add({ id: p.id, kind: 'terrace', p: at, face: rot });
+        else if (p.type === 'extra' && (p.sp === 'pier_end' || p.sp === 'stilt_cabin')) add({ id: p.id, kind: 'pier', p: at, face: rot });
+      }
+      // one work spot in about one field in four
+      for (const l of data.lots) {
+        if (l.kind !== 'field' || !['crops', 'sugarcane', 'citrus', 'tomato'].includes(l.surface) || hashStr(l.id) % 4) continue;
+        const c: Vec = [l.poly.reduce((s, q) => s + q[0], 0) / l.poly.length, l.poly.reduce((s, q) => s + q[1], 0) / l.poly.length];
+        if (pointInPoly(c, l.poly)) add({ id: l.id, kind: 'field', p: c, face: l.rot ?? 0 });
+      }
+    }
+    return (this.sceneGrid = grid);
+  }
+
+  /** Fill the scenes near the player with people who fit them, by the hour. */
+  private updateScenes(pp: Vec, h: number): void {
+    const grid = this.scenes();
+    const cx = Math.floor(pp[0] / 100), cy = Math.floor(pp[1] / 100);
+    const bucket = Math.floor(h / 3);
+    for (let x = cx - 1; x <= cx + 1; x++)
+      for (let y = cy - 1; y <= cy + 1; y++)
+        for (const s of grid.get(`${x},${y}`) ?? []) {
+          if (dist(s.p, pp) > SITE_R) continue;
+          const id = `sc:${s.id}:${bucket}`;
+          if (this.sites.has(id)) continue;
+          const roll = hashStr(id) % 100;
+          const open =
+            s.kind === 'beach' ? h >= 8.5 && h < 18.5 && roll < 55
+            : s.kind === 'lounge' ? h >= 9 && h < 18.5 && roll < 25
+            : s.kind === 'terrace' ? ((h >= 11.5 && h < 14.5) || (h >= 18 && h < 23)) && roll < 70
+            : s.kind === 'pier' ? h >= 5.5 && h < 20 && roll < 60
+            : s.kind === 'field' ? h >= 7 && h < 17.5 && roll < 50
+            : false;
+          if (!open || this.seen(s.p, 4)) continue;
+          this.startScene(id, s);
+        }
+    // the clubs: a queue at the door from late evening into the small hours
+    if (h >= 21.5 || h < 3)
+      for (const d of this.doorsNear(pp, SITE_R, (x) => x.kind === 'front' && x.b.type === 'nightclub')) {
+        const id = `cl:${d.b.id}:${bucket}`;
+        if (this.sites.has(id) || hashStr(id) % 100 >= 75 || this.seen(d.out, 4)) continue;
+        this.startScene(id, { id: d.b.id, kind: 'club', p: d.out, face: Math.atan2(-d.n[1], -d.n[0]) });
+      }
+  }
+
+  private startScene(id: string, s: Scene): void {
+    const site: Site = { id, kind: 'scene', p: s.p, peds: new Set() };
+    this.sites.set(id, site);
+    const fwd: Vec = [Math.cos(s.face), Math.sin(s.face)], side: Vec = [-fwd[1], fwd[0]];
+    const P = (a: number, b: number): Vec => [s.p[0] + fwd[0] * a + side[0] * b, s.p[1] + fwd[1] * a + side[1] * b];
+    const BEACH = ['beach_m', 'beach_f', 'beach_f', 'tourist'];
+    const pick = <T,>(a: T[]) => a[Math.floor(Math.random() * a.length)];
+    const put = (p: Vec, look: string, anchor: Anchor, goal: string, stay: [number, number]) => {
+      const pd = this.make(p[0], p[1], 'rider', look, false);
+      pd.site = id;
+      pd.goal = goal;
+      pd.act = anchor.act;
+      pd.anchor = anchor;
+      pd.until = this.time + rnd(stay[0], stay[1]);
+      site.peds.add(pd.e);
+      pd.next = () => {
+        site.peds.delete(pd.e);
+        pd.site = undefined;
+        pd.anchor = undefined;
+        this.rise(pd);
+        this.headSomewhere(pd);
+      };
+    };
+    switch (s.kind) {
+      case 'beach':
+        // (the towel's umbrella stands about 1.6 m to its +side: lie out in the sun on the other side)
+        put(P(0, -1.3), pick(BEACH), { p: P(0, -1.3), face: s.face, lie: true, pose: 'sleep', act: 'idle' }, 'sunbathing', [200, 500]);
+        if (Math.random() < 0.45) put(P(0.6, -2.7), pick(BEACH), { p: P(0.6, -2.7), face: s.face + Math.PI / 2, sit: true, pose: Math.random() < 0.3 ? 'phone' : 'sit', act: 'idle' }, 'at the beach', [120, 400]);
+        break;
+      case 'lounge':
+        put(P(0, -0.6), pick(BEACH), { p: P(0, -0.6), face: s.face, lie: true, pose: 'sleep', act: 'idle' }, 'sunbathing', [200, 500]);
+        if (Math.random() < 0.5) put(P(0, 0.6), pick(BEACH), { p: P(0, 0.6), face: s.face, sit: true, pose: Math.random() < 0.4 ? 'phone' : 'sit', act: 'idle' }, 'reading', [150, 450]);
+        break;
+      case 'terrace': {
+        const n = 2 + Math.floor(Math.random() * 3);
+        const seats: [number, number][] = [[-1.2, -1.2], [1.2, -1.2], [-1.2, 1.2], [1.2, 1.2]];
+        for (let i = 0; i < n; i++) {
+          const [a, b] = seats[i];
+          const q = P(a, b);
+          put(q, pick(CASUAL_LOOKS), { p: q, face: Math.atan2(s.p[1] - q[1], s.p[0] - q[0]), sit: true, pose: 'sit', act: 'idle' }, 'eating out', [180, 420]);
+        }
+        break;
+      }
+      case 'pier': {
+        const q = P(1.5, (Math.random() - 0.5) * 2);
+        put(q, 'angler', { p: q, face: s.face, pose: 'work', act: 'work' }, 'fishing', [240, 600]);
+        break;
+      }
+      case 'field': {
+        for (let i = 0; i < 1 + Math.floor(Math.random() * 2); i++) {
+          const q = P((Math.random() - 0.5) * 20, (Math.random() - 0.5) * 20);
+          put(q, 'farmhand', { p: q, face: s.face + (Math.random() < 0.5 ? 0 : Math.PI), pose: Math.random() < 0.5 ? 'dig' : 'work', crouch: true, act: 'work' }, 'working the field', [200, 500]);
+        }
+        break;
+      }
+      case 'club': {
+        // a line along the wall beside the door
+        const n = 3 + Math.floor(Math.random() * 4);
+        for (let i = 0; i < n; i++) {
+          const q = P(-1.2 - (Math.random() - 0.5) * 0.3, 2 + i * 0.85);
+          put(q, pick(['party', 'party', 'suit', 'hoodie', 'tourist']), { p: q, face: s.face - Math.PI / 2 + (Math.random() - 0.5) * 0.8, pose: Math.random() < 0.35 ? 'phone' : undefined, act: 'idle' }, 'waiting to get in', [120, 360]);
+        }
+        break;
+      }
+    }
+  }
+
   // --- job sites near the player --------------------------------------------------------------------
 
   private updateSites(pp: Vec): void {
@@ -1672,6 +1810,7 @@ export class Peds {
         const id = `rw:${nid}`;
         if (!this.sites.has(id) && dist(nd.p, pp) < SITE_R) this.startRoadwork(id, nid);
       }
+    this.updateScenes(pp, h);
     // people waiting at bus stops
     for (const st of this.graph.stops.values()) {
       if (dist(st.spot, pp) > SITE_R) continue;

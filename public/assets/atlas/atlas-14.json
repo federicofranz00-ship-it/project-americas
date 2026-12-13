@@ -1,6 +1,6 @@
 {
  "frames": {
-  "veh_bmwx3_body__paint": {
+  "veh_bmwx3_body": {
    "frame": {
     "x": 2,
     "y": 2,
@@ -24,7 +24,7 @@
     "y": 0.5
    }
   },
-  "veh_bmwx3_engine": {
+  "veh_bmwx3_body__paint": {
    "frame": {
     "x": 308,
     "y": 2,
@@ -48,7 +48,7 @@
     "y": 0.5
    }
   },
-  "veh_bmwx3_trunk": {
+  "veh_bmwx3_engine": {
    "frame": {
     "x": 614,
     "y": 2,
@@ -72,9 +72,33 @@
     "y": 0.5
    }
   },
-  "prop_patio_set": {
+  "veh_bmwx3_trunk": {
    "frame": {
     "x": 920,
+    "y": 2,
+    "w": 302,
+    "h": 147
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 302,
+    "h": 147
+   },
+   "sourceSize": {
+    "w": 302,
+    "h": 147
+   },
+   "anchor": {
+    "x": 0.5,
+    "y": 0.5
+   }
+  },
+  "prop_patio_set": {
+   "frame": {
+    "x": 1226,
     "y": 2,
     "w": 147,
     "h": 147
@@ -98,8 +122,8 @@
   },
   "prop_baggage_train": {
    "frame": {
-    "x": 1071,
-    "y": 2,
+    "x": 2,
+    "y": 153,
     "w": 896,
     "h": 144
    },
@@ -122,8 +146,8 @@
   },
   "prop_awning": {
    "frame": {
-    "x": 2,
-    "y": 153,
+    "x": 1377,
+    "y": 2,
     "w": 320,
     "h": 144
    },
@@ -146,8 +170,8 @@
   },
   "veh_taxi_body": {
    "frame": {
-    "x": 326,
-    "y": 153,
+    "x": 1701,
+    "y": 2,
     "w": 307,
     "h": 144
    },
@@ -170,7 +194,7 @@
   },
   "veh_taxi_engine": {
    "frame": {
-    "x": 637,
+    "x": 902,
     "y": 153,
     "w": 307,
     "h": 144
@@ -194,7 +218,7 @@
   },
   "veh_taxi_interior": {
    "frame": {
-    "x": 948,
+    "x": 1213,
     "y": 153,
     "w": 307,
     "h": 144
@@ -218,7 +242,7 @@
   },
   "veh_taxi_trunk": {
    "frame": {
-    "x": 1259,
+    "x": 1524,
     "y": 153,
     "w": 307,
     "h": 144
@@ -242,8 +266,8 @@
   },
   "veh_bmw330i_body": {
    "frame": {
-    "x": 1570,
-    "y": 153,
+    "x": 2,
+    "y": 301,
     "w": 301,
     "h": 144
    },
@@ -266,7 +290,7 @@
   },
   "veh_bmw330i_body__paint": {
    "frame": {
-    "x": 2,
+    "x": 307,
     "y": 301,
     "w": 301,
     "h": 144
@@ -290,7 +314,7 @@
   },
   "veh_bmw330i_engine": {
    "frame": {
-    "x": 307,
+    "x": 612,
     "y": 301,
     "w": 301,
     "h": 144
@@ -314,7 +338,7 @@
   },
   "veh_bmw330i_trunk": {
    "frame": {
-    "x": 612,
+    "x": 917,
     "y": 301,
     "w": 301,
     "h": 144
@@ -338,7 +362,7 @@
   },
   "veh_corolla_body": {
    "frame": {
-    "x": 917,
+    "x": 1222,
     "y": 301,
     "w": 296,
     "h": 143
@@ -362,7 +386,7 @@
   },
   "veh_corolla_body__paint": {
    "frame": {
-    "x": 1217,
+    "x": 1522,
     "y": 301,
     "w": 296,
     "h": 143
@@ -386,8 +410,8 @@
   },
   "veh_corolla_engine": {
    "frame": {
-    "x": 1517,
-    "y": 301,
+    "x": 2,
+    "y": 449,
     "w": 296,
     "h": 143
    },
@@ -410,7 +434,7 @@
   },
   "veh_corolla_trunk": {
    "frame": {
-    "x": 2,
+    "x": 302,
     "y": 449,
     "w": 296,
     "h": 143
@@ -434,7 +458,7 @@
   },
   "veh_malibu_body": {
    "frame": {
-    "x": 302,
+    "x": 602,
     "y": 449,
     "w": 316,
     "h": 142
@@ -458,7 +482,7 @@
   },
   "veh_malibu_body__paint": {
    "frame": {
-    "x": 622,
+    "x": 922,
     "y": 449,
     "w": 316,
     "h": 142
@@ -482,7 +506,7 @@
   },
   "veh_malibu_engine": {
    "frame": {
-    "x": 942,
+    "x": 1242,
     "y": 449,
     "w": 316,
     "h": 142
@@ -506,7 +530,7 @@
   },
   "veh_malibu_trunk": {
    "frame": {
-    "x": 1262,
+    "x": 1562,
     "y": 449,
     "w": 316,
     "h": 142
@@ -530,8 +554,8 @@
   },
   "int_treadmill": {
    "frame": {
-    "x": 1971,
-    "y": 2,
+    "x": 1835,
+    "y": 153,
     "w": 54,
     "h": 142
    },
@@ -554,8 +578,8 @@
   },
   "roof_hvac_row": {
    "frame": {
-    "x": 1582,
-    "y": 449,
+    "x": 2,
+    "y": 596,
     "w": 397,
     "h": 141
    },
@@ -578,7 +602,7 @@
   },
   "veh_elantra_body": {
    "frame": {
-    "x": 2,
+    "x": 403,
     "y": 596,
     "w": 301,
     "h": 141
@@ -602,7 +626,7 @@
   },
   "veh_elantra_body__paint": {
    "frame": {
-    "x": 307,
+    "x": 708,
     "y": 596,
     "w": 301,
     "h": 141
@@ -626,7 +650,7 @@
   },
   "veh_elantra_engine": {
    "frame": {
-    "x": 612,
+    "x": 1013,
     "y": 596,
     "w": 301,
     "h": 141
@@ -650,7 +674,7 @@
   },
   "veh_elantra_trunk": {
    "frame": {
-    "x": 917,
+    "x": 1318,
     "y": 596,
     "w": 301,
     "h": 141
@@ -674,7 +698,7 @@
   },
   "prop_mailbox_kiosk": {
    "frame": {
-    "x": 1875,
+    "x": 1893,
     "y": 153,
     "w": 141,
     "h": 141
@@ -698,7 +722,7 @@
   },
   "veg_hibiscus": {
    "frame": {
-    "x": 1817,
+    "x": 1822,
     "y": 301,
     "w": 141,
     "h": 141
@@ -722,7 +746,7 @@
   },
   "veh_sclass_body": {
    "frame": {
-    "x": 1222,
+    "x": 1623,
     "y": 596,
     "w": 339,
     "h": 140
@@ -746,30 +770,6 @@
   },
   "veh_sclass_body__paint": {
    "frame": {
-    "x": 1565,
-    "y": 596,
-    "w": 339,
-    "h": 140
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 339,
-    "h": 140
-   },
-   "sourceSize": {
-    "w": 339,
-    "h": 140
-   },
-   "anchor": {
-    "x": 0.5,
-    "y": 0.5
-   }
-  },
-  "veh_sclass_engine": {
-   "frame": {
     "x": 2,
     "y": 741,
     "w": 339,
@@ -792,7 +792,7 @@
     "y": 0.5
    }
   },
-  "veh_sclass_trunk": {
+  "veh_sclass_engine": {
    "frame": {
     "x": 345,
     "y": 741,
@@ -816,9 +816,33 @@
     "y": 0.5
    }
   },
-  "veh_p911_body": {
+  "veh_sclass_trunk": {
    "frame": {
     "x": 688,
+    "y": 741,
+    "w": 339,
+    "h": 140
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 339,
+    "h": 140
+   },
+   "sourceSize": {
+    "w": 339,
+    "h": 140
+   },
+   "anchor": {
+    "x": 0.5,
+    "y": 0.5
+   }
+  },
+  "veh_p911_body": {
+   "frame": {
+    "x": 1031,
     "y": 741,
     "w": 289,
     "h": 140
@@ -842,7 +866,7 @@
   },
   "veh_p911_body__paint": {
    "frame": {
-    "x": 981,
+    "x": 1324,
     "y": 741,
     "w": 289,
     "h": 140
@@ -866,7 +890,7 @@
   },
   "veh_p911_engine": {
    "frame": {
-    "x": 1274,
+    "x": 1617,
     "y": 741,
     "w": 289,
     "h": 140
@@ -890,8 +914,8 @@
   },
   "veh_p911_trunk": {
    "frame": {
-    "x": 1567,
-    "y": 741,
+    "x": 2,
+    "y": 885,
     "w": 289,
     "h": 140
    },
@@ -914,7 +938,7 @@
   },
   "roof_solar_block": {
    "frame": {
-    "x": 2,
+    "x": 295,
     "y": 885,
     "w": 269,
     "h": 140
@@ -938,8 +962,8 @@
   },
   "prop_fuel_dock": {
    "frame": {
-    "x": 1860,
-    "y": 741,
+    "x": 1882,
+    "y": 449,
     "w": 141,
     "h": 140
    },
@@ -962,8 +986,8 @@
   },
   "prop_lounger_pair": {
    "frame": {
-    "x": 1908,
-    "y": 596,
+    "x": 1910,
+    "y": 741,
     "w": 128,
     "h": 140
    },
@@ -986,7 +1010,7 @@
   },
   "veh_civic_body": {
    "frame": {
-    "x": 275,
+    "x": 568,
     "y": 885,
     "w": 299,
     "h": 139
@@ -1010,7 +1034,7 @@
   },
   "veh_civic_body__paint": {
    "frame": {
-    "x": 578,
+    "x": 871,
     "y": 885,
     "w": 299,
     "h": 139
@@ -1034,7 +1058,7 @@
   },
   "veh_civic_engine": {
    "frame": {
-    "x": 881,
+    "x": 1174,
     "y": 885,
     "w": 299,
     "h": 139
@@ -1058,7 +1082,7 @@
   },
   "veh_civic_trunk": {
    "frame": {
-    "x": 1184,
+    "x": 1477,
     "y": 885,
     "w": 299,
     "h": 139
@@ -1082,30 +1106,6 @@
   },
   "veh_police_body": {
    "frame": {
-    "x": 1487,
-    "y": 885,
-    "w": 320,
-    "h": 135
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 320,
-    "h": 135
-   },
-   "sourceSize": {
-    "w": 320,
-    "h": 135
-   },
-   "anchor": {
-    "x": 0.5,
-    "y": 0.5
-   }
-  },
-  "veh_police_engine": {
-   "frame": {
     "x": 2,
     "y": 1029,
     "w": 320,
@@ -1128,7 +1128,7 @@
     "y": 0.5
    }
   },
-  "veh_police_interior": {
+  "veh_police_engine": {
    "frame": {
     "x": 326,
     "y": 1029,
@@ -1152,7 +1152,7 @@
     "y": 0.5
    }
   },
-  "veh_police_trunk": {
+  "veh_police_interior": {
    "frame": {
     "x": 650,
     "y": 1029,
@@ -1176,9 +1176,33 @@
     "y": 0.5
    }
   },
-  "veh_rio_body": {
+  "veh_police_trunk": {
    "frame": {
     "x": 974,
+    "y": 1029,
+    "w": 320,
+    "h": 135
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 320,
+    "h": 135
+   },
+   "sourceSize": {
+    "w": 320,
+    "h": 135
+   },
+   "anchor": {
+    "x": 0.5,
+    "y": 0.5
+   }
+  },
+  "veh_rio_body": {
+   "frame": {
+    "x": 1298,
     "y": 1029,
     "w": 281,
     "h": 135
@@ -1202,7 +1226,7 @@
   },
   "veh_rio_body__paint": {
    "frame": {
-    "x": 1259,
+    "x": 1583,
     "y": 1029,
     "w": 281,
     "h": 135
@@ -1226,8 +1250,8 @@
   },
   "veh_rio_engine": {
    "frame": {
-    "x": 1544,
-    "y": 1029,
+    "x": 2,
+    "y": 1168,
     "w": 281,
     "h": 135
    },
@@ -1250,7 +1274,7 @@
   },
   "veh_rio_trunk": {
    "frame": {
-    "x": 2,
+    "x": 287,
     "y": 1168,
     "w": 281,
     "h": 135
@@ -1274,7 +1298,7 @@
   },
   "att_mag_rifle": {
    "frame": {
-    "x": 1962,
+    "x": 1967,
     "y": 301,
     "w": 49,
     "h": 135
@@ -1298,8 +1322,8 @@
   },
   "veg_travelers_palm": {
    "frame": {
-    "x": 287,
-    "y": 1168,
+    "x": 1780,
+    "y": 885,
     "w": 256,
     "h": 134
    },
@@ -1322,8 +1346,8 @@
   },
   "int_bed_double": {
    "frame": {
-    "x": 1811,
-    "y": 885,
+    "x": 1868,
+    "y": 1029,
     "w": 102,
     "h": 132
    },
@@ -1346,7 +1370,7 @@
   },
   "veh_versa_body": {
    "frame": {
-    "x": 547,
+    "x": 572,
     "y": 1168,
     "w": 288,
     "h": 131
@@ -1370,7 +1394,7 @@
   },
   "veh_versa_body__paint": {
    "frame": {
-    "x": 839,
+    "x": 864,
     "y": 1168,
     "w": 288,
     "h": 131
@@ -1394,7 +1418,7 @@
   },
   "veh_versa_engine": {
    "frame": {
-    "x": 1131,
+    "x": 1156,
     "y": 1168,
     "w": 288,
     "h": 131
@@ -1418,7 +1442,7 @@
   },
   "veh_versa_trunk": {
    "frame": {
-    "x": 1423,
+    "x": 1448,
     "y": 1168,
     "w": 288,
     "h": 131
@@ -1442,7 +1466,7 @@
   },
   "prop_awning_green": {
    "frame": {
-    "x": 1715,
+    "x": 1740,
     "y": 1168,
     "w": 256,
     "h": 129
@@ -1466,8 +1490,8 @@
   },
   "prop_channel_marker": {
    "frame": {
-    "x": 1917,
-    "y": 885,
+    "x": 2,
+    "y": 1307,
     "w": 128,
     "h": 128
    },
@@ -1490,8 +1514,8 @@
   },
   "prop_tree_grate": {
    "frame": {
-    "x": 1829,
-    "y": 1029,
+    "x": 134,
+    "y": 1307,
     "w": 128,
     "h": 128
    },
@@ -1512,9 +1536,33 @@
     "y": 0.5
    }
   },
+  "prop_puddle_3": {
+   "frame": {
+    "x": 266,
+    "y": 1307,
+    "w": 128,
+    "h": 127
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 127
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 127
+   },
+   "anchor": {
+    "x": 0.5,
+    "y": 0.5
+   }
+  },
   "veg_bush": {
    "frame": {
-    "x": 2,
+    "x": 398,
     "y": 1307,
     "w": 128,
     "h": 127
@@ -1538,7 +1586,7 @@
   },
   "veh_mirage_body": {
    "frame": {
-    "x": 134,
+    "x": 530,
     "y": 1307,
     "w": 243,
     "h": 126
@@ -1562,7 +1610,7 @@
   },
   "veh_mirage_body__paint": {
    "frame": {
-    "x": 381,
+    "x": 777,
     "y": 1307,
     "w": 243,
     "h": 126
@@ -1586,7 +1634,7 @@
   },
   "veh_mirage_engine": {
    "frame": {
-    "x": 628,
+    "x": 1024,
     "y": 1307,
     "w": 243,
     "h": 126
@@ -1610,7 +1658,7 @@
   },
   "veh_mirage_trunk": {
    "frame": {
-    "x": 875,
+    "x": 1271,
     "y": 1307,
     "w": 243,
     "h": 126
@@ -1634,7 +1682,7 @@
   },
   "prop_roof_dish": {
    "frame": {
-    "x": 1122,
+    "x": 1518,
     "y": 1307,
     "w": 96,
     "h": 125
@@ -1658,7 +1706,7 @@
   },
   "veg_dune_grass": {
    "frame": {
-    "x": 1222,
+    "x": 1618,
     "y": 1307,
     "w": 128,
     "h": 124
@@ -1682,8 +1730,8 @@
   },
   "int_bed_single": {
    "frame": {
-    "x": 1961,
-    "y": 1029,
+    "x": 1966,
+    "y": 596,
     "w": 64,
     "h": 124
    },
@@ -1706,7 +1754,7 @@
   },
   "prop_awning_blue": {
    "frame": {
-    "x": 1354,
+    "x": 1750,
     "y": 1307,
     "w": 256,
     "h": 123
@@ -1728,10 +1776,34 @@
     "y": 0.5
    }
   },
+  "prop_puddle_2": {
+   "frame": {
+    "x": 2,
+    "y": 1439,
+    "w": 288,
+    "h": 122
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 288,
+    "h": 122
+   },
+   "sourceSize": {
+    "w": 288,
+    "h": 122
+   },
+   "anchor": {
+    "x": 0.5,
+    "y": 0.5
+   }
+  },
   "roof_hvac_large": {
    "frame": {
-    "x": 1614,
-    "y": 1307,
+    "x": 294,
+    "y": 1439,
     "w": 205,
     "h": 122
    },
@@ -1754,8 +1826,8 @@
   },
   "int_meeting_table": {
    "frame": {
-    "x": 1823,
-    "y": 1307,
+    "x": 503,
+    "y": 1439,
     "w": 154,
     "h": 122
    },
@@ -1778,8 +1850,8 @@
   },
   "int_rug_round": {
    "frame": {
-    "x": 2,
-    "y": 1438,
+    "x": 661,
+    "y": 1439,
     "w": 122,
     "h": 122
    },
@@ -1802,8 +1874,8 @@
   },
   "prop_airboat": {
    "frame": {
-    "x": 128,
-    "y": 1438,
+    "x": 787,
+    "y": 1439,
     "w": 352,
     "h": 121
    },
@@ -1826,8 +1898,8 @@
   },
   "prop_cart_corral": {
    "frame": {
-    "x": 484,
-    "y": 1438,
+    "x": 1143,
+    "y": 1439,
     "w": 205,
     "h": 119
    },
@@ -1850,8 +1922,8 @@
   },
   "int_bed_single_b": {
    "frame": {
-    "x": 1975,
-    "y": 1168,
+    "x": 1974,
+    "y": 1029,
     "w": 64,
     "h": 118
    },
@@ -1874,8 +1946,8 @@
   },
   "int_pallet_rack": {
    "frame": {
-    "x": 693,
-    "y": 1438,
+    "x": 1352,
+    "y": 1439,
     "w": 230,
     "h": 117
    },
@@ -1898,8 +1970,8 @@
   },
   "int_bed_double_b": {
    "frame": {
-    "x": 927,
-    "y": 1438,
+    "x": 1586,
+    "y": 1439,
     "w": 102,
     "h": 116
    },
@@ -1922,8 +1994,8 @@
   },
   "int_dining_set_b": {
    "frame": {
-    "x": 1033,
-    "y": 1438,
+    "x": 1692,
+    "y": 1439,
     "w": 115,
     "h": 115
    },
@@ -1946,8 +2018,8 @@
   },
   "prop_planter": {
    "frame": {
-    "x": 1152,
-    "y": 1438,
+    "x": 1811,
+    "y": 1439,
     "w": 115,
     "h": 115
    },
@@ -1970,8 +2042,8 @@
   },
   "prop_sandbox": {
    "frame": {
-    "x": 1271,
-    "y": 1438,
+    "x": 1930,
+    "y": 1439,
     "w": 115,
     "h": 115
    },
@@ -1994,8 +2066,8 @@
   },
   "prop_outdoor_kitchen": {
    "frame": {
-    "x": 1390,
-    "y": 1438,
+    "x": 2,
+    "y": 1565,
     "w": 192,
     "h": 114
    },
@@ -2018,8 +2090,8 @@
   },
   "prop_bike_rack": {
    "frame": {
-    "x": 1586,
-    "y": 1438,
+    "x": 198,
+    "y": 1565,
     "w": 179,
     "h": 114
    },
@@ -2042,8 +2114,8 @@
   },
   "prop_barrels": {
    "frame": {
-    "x": 1769,
-    "y": 1438,
+    "x": 381,
+    "y": 1565,
     "w": 122,
     "h": 113
    },
@@ -2066,8 +2138,8 @@
   },
   "prop_awning_red": {
    "frame": {
-    "x": 2,
-    "y": 1564,
+    "x": 507,
+    "y": 1565,
     "w": 256,
     "h": 112
    },
@@ -2090,8 +2162,8 @@
   },
   "int_kiosk": {
    "frame": {
-    "x": 1895,
-    "y": 1438,
+    "x": 767,
+    "y": 1565,
     "w": 141,
     "h": 110
    },
@@ -2114,8 +2186,8 @@
   },
   "prop_kayak_rack": {
    "frame": {
-    "x": 262,
-    "y": 1564,
+    "x": 912,
+    "y": 1565,
     "w": 224,
     "h": 109
    },
@@ -2138,8 +2210,8 @@
   },
   "veg_bird_paradise": {
    "frame": {
-    "x": 490,
-    "y": 1564,
+    "x": 1140,
+    "y": 1565,
     "w": 115,
     "h": 109
    },
@@ -2162,8 +2234,8 @@
   },
   "prop_generator": {
    "frame": {
-    "x": 609,
-    "y": 1564,
+    "x": 1259,
+    "y": 1565,
     "w": 205,
     "h": 108
    },
@@ -2186,8 +2258,8 @@
   },
   "prop_kayak_single": {
    "frame": {
-    "x": 818,
-    "y": 1564,
+    "x": 1468,
+    "y": 1565,
     "w": 192,
     "h": 108
    },
@@ -2210,8 +2282,8 @@
   },
   "prop_awning_coral": {
    "frame": {
-    "x": 1014,
-    "y": 1564,
+    "x": 1664,
+    "y": 1565,
     "w": 256,
     "h": 106
    },
@@ -2234,8 +2306,8 @@
   },
   "int_dining_set": {
    "frame": {
-    "x": 1274,
-    "y": 1564,
+    "x": 1924,
+    "y": 1565,
     "w": 115,
     "h": 106
    },
@@ -2258,8 +2330,8 @@
   },
   "dec_skid": {
    "frame": {
-    "x": 1393,
-    "y": 1564,
+    "x": 2,
+    "y": 1683,
     "w": 256,
     "h": 105
    },
@@ -2282,8 +2354,8 @@
   },
   "roof_skylight_row": {
    "frame": {
-    "x": 2,
-    "y": 1680,
+    "x": 262,
+    "y": 1683,
     "w": 397,
     "h": 104
    },
@@ -2306,8 +2378,8 @@
   },
   "dec_oil": {
    "frame": {
-    "x": 1653,
-    "y": 1564,
+    "x": 663,
+    "y": 1683,
     "w": 102,
     "h": 104
    },
@@ -2330,8 +2402,8 @@
   },
   "prop_ac_unit": {
    "frame": {
-    "x": 1759,
-    "y": 1564,
+    "x": 769,
+    "y": 1683,
     "w": 102,
     "h": 103
    },
@@ -2354,8 +2426,8 @@
   },
   "veg_sea_oats": {
    "frame": {
-    "x": 1865,
-    "y": 1564,
+    "x": 875,
+    "y": 1683,
     "w": 102,
     "h": 103
    },
@@ -2378,8 +2450,8 @@
   },
   "int_play_mat": {
    "frame": {
-    "x": 403,
-    "y": 1680,
+    "x": 981,
+    "y": 1683,
     "w": 102,
     "h": 102
    },
@@ -2402,8 +2474,8 @@
   },
   "prop_hay_bale": {
    "frame": {
-    "x": 509,
-    "y": 1680,
+    "x": 1087,
+    "y": 1683,
     "w": 102,
     "h": 102
    },
@@ -2426,8 +2498,8 @@
   },
   "roof_vent_cluster": {
    "frame": {
-    "x": 615,
-    "y": 1680,
+    "x": 1193,
+    "y": 1683,
     "w": 102,
     "h": 101
    },
@@ -2450,8 +2522,8 @@
   },
   "att_mag_ext": {
    "frame": {
-    "x": 2020,
-    "y": 153,
+    "x": 2012,
+    "y": 2,
     "w": 21,
     "h": 100
    },
@@ -2474,8 +2546,8 @@
   },
   "veg_croton": {
    "frame": {
-    "x": 721,
-    "y": 1680,
+    "x": 1299,
+    "y": 1683,
     "w": 102,
     "h": 99
    },
@@ -2498,8 +2570,8 @@
   },
   "int_rug_b": {
    "frame": {
-    "x": 827,
-    "y": 1680,
+    "x": 1405,
+    "y": 1683,
     "w": 141,
     "h": 98
    },
@@ -2522,8 +2594,8 @@
   },
   "dec_leaves": {
    "frame": {
-    "x": 972,
-    "y": 1680,
+    "x": 1550,
+    "y": 1683,
     "w": 102,
     "h": 98
    },
@@ -2546,8 +2618,8 @@
   },
   "int_table_4_b": {
    "frame": {
-    "x": 1078,
-    "y": 1680,
+    "x": 1656,
+    "y": 1683,
     "w": 96,
     "h": 96
    },
@@ -2570,8 +2642,8 @@
   },
   "int_rug": {
    "frame": {
-    "x": 1178,
-    "y": 1680,
+    "x": 1756,
+    "y": 1683,
     "w": 141,
     "h": 95
    },
@@ -2594,8 +2666,8 @@
   },
   "prop_lounger": {
    "frame": {
-    "x": 1323,
-    "y": 1680,
+    "x": 1901,
+    "y": 1683,
     "w": 134,
     "h": 94
    },
@@ -2618,8 +2690,8 @@
   },
   "int_table_4": {
    "frame": {
-    "x": 1461,
-    "y": 1680,
+    "x": 2,
+    "y": 1792,
     "w": 96,
     "h": 94
    },
@@ -2642,8 +2714,8 @@
   },
   "prop_pot_cluster": {
    "frame": {
-    "x": 1561,
-    "y": 1680,
+    "x": 102,
+    "y": 1792,
     "w": 96,
     "h": 93
    },
@@ -2666,8 +2738,8 @@
   },
   "int_shelf_gondola": {
    "frame": {
-    "x": 1661,
-    "y": 1680,
+    "x": 202,
+    "y": 1792,
     "w": 166,
     "h": 92
    },
@@ -2690,8 +2762,8 @@
   },
   "int_weight_bench": {
    "frame": {
-    "x": 1831,
-    "y": 1680,
+    "x": 372,
+    "y": 1792,
     "w": 102,
     "h": 92
    },
@@ -2714,8 +2786,8 @@
   },
   "roof_hatch": {
    "frame": {
-    "x": 1937,
-    "y": 1680,
+    "x": 478,
+    "y": 1792,
     "w": 102,
     "h": 92
    },
@@ -2738,8 +2810,8 @@
   },
   "prop_pallets": {
    "frame": {
-    "x": 2,
-    "y": 1788,
+    "x": 584,
+    "y": 1792,
     "w": 90,
     "h": 90
    },
@@ -2762,8 +2834,8 @@
   },
   "prop_forklift": {
    "frame": {
-    "x": 96,
-    "y": 1788,
+    "x": 678,
+    "y": 1792,
     "w": 205,
     "h": 85
    },
@@ -2786,8 +2858,8 @@
   },
   "int_gun_rack": {
    "frame": {
-    "x": 305,
-    "y": 1788,
+    "x": 887,
+    "y": 1792,
     "w": 154,
     "h": 85
    },
@@ -2810,8 +2882,8 @@
   },
   "int_pro_stove": {
    "frame": {
-    "x": 463,
-    "y": 1788,
+    "x": 1045,
+    "y": 1792,
     "w": 90,
     "h": 85
    },
@@ -2834,8 +2906,8 @@
   },
   "prop_dock_finger": {
    "frame": {
-    "x": 557,
-    "y": 1788,
+    "x": 1139,
+    "y": 1792,
     "w": 512,
     "h": 84
    },
@@ -2858,8 +2930,8 @@
   },
   "int_workbench": {
    "frame": {
-    "x": 1073,
-    "y": 1788,
+    "x": 1655,
+    "y": 1792,
     "w": 128,
     "h": 83
    },
@@ -2882,8 +2954,8 @@
   },
   "prop_grease_bin": {
    "frame": {
-    "x": 1205,
-    "y": 1788,
+    "x": 1787,
+    "y": 1792,
     "w": 77,
     "h": 83
    },
@@ -2906,8 +2978,8 @@
   },
   "int_teller_counter": {
    "frame": {
-    "x": 1286,
-    "y": 1788,
+    "x": 2,
+    "y": 1890,
     "w": 256,
     "h": 82
    },
@@ -2930,8 +3002,8 @@
   },
   "dec_patch": {
    "frame": {
-    "x": 1546,
-    "y": 1788,
+    "x": 1868,
+    "y": 1792,
     "w": 166,
     "h": 82
    },
@@ -2954,8 +3026,8 @@
   },
   "prop_pool_equip": {
    "frame": {
-    "x": 1716,
-    "y": 1788,
+    "x": 262,
+    "y": 1890,
     "w": 96,
     "h": 82
    },
@@ -2978,8 +3050,8 @@
   },
   "int_desk_set_b": {
    "frame": {
-    "x": 1816,
-    "y": 1788,
+    "x": 362,
+    "y": 1890,
     "w": 90,
     "h": 82
    },
@@ -3002,8 +3074,8 @@
   },
   "prop_beach_shower": {
    "frame": {
-    "x": 1910,
-    "y": 1788,
+    "x": 456,
+    "y": 1890,
     "w": 77,
     "h": 82
    },
@@ -3026,8 +3098,8 @@
   },
   "veh_jetski_body": {
    "frame": {
-    "x": 2,
-    "y": 1882,
+    "x": 537,
+    "y": 1890,
     "w": 205,
     "h": 81
    },
@@ -3050,8 +3122,8 @@
   },
   "prop_ev_charger": {
    "frame": {
-    "x": 211,
-    "y": 1882,
+    "x": 746,
+    "y": 1890,
     "w": 115,
     "h": 81
    },
@@ -3074,8 +3146,8 @@
   },
   "int_barber_chair": {
    "frame": {
-    "x": 1983,
-    "y": 449,
+    "x": 865,
+    "y": 1890,
     "w": 48,
     "h": 81
    },
@@ -3098,8 +3170,8 @@
   },
   "int_ceiling_fan": {
    "frame": {
-    "x": 330,
-    "y": 1882,
+    "x": 917,
+    "y": 1890,
     "w": 83,
     "h": 80
    },
@@ -3122,8 +3194,8 @@
   },
   "int_home_desk": {
    "frame": {
-    "x": 417,
-    "y": 1882,
+    "x": 1004,
+    "y": 1890,
     "w": 83,
     "h": 79
    },
@@ -3146,8 +3218,8 @@
   },
   "chr_hero_topdown": {
    "frame": {
-    "x": 1981,
-    "y": 1307,
+    "x": 1091,
+    "y": 1890,
     "w": 58,
     "h": 79
    },
@@ -3170,8 +3242,8 @@
   },
   "int_kitchen_island": {
    "frame": {
-    "x": 504,
-    "y": 1882,
+    "x": 1153,
+    "y": 1890,
     "w": 122,
     "h": 77
    },
@@ -3194,8 +3266,8 @@
   },
   "prop_dish": {
    "frame": {
-    "x": 630,
-    "y": 1882,
+    "x": 1279,
+    "y": 1890,
     "w": 77,
     "h": 77
    },
@@ -3218,8 +3290,8 @@
   },
   "prop_potted_palm": {
    "frame": {
-    "x": 711,
-    "y": 1882,
+    "x": 1360,
+    "y": 1890,
     "w": 77,
     "h": 77
    },
@@ -3242,8 +3314,8 @@
   },
   "veg_agave": {
    "frame": {
-    "x": 792,
-    "y": 1882,
+    "x": 1441,
+    "y": 1890,
     "w": 77,
     "h": 77
    },
@@ -3266,8 +3338,8 @@
   },
   "veg_fern": {
    "frame": {
-    "x": 873,
-    "y": 1882,
+    "x": 1522,
+    "y": 1890,
     "w": 77,
     "h": 77
    },
@@ -3290,8 +3362,8 @@
   },
   "veg_ornamental_grass": {
    "frame": {
-    "x": 954,
-    "y": 1882,
+    "x": 1603,
+    "y": 1890,
     "w": 77,
     "h": 77
    },
@@ -3314,8 +3386,8 @@
   },
   "int_crib": {
    "frame": {
-    "x": 1971,
-    "y": 1564,
+    "x": 1684,
+    "y": 1890,
     "w": 48,
     "h": 76
    },
@@ -3338,8 +3410,8 @@
   },
   "int_desk_set": {
    "frame": {
-    "x": 1035,
-    "y": 1882,
+    "x": 1736,
+    "y": 1890,
     "w": 90,
     "h": 75
    },
@@ -3353,6 +3425,30 @@
    },
    "sourceSize": {
     "w": 90,
+    "h": 75
+   },
+   "anchor": {
+    "x": 0.5,
+    "y": 0.5
+   }
+  },
+  "chr_beach_f_parts__head": {
+   "frame": {
+    "x": 1830,
+    "y": 1890,
+    "w": 69,
+    "h": 75
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 69,
+    "h": 75
+   },
+   "sourceSize": {
+    "w": 69,
     "h": 75
    },
    "anchor": {
@@ -3362,8 +3458,8 @@
   },
   "int_drinks_cooler": {
    "frame": {
-    "x": 1129,
-    "y": 1882,
+    "x": 1903,
+    "y": 1890,
     "w": 128,
     "h": 72
    },
@@ -3378,798 +3474,6 @@
    "sourceSize": {
     "w": 128,
     "h": 72
-   },
-   "anchor": {
-    "x": 0.5,
-    "y": 0.5
-   }
-  },
-  "int_ff_booth": {
-   "frame": {
-    "x": 1261,
-    "y": 1882,
-    "w": 115,
-    "h": 72
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 115,
-    "h": 72
-   },
-   "sourceSize": {
-    "w": 115,
-    "h": 72
-   },
-   "anchor": {
-    "x": 0.5,
-    "y": 0.5
-   }
-  },
-  "int_pallets": {
-   "frame": {
-    "x": 1380,
-    "y": 1882,
-    "w": 77,
-    "h": 72
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 77,
-    "h": 72
-   },
-   "sourceSize": {
-    "w": 77,
-    "h": 72
-   },
-   "anchor": {
-    "x": 0.5,
-    "y": 0.5
-   }
-  },
-  "dec_puddle": {
-   "frame": {
-    "x": 1461,
-    "y": 1882,
-    "w": 141,
-    "h": 71
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 141,
-    "h": 71
-   },
-   "sourceSize": {
-    "w": 141,
-    "h": 71
-   },
-   "anchor": {
-    "x": 0.5,
-    "y": 0.5
-   }
-  },
-  "prop_propane_cage": {
-   "frame": {
-    "x": 1606,
-    "y": 1882,
-    "w": 115,
-    "h": 71
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 115,
-    "h": 71
-   },
-   "sourceSize": {
-    "w": 115,
-    "h": 71
-   },
-   "anchor": {
-    "x": 0.5,
-    "y": 0.5
-   }
-  },
-  "roof_exhaust_fan": {
-   "frame": {
-    "x": 1725,
-    "y": 1882,
-    "w": 70,
-    "h": 70
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 70,
-    "h": 70
-   },
-   "sourceSize": {
-    "w": 70,
-    "h": 70
-   },
-   "anchor": {
-    "x": 0.5,
-    "y": 0.5
-   }
-  },
-  "int_sofa_b": {
-   "frame": {
-    "x": 1799,
-    "y": 1882,
-    "w": 134,
-    "h": 66
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 134,
-    "h": 66
-   },
-   "sourceSize": {
-    "w": 134,
-    "h": 66
-   },
-   "anchor": {
-    "x": 0.5,
-    "y": 0.5
-   }
-  },
-  "int_fryer": {
-   "frame": {
-    "x": 1937,
-    "y": 1882,
-    "w": 77,
-    "h": 66
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 77,
-    "h": 66
-   },
-   "sourceSize": {
-    "w": 77,
-    "h": 66
-   },
-   "anchor": {
-    "x": 0.5,
-    "y": 0.5
-   }
-  },
-  "int_store_counter": {
-   "frame": {
-    "x": 2,
-    "y": 1967,
-    "w": 154,
-    "h": 65
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 154,
-    "h": 65
-   },
-   "sourceSize": {
-    "w": 154,
-    "h": 65
-   },
-   "anchor": {
-    "x": 0.5,
-    "y": 0.5
-   }
-  },
-  "int_boxes": {
-   "frame": {
-    "x": 160,
-    "y": 1967,
-    "w": 64,
-    "h": 65
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 64,
-    "h": 65
-   },
-   "sourceSize": {
-    "w": 64,
-    "h": 65
-   },
-   "anchor": {
-    "x": 0.5,
-    "y": 0.5
-   }
-  },
-  "int_vending_machine": {
-   "frame": {
-    "x": 228,
-    "y": 1967,
-    "w": 64,
-    "h": 65
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 64,
-    "h": 65
-   },
-   "sourceSize": {
-    "w": 64,
-    "h": 65
-   },
-   "anchor": {
-    "x": 0.5,
-    "y": 0.5
-   }
-  },
-  "chr_chef_parts__torso": {
-   "frame": {
-    "x": 1991,
-    "y": 1788,
-    "w": 44,
-    "h": 65
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 44,
-    "h": 65
-   },
-   "sourceSize": {
-    "w": 44,
-    "h": 65
-   },
-   "anchor": {
-    "x": 0.5,
-    "y": 0.5
-   }
-  },
-  "chr_suit_parts__torso": {
-   "frame": {
-    "x": 2005,
-    "y": 741,
-    "w": 40,
-    "h": 65
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 40,
-    "h": 65
-   },
-   "sourceSize": {
-    "w": 40,
-    "h": 65
-   },
-   "anchor": {
-    "x": 0.5,
-    "y": 0.5
-   }
-  },
-  "chr_tourist_parts__torso": {
-   "frame": {
-    "x": 296,
-    "y": 1967,
-    "w": 39,
-    "h": 65
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 39,
-    "h": 65
-   },
-   "sourceSize": {
-    "w": 39,
-    "h": 65
-   },
-   "anchor": {
-    "x": 0.5,
-    "y": 0.5
-   }
-  },
-  "chr_delivery_parts__torso": {
-   "frame": {
-    "x": 339,
-    "y": 1967,
-    "w": 36,
-    "h": 65
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 36,
-    "h": 65
-   },
-   "sourceSize": {
-    "w": 36,
-    "h": 65
-   },
-   "anchor": {
-    "x": 0.5,
-    "y": 0.5
-   }
-  },
-  "chr_jogger_parts__torso": {
-   "frame": {
-    "x": 379,
-    "y": 1967,
-    "w": 35,
-    "h": 65
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 35,
-    "h": 65
-   },
-   "sourceSize": {
-    "w": 35,
-    "h": 65
-   },
-   "anchor": {
-    "x": 0.5,
-    "y": 0.5
-   }
-  },
-  "chr_gardener_parts__torso": {
-   "frame": {
-    "x": 418,
-    "y": 1967,
-    "w": 34,
-    "h": 65
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 34,
-    "h": 65
-   },
-   "sourceSize": {
-    "w": 34,
-    "h": 65
-   },
-   "anchor": {
-    "x": 0.5,
-    "y": 0.5
-   }
-  },
-  "int_vault_door": {
-   "frame": {
-    "x": 456,
-    "y": 1967,
-    "w": 115,
-    "h": 64
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 115,
-    "h": 64
-   },
-   "sourceSize": {
-    "w": 115,
-    "h": 64
-   },
-   "anchor": {
-    "x": 0.5,
-    "y": 0.5
-   }
-  },
-  "int_dog_bed": {
-   "frame": {
-    "x": 575,
-    "y": 1967,
-    "w": 64,
-    "h": 64
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 64,
-    "h": 64
-   },
-   "sourceSize": {
-    "w": 64,
-    "h": 64
-   },
-   "anchor": {
-    "x": 0.5,
-    "y": 0.5
-   }
-  },
-  "chr_elder_parts__torso": {
-   "frame": {
-    "x": 643,
-    "y": 1967,
-    "w": 45,
-    "h": 64
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 45,
-    "h": 64
-   },
-   "sourceSize": {
-    "w": 45,
-    "h": 64
-   },
-   "anchor": {
-    "x": 0.5,
-    "y": 0.5
-   }
-  },
-  "chr_hero_parts__torso": {
-   "frame": {
-    "x": 692,
-    "y": 1967,
-    "w": 45,
-    "h": 64
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 45,
-    "h": 64
-   },
-   "sourceSize": {
-    "w": 45,
-    "h": 64
-   },
-   "anchor": {
-    "x": 0.5,
-    "y": 0.5
-   }
-  },
-  "chr_hoodie_parts__torso": {
-   "frame": {
-    "x": 741,
-    "y": 1967,
-    "w": 42,
-    "h": 64
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 42,
-    "h": 64
-   },
-   "sourceSize": {
-    "w": 42,
-    "h": 64
-   },
-   "anchor": {
-    "x": 0.5,
-    "y": 0.5
-   }
-  },
-  "chr_swat_parts__torso": {
-   "frame": {
-    "x": 787,
-    "y": 1967,
-    "w": 41,
-    "h": 64
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 41,
-    "h": 64
-   },
-   "sourceSize": {
-    "w": 41,
-    "h": 64
-   },
-   "anchor": {
-    "x": 0.5,
-    "y": 0.5
-   }
-  },
-  "chr_cop_parts__torso": {
-   "frame": {
-    "x": 832,
-    "y": 1967,
-    "w": 39,
-    "h": 64
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 39,
-    "h": 64
-   },
-   "sourceSize": {
-    "w": 39,
-    "h": 64
-   },
-   "anchor": {
-    "x": 0.5,
-    "y": 0.5
-   }
-  },
-  "chr_clerk_parts__torso": {
-   "frame": {
-    "x": 875,
-    "y": 1967,
-    "w": 38,
-    "h": 64
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 38,
-    "h": 64
-   },
-   "sourceSize": {
-    "w": 38,
-    "h": 64
-   },
-   "anchor": {
-    "x": 0.5,
-    "y": 0.5
-   }
-  },
-  "chr_worker_parts__torso": {
-   "frame": {
-    "x": 917,
-    "y": 1967,
-    "w": 38,
-    "h": 64
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 38,
-    "h": 64
-   },
-   "sourceSize": {
-    "w": 38,
-    "h": 64
-   },
-   "anchor": {
-    "x": 0.5,
-    "y": 0.5
-   }
-  },
-  "prop_hammock": {
-   "frame": {
-    "x": 959,
-    "y": 1967,
-    "w": 224,
-    "h": 63
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 224,
-    "h": 63
-   },
-   "sourceSize": {
-    "w": 224,
-    "h": 63
-   },
-   "anchor": {
-    "x": 0.5,
-    "y": 0.5
-   }
-  },
-  "int_piano": {
-   "frame": {
-    "x": 1187,
-    "y": 1967,
-    "w": 96,
-    "h": 63
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 96,
-    "h": 63
-   },
-   "sourceSize": {
-    "w": 96,
-    "h": 63
-   },
-   "anchor": {
-    "x": 0.5,
-    "y": 0.5
-   }
-  },
-  "int_stock_boxes": {
-   "frame": {
-    "x": 1287,
-    "y": 1967,
-    "w": 64,
-    "h": 61
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 64,
-    "h": 61
-   },
-   "sourceSize": {
-    "w": 64,
-    "h": 61
-   },
-   "anchor": {
-    "x": 0.5,
-    "y": 0.5
-   }
-  },
-  "int_gun_case": {
-   "frame": {
-    "x": 1355,
-    "y": 1967,
-    "w": 128,
-    "h": 60
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 128,
-    "h": 60
-   },
-   "sourceSize": {
-    "w": 128,
-    "h": 60
-   },
-   "anchor": {
-    "x": 0.5,
-    "y": 0.5
-   }
-  },
-  "int_safe": {
-   "frame": {
-    "x": 1487,
-    "y": 1967,
-    "w": 51,
-    "h": 60
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 51,
-    "h": 60
-   },
-   "sourceSize": {
-    "w": 51,
-    "h": 60
-   },
-   "anchor": {
-    "x": 0.5,
-    "y": 0.5
-   }
-  },
-  "int_sofa": {
-   "frame": {
-    "x": 1542,
-    "y": 1967,
-    "w": 134,
-    "h": 59
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 134,
-    "h": 59
-   },
-   "sourceSize": {
-    "w": 134,
-    "h": 59
-   },
-   "anchor": {
-    "x": 0.5,
-    "y": 0.5
-   }
-  },
-  "int_rug_runner": {
-   "frame": {
-    "x": 1680,
-    "y": 1967,
-    "w": 166,
-    "h": 58
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 166,
-    "h": 58
-   },
-   "sourceSize": {
-    "w": 166,
-    "h": 58
-   },
-   "anchor": {
-    "x": 0.5,
-    "y": 0.5
-   }
-  },
-  "prop_dumpster": {
-   "frame": {
-    "x": 1850,
-    "y": 1967,
-    "w": 128,
-    "h": 58
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 128,
-    "h": 58
-   },
-   "sourceSize": {
-    "w": 128,
-    "h": 58
    },
    "anchor": {
     "x": 0.5,

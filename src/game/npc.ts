@@ -32,7 +32,7 @@ export interface Npc {
 
 /** Part sets for people in everyday clothes (job outfits are picked by the job). */
 export const CASUAL_LOOKS = ['hoodie', 'tourist', 'elder', 'suit', 'jogger', 'clerk', 'delivery'];
-export const ALL_LOOKS = ['hoodie', 'tourist', 'elder', 'suit', 'jogger', 'clerk', 'delivery', 'worker', 'gardener', 'chef'];
+export const ALL_LOOKS = ['hoodie', 'tourist', 'elder', 'suit', 'jogger', 'clerk', 'delivery', 'worker', 'gardener', 'chef', 'beach_m', 'beach_f', 'farmhand', 'angler', 'party'];
 
 const PANTS = [0x3b4250, 0x2a2a2e, 0x5a4a3a, 0x6b7d8f, 0x26324a, 0x7a6a50];
 
