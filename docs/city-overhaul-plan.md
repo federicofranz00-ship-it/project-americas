@@ -1,0 +1,374 @@
+# City overhaul plan
+
+Written 2026-12-13, after the screenshot review of one downtown junction. That review showed three problems that keep coming back however many detail passes we add:
+
+- **Green: repeating textures.** One small roof or ground tile is stretched over 60–80 m, the same on every building.
+- **Red: odd placement of small things.**
+  - boxes on the sidewalk and in the parking lane;
+  - a box hanging off a roof edge;
+  - a big tree on a small paved square;
+  - an empty dark pad behind a building.
+- **Yellow: odd placement of buildings.**
+  - towers crammed together at different angles along a curve;
+  - buildings that don't share a line along the street;
+  - large leftover grey pads between them.
+
+Earlier passes treated symptoms: detail added on top, checks that flag problems one kind at a time. This plan changes how the city is laid out and drawn, so those problems stop being produced.
+
+---
+
+## 1. Goals and rules
+
+1. **Every lot reads as designed.** A building, its yard, its parking and its planting belong together and line up with their own street.
+2. **No visible repetition.** No texture tile, roof or lot is noticeable as a copy at play zoom.
+3. **Things stand where they make sense.** Sidewalk furniture sits in a line by the kerb, roof equipment stays inside the roof, and nothing sits in a parking lane, a pool or the sea.
+4. **The city is not regular.** Irregularity comes from the curving street network and from variety between plots: widths, depths, setbacks, building types, merged plots, the odd empty or overgrown plot. It never comes from buildings sitting at random angles. Each building is squared to its own street, so curved streets give curved rows. No grid look, no roundabouts (both standing rules).
+5. **The map stays generated and editable.** We can still change a street or a district and regenerate. Nothing is frozen into hand-placed pictures of the whole city.
+6. **Same tools as now.** Art comes from Flow in Chrome (Nano Banana), with no paid APIs. Load time is not a priority.
+7. **Original look.** General ideas only, placeholder names, no copying of any existing game.
+
+---
+
+## 2. What Gemini does in this plan
+
+Gemini (through Flow) is an artist we brief. It never repaints screenshots of the game. It has three jobs:
+
+1. **Lot templates (the main job).** Whole lots painted from straight above at a fixed scale and light direction. Examples: a gas station, a strip mall, a motel, an office plaza, a corner shop with its yard. Each picture is painted once. I add a small data file next to it saying where the walls, doors and live things are. The game reuses the template on every plot of the right kind and size, mirrored, tinted or slightly stretched.
+2. **Ground detail.** Ground-only textures (wear, stains, oil, grass patches, cracks) blended faintly over the drawn ground to hide tiling.
+3. **Roof textures.** Several variants of each roof material (gravel, membrane, tar, metal) so neighbouring buildings don't share one tile.
+
+Things Gemini never paints into a template:
+- **cars, people and trees that sway:** the game adds those live;
+- **roads and sidewalks:** the game draws those, so there are no seams between templates.
+
+### Why not repaint every screenshot of the city
+
+We looked at that; it would need about 1,400 to 2,000 images. Gemini moves roads and buildings when it repaints, so collisions would not line up. Neighbouring images would show seams. Shadows and parked cars would be baked in, and any map change would mean repainting. Templates avoid all of this: about 150–300 images, reused, with exact collisions.
+
+---
+
+## 3. Overview of the phases
+
+| Phase | What | Sessions | Map rebuild? |
+|---|---|---|---|
+| 0 | Test spots, capture script, targets | 1 | no |
+| 1 | Roofs and textures | 1–2 | no |
+| 2 | Plots-first layout (the core fix) | 3–4 | yes |
+| 3 | Painted lot templates | 2–3 + Flow time | yes |
+| 4 | Zones and one final check | 1–2 | yes |
+| 5 | Painted ground detail | 1 + Flow time | no |
+| 6 | Clean-up, tuning, deploy | 1–2 | yes |
+
+That's about 10 to 15 sessions in all. Each phase ends with a **review checkpoint**: you look at the before/after pictures of the test spots and decide whether we go on, adjust, or roll back.
+
+Phases 1 and 5 only change how things are drawn, so they can run at any time. Phase 3 needs the plots from Phase 2. Phase 4 is best done after Phase 2, because the zones depend on the plots.
+
+---
+
+## 4. Phase 0: Groundwork (1 session)
+
+### Step 0.1: Choose the test spots
+Pick three spots and record them in `tools/detail-shots.json` (the file and `tools/detail-shots.sh` already exist and render spots with `tools/preview-map.ts`):
+- **Downtown:** the junction from the review screenshot (towers on a curve, the fountain square, the domed building).
+- **Suburb:** a curved street with houses, yards and a neighbourhood green.
+- **Industrial:** warehouses, yards and a tank farm.
+- Optionally a fourth: the beach front or Havana.
+
+Each spot is about 330 × 185 m, the size of the review screenshot.
+
+### Step 0.2: A capture script that works in the game
+`preview-map.ts` draws the map offline. We also want real in-game pictures (lighting, sprites, shadows). The script will:
+1. jump the camera to each spot at a fixed zoom, at noon in clear weather;
+2. wait for everything to load;
+3. save a screenshot per spot to `docs/review/overhaul/<phase>/<spot>.jpg`.
+
+This runs at the start and end of every phase, so every change is judged on the same views.
+
+### Step 0.3: Target looks
+For each spot, keep the Gemini painting from the earlier review as the target, and write three or four lines of plain description: what makes the target look right. Example for downtown: "street wall along the curve, towers set back on a podium, roof equipment in rows, one plaza per block, trees in a line by the kerb".
+
+**Done when:** the spot list, the script and the targets exist, and the "before" pictures are taken.
+
+---
+
+## 5. Phase 1: Roofs and textures (1–2 sessions, no map rebuild)
+
+All of this is in how the map is drawn (`src/map/roofkit.ts`, `src/map/views.ts`, `src/map/render.ts`, `src/map/build.ts`), so changes show on reload without regenerating.
+
+### Step 1.1: No glass tops on towers
+From straight above, a tower shows its roof, not glass. Replace the `glass` roof material on towers with:
+- a gravel or membrane roof;
+- a parapet border drawn around the edge (darker, 0.4–0.6 m);
+- a mechanical penthouse or core box in the middle (stairs and lifts), sized to the tower.
+
+The tallest towers keep their helipads. Glass can survive as a thin facade strip along the roof edge, at most.
+
+### Step 1.2: Roof texture variants
+- For each flat roof material, generate 4–6 texture variants in Flow: gravel, membrane, tar and metal, in different wear and tone.
+- Each building picks a variant by its id, plus a random rotation (0/90/180/270), a random offset and a small tint (±6% brightness, a slight warm or cool shift).
+- Neighbouring buildings with the same material now look different.
+
+### Step 1.3: A large wear layer
+- A soft, large-scale overlay (about 40–80 m across) multiplies over roofs and ground: water stains, dust, sun fading.
+- Because it is much larger than the tile, it hides the repeat.
+- Each building gets its own offset into the overlay.
+
+### Step 1.4: Roof layout in sections
+Today equipment is scattered by rules. Instead:
+1. The roof is inset by the parapet; nothing may cross that line.
+2. The core box goes in the middle (or in line with the building's long axis).
+3. HVAC units and fans go in rows parallel to the long side, on a regular spacing, grouped in one or two clusters.
+4. Walkway pads (lighter strips) link the roof hatch to the equipment.
+5. Skylights go in rows on big-box stores and warehouses, never mixed into the HVAC rows.
+
+### Step 1.5: Anti-repeat for the ground
+- Asphalt, sidewalk, grass and concrete tiles get the same treatment as roofs: several variants, random rotation per patch, and the large wear layer.
+- Road paint and crossings stay as they are.
+
+**Checks:** `npx tsc --noEmit`, `npm run build`, `npx tsx tools/check-detail.ts` (flat roofs with no equipment must stay at 0).
+
+**Review checkpoint:** before/after pictures of the three spots. The green problem should be gone.
+
+---
+
+## 6. Phase 2: Plots-first layout (3–4 sessions, the core fix)
+
+Today `populate()` in `src/map/gen/city/blocks.ts` walks along each road and drops a rectangle every few metres, turned to the road's direction at that spot. Infill stamps then fill the middle of each block. Phase 2 replaces that with: **block → plots → one building per plot → the rest of the plot becomes its yard.**
+
+The blocks themselves already exist: `net.blocks` from `streets.ts`, as polygons whose edges know whether they are a road, the shore, a corridor or the map edge (`split.ts`). We keep the street network exactly as it is.
+
+### Step 2.1: Split each block into plots
+Done in a new file, `src/map/gen/city/plots.ts`:
+1. **Frontage.** Find each block's road edges (edges tagged `road`). Plots are laid out along these, so every plot touches a street.
+2. **Cut along the frontage.** Walk along each road edge and cut the block with lines that run perpendicular to the edge at that point (not to a global axis), so plots along a curve fan out with the curve.
+3. **Varied widths.** Plot widths are drawn per district (for example suburbs 16–26 m, downtown 20–60 m), with no fixed rhythm.
+4. **Depth.** Plots run back from the street to a depth drawn per district. Where two frontages meet at the back of a deep block, they share a back line. A wide block can get an alley down the middle (downtown and Havana) or keep a shared green or car park (suburbs and midtown).
+5. **Corners.** Where two road edges meet, the corner plot is cut on both sides, gets frontage on both streets and can take an L-shaped or chamfered building.
+6. **Variety.**
+   - About 10–15% of neighbouring plots merge into one wide plot (big buildings, car parks).
+   - About 3–5% stay empty or overgrown, or become a small park.
+   - Every block is split on its own lines, so neighbouring blocks never line up into a grid.
+7. **Shore and corridor edges** are not frontage. Plots that back onto water become waterfront plots (docks, seawall gardens).
+
+Each plot records:
+- its polygon;
+- its frontage edge (the line it is squared to);
+- its district;
+- whether it is a corner plot;
+- its width and depth.
+
+### Step 2.2: Plot types by district
+Each district gets a recipe of plot types with weights, replacing today's `pick(z)` per building:
+
+| District | Plot types |
+|---|---|
+| Downtown, financial | Street-wall blocks (buildings fill the frontage, 0–2 m setback), towers on podiums set back above, one plaza per block, service yards behind |
+| Midtown, uptown | Mixed: mid-rise apartments, offices, shops with parking beside or behind |
+| Deco, resort, condo | Hotels and condos along the beach roads; small shops |
+| Havana | Narrow plots, buildings to the sidewalk, courtyards behind, alleys |
+| Suburbs, westside, gables, grove | House lots with varied setbacks; a corner shop or small strip mall at bigger junctions |
+| Villas, island | Large waterfront lots with deep gardens and docks |
+| Industrial, port | Big yards, warehouses with truck courts at the front, tank farms |
+| Farms | Large parcels with a farmhouse and barns near the road, fields behind |
+
+The special places keep being placed by the same "near a target" logic, but now into suitable plots: police stations, banks, gas stations, the safehouse, malls and others.
+
+### Step 2.3: One building per plot, squared to its own street
+- The footprint comes from the plot: plot width minus side gaps, depth by building type, pushed to the district's setback line.
+- The existing footprint shapes (`shapes.ts`: L-shapes, courts, garages) are reused, fitted to the plot rather than to a road rectangle.
+- Corner plots get corner shapes (L, chamfer, or a building that wraps the corner).
+- Downtown street-wall plots: neighbouring buildings touch side to side, varying in height and roof material, so the frontage reads as one wall with variety.
+- The building is turned to its plot's frontage edge, never to the road tangent at a single point. That is what stops the fanning and tilting.
+
+### Step 2.4: The rest of the plot becomes its yard
+Everything that today is placed into free space gets placed into the plot it belongs to:
+- house front yards, drives, back yards, pools and sheds;
+- shop service sides (bins, AC), loading docks, car parks;
+- warehouse truck courts and work yards;
+- planting strips along the side lines.
+
+The old infill stamps (tree stands, greens, pocket parks and paved service yards dropped into gaps) are **removed**. The only greens left are plots the recipe chose to keep green, laid out as parks.
+
+### Step 2.5: Keep everything downstream working
+These depend on buildings and must keep passing:
+- doors and entrances on the street side;
+- interiors: `npm run check:interiors` must say OK;
+- parked cars and kerb parking (traffic system);
+- the shop and crime systems that look up buildings by type;
+- the spawn point at the safehouse;
+- road checks unchanged (the streets don't change): `npx tsx tools/check-roads.ts` at baseline;
+- all the world detail from earlier sessions (yards, roofs, docks, beach), which moves into the plot-based placement.
+
+### Step 2.6: Roll out district by district, behind a switch
+1. A generator option (`plots: true`) switches between the old and new placement. The old one stays until the new one is better on the test spots.
+2. Order: downtown and midtown first, because that's where the review problems are worst. Then suburbs, then industrial and port, then farms, villas and islands.
+3. After each district: regenerate, run all checks, take the test-spot pictures.
+
+**Checks:**
+- `check-detail` and `check-overlaps` at or near zero;
+- interiors OK;
+- roads at baseline;
+- a new plot check in `tools/check-plots.ts`, which flags:
+  - plots with no street frontage;
+  - buildings not squared to their plot (more than 2°);
+  - empty paved areas over 300 m² that belong to no plot;
+  - neighbouring buildings overlapping;
+  - setbacks that differ by more than the district allows along one street.
+
+**Review checkpoint:** after downtown and midtown, then after each further district. The yellow problem should be gone.
+
+---
+
+## 7. Phase 3: Painted lot templates (2–3 sessions plus Flow time)
+
+### Step 3.1: The template format
+Each template is a folder in `public/assets/lots/<name>/`:
+- `ground.webp`: the painted lot from straight above at a fixed scale (for example 8 px per metre), covering the whole plot with no roads or sidewalks.
+- `lot.json`, the data file I write.
+
+What `lot.json` holds:
+- size in metres and how far it may stretch (for example ±12% width, ±8% depth);
+- frontage side (which edge faces the street);
+- building footprints: outlines, building type, floors, roof (painted into the picture or drawn by the game);
+- collision outlines for walls, fences, planters and kiosks;
+- doors: position and which building they open;
+- live slots: parking stalls, where pedestrians wander, the cashier, ATM, pumps;
+- light points for night (lamps, canopy lights, signs);
+- whether it may be mirrored, and the tint range.
+
+Example (gas station):
+```json
+{
+  "size": [46, 36], "stretch": [0.12, 0.08], "front": "south", "mirror": true,
+  "buildings": [{ "type": "gas_store", "poly": [[24,2],[38,2],[38,12],[24,12]], "floors": 1, "roof": "painted" }],
+  "solid": [[[6,14],[30,14],[30,26],[6,26]]],
+  "doors": [{ "building": 0, "at": [31, 12] }],
+  "slots": { "pumps": [[10,18],[16,18],[22,18],[10,22],[16,22],[22,22]], "parking": [[40,6,90],[40,9,90]] },
+  "lights": [[18,20,"canopy"]]
+}
+```
+`solid` is the canopy pillars and islands. The parking entries are x, y and angle.
+
+### Step 3.2: The style guide for prompts
+One fixed block of text opens every template prompt, so all templates match:
+- straight top-down orthographic view, no perspective, no horizon;
+- sun from the upper left, soft short shadows; the same direction the game uses;
+- fixed scale stated in metres ("this image covers 46 m by 36 m");
+- no cars, no people, no text, no logos, no real brands;
+- the same palette and painterly finish as the existing world-detail art;
+- the lot ends with a clean straight edge on the street side; no road or sidewalk.
+
+Model choice follows the current notes: Nano Banana 3 at 2K for large pieces, Nano Banana 2.1 for the small world-detail kit.
+
+### Step 3.3: The first five templates (proof)
+1. Gas station
+2. Strip mall (four or five units, car park in front)
+3. Office plaza (forecourt with planters and a fountain, tower footprint)
+4. Motel (L-shaped, parking court, small pool)
+5. Corner shop with a side yard
+
+For each: generate 3–4 versions in Flow, pick one, clean the edges, write `lot.json`, place it in the game on one test spot.
+
+**Review checkpoint:** you see the five in the game and decide whether to go on.
+
+### Step 3.4: The full set (about 30 kinds, 150–300 images)
+Grouped by district, each with 3–6 variants:
+- **Commercial:** gas station, strip mall, mini-mart, fast food with drive-through, car dealer, car wash, bank with drive-through, pharmacy, laundromat, bar, nightclub with valet, mall entrance plaza.
+- **Downtown:** office plaza, tower podium, hotel forecourt, parking garage, pocket plaza.
+- **Havana:** courtyard block, café corner, small square.
+- **Residential:** apartment block with amenity court, villa with pool garden, townhouse row.
+- **Industrial:** warehouse with truck court, workshop yard, junkyard, tank farm, container yard.
+- **Rural:** farmyard with barn and silos, roadside fruit stand, RV park, rest stop.
+
+### Step 3.5: The template fitter
+In the generator:
+1. For each plot, find templates whose type suits the plot and whose size fits within the stretch limits.
+2. Choose among them by weight, avoiding the same template within about 400 m, and mirroring at random.
+3. If none fits, the plot stays procedural (Phase 2). Templates are never forced, and the mix of templated and procedural lots also keeps the city from looking regular.
+4. Ordinary houses and plain shops mostly stay procedural; templates are for lots with a strong identity.
+
+### Step 3.6: Drawing templates in the game
+- The template picture is drawn as the plot's ground layer, scaled and turned to the plot.
+- The game adds the live layer on top: cars in the slots, people, sway on trees, night lights from the light points.
+- Collisions and doors come from `lot.json`, transformed into place.
+
+**Checks:**
+- interiors OK, with template buildings getting interiors like any other;
+- check-overlaps at zero for templated plots;
+- a new template check flags templates whose collision outlines leave the plot, and doors that don't touch their building's outline.
+
+**Review checkpoint:** the three test spots plus a few templated lots in other districts.
+
+---
+
+## 8. Phase 4: Zones and one final check (1–2 sessions)
+
+### Step 4.1: Street zones
+Each sidewalk is split into:
+1. **Kerb strip** (0.5 m): nothing but kerb.
+2. **Furniture strip** (1–1.5 m): trees, lamps, bins, benches, hydrants, newspaper boxes, utility cabinets, bike racks. They stand in one line, on a rhythm per street (for example a tree every 9–12 m, lamps between), with gaps at crossings, drives and bus stops.
+3. **Walking strip:** always clear.
+4. **Frontage strip** (shop side, where wide enough): café tables, planters, A-boards.
+
+The parking lane and the road carry nothing but cars and road markings.
+
+### Step 4.2: Roof zones and yard zones
+- **Roofs:** the parapet inset, the core box, the equipment rows (Phase 1.4).
+- **Yards:** front yard, drive, back yard, service side and pool deck, each as its own area of the plot.
+
+### Step 4.3: Every prop type declares where it may stand
+A table in the generator, one line per prop type, giving:
+- the zones it may stand in (example: `utility_cabinet: furniture strip or against a building wall`);
+- its footprint (from the sprite size);
+- whether it may touch water (boats, buoys, pilings) or must stay on land.
+
+### Step 4.4: One final check replaces the patchwork
+1. A last pass removes any prop whose whole footprint is not inside one of its allowed zones.
+2. This replaces `tidy()`, most of `finishHomes()` and several one-off fixes from earlier sessions.
+3. `tools/check-overlaps.ts` becomes the report for this pass: how many props were removed by type and where. A high count means a rule upstream needs fixing.
+
+**Review checkpoint:** the red problem should be gone.
+
+---
+
+## 9. Phase 5: Painted ground detail (1 session plus Flow time)
+
+1. In Flow, generate ground-only layers: asphalt wear and oil, sidewalk stains and gum spots, concrete cracks and patches, grass with worn paths and dry patches, dirt yards. Use 6–10 variants per kind, seamless, at a stated scale.
+2. Blend them faintly (multiply or overlay at low strength) over the drawn ground. Each patch gets a random variant, rotation and offset.
+3. Heavier wear where it belongs: at junctions, in front of shop doors, in truck courts and car-park aisles. The generator already knows those spots.
+
+**Review checkpoint:** the test spots at play zoom and zoomed in.
+
+---
+
+## 10. Phase 6: Clean-up, tuning and deploy (1–2 sessions)
+
+1. Remove the old placement and the code paths the new system replaced: the infill stamps, the road-walking building placer, and the one-off fix passes made redundant by zones.
+2. Regenerate the whole map and run every check (tsc, build, check-detail, check-overlaps, check-plots, check-interiors, check-roads).
+3. Measure map generation time, load time and memory, and note them in the log (not a priority, but tracked).
+4. Update `docs/world-detail-plan.md` and this file with what was done.
+5. Commit, push, deploy, check the live build against the local one, and send the final before/after pictures of the test spots.
+
+---
+
+## 11. Risks and how we handle them
+
+| Risk | How we handle it |
+|---|---|
+| Phase 2 touches everything that depends on buildings | District-by-district rollout behind a switch; all checks after each district; the old placement stays until the new one wins |
+| Plots look too regular | Varied widths and depths, merged and empty plots, splits along each block's own lines, mixed templated and procedural lots; judged on the test spots at every checkpoint |
+| Templates repeat visibly | Only for lots with a strong identity; 3–6 variants each; mirroring and tints; no repeat within about 400 m |
+| Gemini output doesn't match the game's style | One fixed style block in every prompt; a five-template proof before the full set; you approve at the checkpoint |
+| Painted shadows clash with the game's lighting | Same sun direction in every prompt as in the game; short soft shadows only; tall shadows come from the game |
+| Flow limits slow the art | Art in batches across sessions; Phase 1 and 2 work doesn't wait on art |
+| Map generation gets slower | Measured each phase; not a priority but tracked |
+
+---
+
+## 12. Decisions for you along the way
+
+1. **Before Phase 0:** which three (or four) test spots.
+2. **After Phase 1:** whether the roof look is right, before we touch the layout.
+3. **After downtown and midtown in Phase 2:** whether plots-first beats the old layout enough to continue to the other districts.
+4. **After the five proof templates:** whether templates are worth the full set, and which ones first.
+5. **At the end:** whether to drop the old generator entirely.
