@@ -1,407 +1,71 @@
 {
  "frames": {
-  "prop_ambulance_canopy": {
+  "bld_gas_canopy": {
    "frame": {
     "x": 2,
     "y": 2,
-    "w": 768,
-    "h": 450
+    "w": 1408,
+    "h": 716
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 768,
-    "h": 450
+    "w": 1408,
+    "h": 716
    },
    "sourceSize": {
-    "w": 768,
-    "h": 450
+    "w": 1408,
+    "h": 716
    },
    "anchor": {
     "x": 0.5,
     "y": 0.5
    }
   },
-  "veh_cargo_body": {
+  "hero_hospital": {
    "frame": {
     "x": 2,
-    "y": 456,
-    "w": 1920,
-    "h": 438
+    "y": 722,
+    "w": 1306,
+    "h": 706
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 1920,
-    "h": 438
+    "w": 1306,
+    "h": 706
    },
    "sourceSize": {
-    "w": 1920,
-    "h": 438
+    "w": 1306,
+    "h": 706
    },
    "anchor": {
     "x": 0.5,
     "y": 0.5
    }
   },
-  "veg_coconut_palm": {
+  "prop_pier_end": {
    "frame": {
-    "x": 774,
-    "y": 2,
-    "w": 448,
-    "h": 436
+    "x": 1312,
+    "y": 722,
+    "w": 640,
+    "h": 685
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 448,
-    "h": 436
+    "w": 640,
+    "h": 685
    },
    "sourceSize": {
-    "w": 448,
-    "h": 436
-   },
-   "anchor": {
-    "x": 0.5,
-    "y": 0.5
-   }
-  },
-  "prop_dune_crossover": {
-   "frame": {
-    "x": 1226,
-    "y": 2,
-    "w": 192,
-    "h": 424
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 192,
-    "h": 424
-   },
-   "sourceSize": {
-    "w": 192,
-    "h": 424
-   },
-   "anchor": {
-    "x": 0.5,
-    "y": 0.5
-   }
-  },
-  "prop_dog_run": {
-   "frame": {
-    "x": 1422,
-    "y": 2,
-    "w": 397,
-    "h": 402
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 397,
-    "h": 402
-   },
-   "sourceSize": {
-    "w": 397,
-    "h": 402
-   },
-   "anchor": {
-    "x": 0.5,
-    "y": 0.5
-   }
-  },
-  "veh_ferry_body": {
-   "frame": {
-    "x": 2,
-    "y": 898,
-    "w": 1536,
-    "h": 392
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 1536,
-    "h": 392
-   },
-   "sourceSize": {
-    "w": 1536,
-    "h": 392
-   },
-   "anchor": {
-    "x": 0.5,
-    "y": 0.5
-   }
-  },
-  "prop_fountain": {
-   "frame": {
-    "x": 1542,
-    "y": 898,
-    "w": 384,
-    "h": 385
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 384,
-    "h": 385
-   },
-   "sourceSize": {
-    "w": 384,
-    "h": 385
-   },
-   "anchor": {
-    "x": 0.5,
-    "y": 0.5
-   }
-  },
-  "prop_lighthouse": {
-   "frame": {
-    "x": 2,
-    "y": 1294,
-    "w": 384,
-    "h": 384
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 384,
-    "h": 384
-   },
-   "sourceSize": {
-    "w": 384,
-    "h": 384
-   },
-   "anchor": {
-    "x": 0.5,
-    "y": 0.5
-   }
-  },
-  "veg_mangrove": {
-   "frame": {
-    "x": 390,
-    "y": 1294,
-    "w": 384,
-    "h": 383
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 384,
-    "h": 383
-   },
-   "sourceSize": {
-    "w": 384,
-    "h": 383
-   },
-   "anchor": {
-    "x": 0.5,
-    "y": 0.5
-   }
-  },
-  "veg_palm": {
-   "frame": {
-    "x": 778,
-    "y": 1294,
-    "w": 384,
-    "h": 374
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 384,
-    "h": 374
-   },
-   "sourceSize": {
-    "w": 384,
-    "h": 374
-   },
-   "anchor": {
-    "x": 0.5,
-    "y": 0.5
-   }
-  },
-  "veg_mango": {
-   "frame": {
-    "x": 1166,
-    "y": 1294,
-    "w": 384,
-    "h": 369
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 384,
-    "h": 369
-   },
-   "sourceSize": {
-    "w": 384,
-    "h": 369
-   },
-   "anchor": {
-    "x": 0.5,
-    "y": 0.5
-   }
-  },
-  "int_car_lift": {
-   "frame": {
-    "x": 1823,
-    "y": 2,
-    "w": 192,
-    "h": 335
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 192,
-    "h": 335
-   },
-   "sourceSize": {
-    "w": 192,
-    "h": 335
-   },
-   "anchor": {
-    "x": 0.5,
-    "y": 0.5
-   }
-  },
-  "prop_lifeguard_tower": {
-   "frame": {
-    "x": 1554,
-    "y": 1294,
-    "w": 230,
-    "h": 333
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 230,
-    "h": 333
-   },
-   "sourceSize": {
-    "w": 230,
-    "h": 333
-   },
-   "anchor": {
-    "x": 0.5,
-    "y": 0.5
-   }
-  },
-  "veh_yacht_body": {
-   "frame": {
-    "x": 2,
-    "y": 1682,
-    "w": 1152,
-    "h": 323
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 1152,
-    "h": 323
-   },
-   "sourceSize": {
-    "w": 1152,
-    "h": 323
-   },
-   "anchor": {
-    "x": 0.5,
-    "y": 0.5
-   }
-  },
-  "prop_shade_sail": {
-   "frame": {
-    "x": 1158,
-    "y": 1682,
-    "w": 320,
-    "h": 321
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 320,
-    "h": 321
-   },
-   "sourceSize": {
-    "w": 320,
-    "h": 321
-   },
-   "anchor": {
-    "x": 0.5,
-    "y": 0.5
-   }
-  },
-  "prop_beach_cabana": {
-   "frame": {
-    "x": 1788,
-    "y": 1294,
-    "w": 192,
-    "h": 294
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 192,
-    "h": 294
-   },
-   "sourceSize": {
-    "w": 192,
-    "h": 294
-   },
-   "anchor": {
-    "x": 0.5,
-    "y": 0.5
-   }
-  },
-  "veg_sabal_palm": {
-   "frame": {
-    "x": 1482,
-    "y": 1682,
-    "w": 288,
-    "h": 291
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 288,
-    "h": 291
-   },
-   "sourceSize": {
-    "w": 288,
-    "h": 291
+    "w": 640,
+    "h": 685
    },
    "anchor": {
     "x": 0.5,

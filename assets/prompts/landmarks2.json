@@ -1,0 +1,118 @@
+{
+ "pack": "landmarks2",
+ "notes": "World detail Session 4 part 2 (2026-12-13), Nano Banana 2.1.",
+ "assets": [
+  {
+   "id": "hero_bank",
+   "kind": "sprite",
+   "aspect": "4:3",
+   "prompt": "The roof of a classic two-storey bank building in pale limestone: a flat light stone roof with a carved limestone cornice trim around the edge, a shallow copper-green domed skylight with glass segments in the middle, two small air conditioning units tucked at the back, a roof hatch. Only the roof is visible: a perfectly rectangular footprint filling the whole image edge to edge, seen exactly from directly above, no ground, no text, no letters, no logos.",
+   "post": {
+    "widthMeters": 22
+   }
+  },
+  {
+   "id": "hero_nightclub_1",
+   "kind": "sprite",
+   "aspect": "4:3",
+   "prompt": "The roof of a nightclub: a black painted flat roof with a glowing hot pink neon tube outline along the edge, a round open-air rooftop lounge deck with white sofas and a small bar, string lights zigzagging over it, a few potted palms, two air conditioning units. Only the roof is visible: a perfectly rectangular footprint filling the whole image edge to edge, seen exactly from directly above, no ground, no text, no letters, no logos.",
+   "post": {
+    "widthMeters": 18
+   }
+  },
+  {
+   "id": "hero_nightclub_2",
+   "kind": "sprite",
+   "aspect": "4:3",
+   "prompt": "The roof of an art deco nightclub: a deep purple flat roof with a stepped cream parapet trimmed with teal neon, a rooftop terrace with cabana daybeds and a square plunge pool, warm string lights, palms in planters, a DJ booth under a small canopy. Only the roof is visible: a perfectly rectangular footprint filling the whole image edge to edge, seen exactly from directly above, no ground, no text, no letters, no logos.",
+   "post": {
+    "widthMeters": 18
+   }
+  },
+  {
+   "id": "hero_city_hall",
+   "kind": "sprite",
+   "aspect": "4:3",
+   "prompt": "The roof of a neoclassical city hall: a light grey flat roof with a stone balustrade around the edge, a large central copper-green dome with ribs and a small lantern on top, two flagpoles at the front edge, light wells with skylights on each side. Only the roof is visible: a perfectly rectangular footprint filling the whole image edge to edge, seen exactly from directly above, no ground, no text, no letters, no logos.",
+   "post": {
+    "widthMeters": 40
+   }
+  },
+  {
+   "id": "hero_church",
+   "kind": "sprite",
+   "aspect": "16:9",
+   "prompt": "The roof of an old Spanish colonial church: a long gabled red clay tile roof over the nave with a ridge down the middle, a square bell tower at the front end with its own small tiled pyramid roof, a small terracotta dome over the crossing near the back, weathered lime-washed parapets. Only the roof is visible: a perfectly rectangular footprint filling the whole image edge to edge, seen exactly from directly above, no ground, no text, no letters, no logos.",
+   "post": {
+    "widthMeters": 36
+   }
+  },
+  {
+   "id": "hero_cruise_terminal",
+   "kind": "sprite",
+   "aspect": "16:9",
+   "prompt": "The roof of a modern cruise ship terminal: a long white roof made of curved fabric sail canopies in a row, like waves, with glass strips between them, a covered walkway edge along one long side. Only the roof is visible: a perfectly rectangular footprint filling the whole image edge to edge, seen exactly from directly above, no ground, no text, no letters, no logos.",
+   "post": {
+    "widthMeters": 70
+   }
+  },
+  {
+   "id": "prop_fuel_tank",
+   "kind": "sprite",
+   "aspect": "1:1",
+   "prompt": "A large white cylindrical fuel storage tank seen exactly from directly above: a round white floating roof 20 m across with concentric seam rings, a spiral stair landing and ladder at the rim, a vent and a small gauge hatch, faint rust streaks.",
+   "post": {
+    "widthMeters": 20
+   }
+  },
+  {
+   "id": "edge_pipe_rack",
+   "kind": "strip",
+   "aspect": "16:9",
+   "prompt": "an industrial pipe rack seen from directly above, 2 m wide: several parallel steel pipes of different sizes in grey, yellow and silver lying side by side on steel cross beams every 6 m, a narrow grated catwalk along one edge",
+   "stripW": 2,
+   "stripLen": 12,
+   "post": {
+    "bandPx": 200
+   }
+  },
+  {
+   "id": "prop_tanker_truck",
+   "kind": "sprite",
+   "aspect": "9:16",
+   "prompt": "A fuel tanker truck seen exactly from directly above: a white cab with dark windscreen and mirrors, a long polished silver cylindrical tank trailer with a walkway and hatches along its top. The front points straight up to the top of the image.",
+   "post": {
+    "rotate": 90,
+    "lengthMeters": 14
+   }
+  },
+  {
+   "id": "prop_drive_canopy",
+   "kind": "sprite",
+   "aspect": "16:9",
+   "prompt": "A bank drive-through canopy seen exactly from directly above: a 10 m by 5 m flat pale limestone-coloured canopy roof with a thin bronze edge trim, two lanes, small teller machine islands showing at one edge on grey asphalt.",
+   "post": {
+    "widthMeters": 10
+   }
+  },
+  {
+   "id": "prop_armored_van",
+   "kind": "sprite",
+   "aspect": "9:16",
+   "prompt": "A security armoured cash van seen exactly from directly above: a boxy dark grey armoured body with a flat roof, small roof hatch and lights, a short bonnet, heavy mirrors. The front points straight up to the top of the image.",
+   "post": {
+    "rotate": 90,
+    "lengthMeters": 6.5
+   }
+  },
+  {
+   "id": "prop_jet_bridge",
+   "kind": "sprite",
+   "aspect": "16:9",
+   "prompt": "An airport jet bridge seen exactly from directly above: a long rectangular telescoping boarding walkway 22 m long and 3 m wide with a grey corrugated metal roof in three sections, a round rotunda at one end and the wheeled drive unit near the other end.",
+   "post": {
+    "widthMeters": 22
+   }
+  }
+ ]
+}

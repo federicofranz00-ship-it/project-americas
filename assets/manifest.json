@@ -15391,6 +15391,259 @@
       "published": {
         "main": "sprites/prop_ambulance_canopy.png"
       }
+    },
+    "edge_pipe_rack": {
+      "pack": "landmarks2",
+      "kind": "strip",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "edge_pipe_rack_2.jpg",
+          "files": {
+            "main": "variants/edge_pipe_rack/v1.png",
+            "tiled": "variants/edge_pipe_rack/v1_tiled.png"
+          },
+          "size": [
+            31425,
+            200
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/edge_pipe_rack.png"
+      }
+    },
+    "hero_bank": {
+      "pack": "landmarks2",
+      "kind": "sprite",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "hero_bank_2.jpg",
+          "files": {
+            "main": "variants/hero_bank/v1.png"
+          },
+          "size": [
+            1039,
+            733
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/hero_bank.png"
+      }
+    },
+    "hero_church": {
+      "pack": "landmarks2",
+      "kind": "sprite",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "hero_church_2.jpg",
+          "files": {
+            "main": "variants/hero_church/v1.png"
+          },
+          "size": [
+            1125,
+            726
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/hero_church.png"
+      }
+    },
+    "hero_city_hall": {
+      "pack": "landmarks2",
+      "kind": "sprite",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "hero_city_hall_2.jpg",
+          "files": {
+            "main": "variants/hero_city_hall/v1.png"
+          },
+          "size": [
+            1064,
+            775
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/hero_city_hall.png"
+      }
+    },
+    "hero_cruise_terminal": {
+      "pack": "landmarks2",
+      "kind": "sprite",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "hero_cruise_terminal_2.jpg",
+          "files": {
+            "main": "variants/hero_cruise_terminal/v1.png"
+          },
+          "size": [
+            1244,
+            598
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/hero_cruise_terminal.png"
+      }
+    },
+    "hero_nightclub_1": {
+      "pack": "landmarks2",
+      "kind": "sprite",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "hero_nightclub_1_1.jpg",
+          "files": {
+            "main": "variants/hero_nightclub_1/v1.png"
+          },
+          "size": [
+            996,
+            656
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/hero_nightclub_1.png"
+      }
+    },
+    "hero_nightclub_2": {
+      "pack": "landmarks2",
+      "kind": "sprite",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "hero_nightclub_2_2.jpg",
+          "files": {
+            "main": "variants/hero_nightclub_2/v1.png"
+          },
+          "size": [
+            996,
+            770
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/hero_nightclub_2.png"
+      }
+    },
+    "prop_armored_van": {
+      "pack": "landmarks2",
+      "kind": "sprite",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "prop_armored_van_2.jpg",
+          "files": {
+            "main": "variants/prop_armored_van/v1.png"
+          },
+          "size": [
+            416,
+            201
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/prop_armored_van.png"
+      }
+    },
+    "prop_drive_canopy": {
+      "pack": "landmarks2",
+      "kind": "sprite",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "prop_drive_canopy_2.jpg",
+          "files": {
+            "main": "variants/prop_drive_canopy/v1.png"
+          },
+          "size": [
+            640,
+            265
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/prop_drive_canopy.png"
+      }
+    },
+    "prop_fuel_tank": {
+      "pack": "landmarks2",
+      "kind": "sprite",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "prop_fuel_tank_1.jpg",
+          "files": {
+            "main": "variants/prop_fuel_tank/v1.png"
+          },
+          "size": [
+            948,
+            946
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/prop_fuel_tank.png"
+      }
+    },
+    "prop_jet_bridge": {
+      "pack": "landmarks2",
+      "kind": "sprite",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "prop_jet_bridge_1.jpg",
+          "files": {
+            "main": "variants/prop_jet_bridge/v1.png"
+          },
+          "size": [
+            1311,
+            453
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/prop_jet_bridge.png"
+      }
+    },
+    "prop_tanker_truck": {
+      "pack": "landmarks2",
+      "kind": "sprite",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "prop_tanker_truck_1.jpg",
+          "files": {
+            "main": "variants/prop_tanker_truck/v1.png"
+          },
+          "size": [
+            896,
+            217
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/prop_tanker_truck.png"
+      }
     }
   }
 }

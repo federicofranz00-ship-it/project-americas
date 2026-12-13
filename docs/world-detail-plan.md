@@ -750,7 +750,7 @@ at least one place worth exploring.
 - [x] Session 1 — Ground, edges, houses and villas (2026-12-13)
 - [x] Session 2 — Water edges, beaches, docks and boats (2026-12-13)
 - [x] Session 3 — Shops, apartments, industry, roofs (2026-12-13)
-- [ ] Session 4 — Landmark set pieces (part 1 done 2026-12-13: mall, police stations, hospitals, clinics)
+- [x] Session 4 — Landmark set pieces (2026-12-13)
 - [ ] Session 5 — Farms, marsh, outer map
 
 Reference file names (filled in by Session 1), in assets/refs/overhaul/ (gitignored):
@@ -790,3 +790,10 @@ Notes and leftovers:
   - **Generator (blocks.ts withParking now takes a kit):** all 5 malls, 4 police stations, 2 hospitals and 5 clinics use their hero roofs; malls get a loading dock at the back (dock bumpers, a slab yard, box trucks, a dumpster enclosure); police lots are patrol lots: cruisers and police SUVs in about 75% of the stalls, a chain-link fence round three sides; hospitals get the ambulance canopy over the car park corner by the street with a van under it. Parked-car stalls can now name their model (Prop.variant, read by vehicles/manager.ts).
   - **check-detail** adds landmarks without a hero roof (0 of 16).
   - **Still to do in Session 4:** the bank (forecourt, drive-through, armoured-van bay; banks vary in size, so its hero roof needs a size rule), nightclub hero roofs and valet lanes, the fuel depot, the airport terminal, the stadium plaza check, city hall, the old-town church, the cruise terminal, the resort hotel pool complex; the police HQ is the same as the stations for now, and the police helicopter does not use the roof helipads yet.
+- 2026-12-13, Session 4 part 2 done (Session 4 complete):
+  - **Art:** pack landmarks2 (12, NB2.1): hero roofs for the bank, two nightclubs, city hall, the old church and the cruise terminal; fuel tank, pipe rack strip, tanker truck, drive-through canopy, armoured van, jet bridge. Grades in assets/redo.md.
+  - **New landmarks (blocks.ts PLACES):** the fuel depot in the industrial west (two walled bunds of four 20 m tanks, pipe racks to a concrete loading bay with tankers, a depot office, a chain-link fence with a gate and guard booth); city hall in midtown (domed roof behind a stone plaza with a fountain, palms, planters, benches); the old church in Calle Vieja (nave back from a cobbled square with two trees); the cruise terminal by the port (sail-canopy roof, its own car park); the resort hotel on the resort strip (14 floors, a travertine deck with a kidney pool, loungers, umbrellas, cabanas, palms, a dining terrace).
+  - **Banks** that are 4-sided and 12 m+ wide take the limestone dome roof; banks get a drive-through canopy down a free side and an armoured van out back. **Nightclubs** that are 4-sided take one of the two rooftop-lounge roofs (113 of 191). **Airport:** six jet bridges on a concrete strip along the terminal's airside face.
+  - **blockedBig** in blocks.ts probes every 8 m inside big landmark lots: corner and mid-edge probes had let the depot straddle a side street.
+  - **Leftovers:** the airport terminal (300 × 50 m) keeps the generic roof kit (one image can't stretch that far), and there are no parked planes; the stadium plaza and parking were not re-checked; valet lanes are not done; the police HQ is not set apart from the stations, and the helicopter does not use the roof helipads; the cruise terminal has no ship and sits by the port road rather than on a quay; L-shaped banks and clubs keep the procedural roof.
+  - **Tooling note:** gen:map sometimes fails to open public/maps/city.json for writing while the dev server has it (EUNKNOWN); write with --out to a temp file and copy it over.

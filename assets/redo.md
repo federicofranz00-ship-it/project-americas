@@ -175,3 +175,20 @@ Raw files in assets/raw/edges/ (16:9 strips 1376x768, caps 1024x1024). Session 1
 | hero_clinic | landmarks1 | NB2.1 | A | _2 |  |
 | hero_hospital | landmarks1 | NB2.1 | A | _1 |  |
 | prop_ambulance_canopy | landmarks1 | NB2.1 | B | _1 | its asphalt pad and shadow are baked in |
+
+## landmarks2 (Session 4 part 2, 2026-12-13)
+
+| id | pack | model | grade | pick | note |
+|---|---|---|---|---|---|
+| edge_pipe_rack | landmarks2 | NB2.1 | A | _2 |  |
+| hero_bank | landmarks2 | NB2.1 | A | _2 | on 4-sided banks 12 m+ wide (57 of 124) |
+| hero_church | landmarks2 | NB2.1 | B | _2 | tower and dome stick out of the nave, so its corners are see-through |
+| hero_city_hall | landmarks2 | NB2.1 | A | _2 |  |
+| hero_cruise_terminal | landmarks2 | NB2.1 | A | _2 |  |
+| hero_nightclub_1 | landmarks2 | NB2.1 | A | _1 | black roof, round lounge |
+| hero_nightclub_2 | landmarks2 | NB2.1 | A | _2 | purple deco roof, plunge pool |
+| prop_armored_van | landmarks2 | NB2.1 | A | _2 | _1 had police-style lights |
+| prop_drive_canopy | landmarks2 | NB2.1 | B | _2 | its asphalt pad is baked in |
+| prop_fuel_tank | landmarks2 | NB2.1 | A | _1 |  |
+| prop_jet_bridge | landmarks2 | NB2.1 | A | _1 |  |
+| prop_tanker_truck | landmarks2 | NB2.1 | A | _1 |  |

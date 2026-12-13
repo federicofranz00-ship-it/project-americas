@@ -91,6 +91,7 @@ export const MATS: Record<string, Mat> = {
   e_bumpers: { color: 0x2a2a2a, tex: 'edge_dock_bumpers' },
   e_lights: { color: 0xffe9b0, tex: 'edge_string_lights' },
   e_canopy: { color: 0xc4c8cc, tex: 'edge_canopy_parking' },
+  e_pipes: { color: 0x9a9890, tex: 'edge_pipe_rack' },
   e_bed: { color: 0x4a5a32, tex: 'edge_bed_strip' },
   e_edging: { color: 0xa85a3e, tex: 'edge_edging' },
   e_curb: { color: 0xcfc9bd, tex: 'edge_curb' },

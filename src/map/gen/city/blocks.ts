@@ -136,6 +136,18 @@ export function populate(data: MapData, net: Net, seed: number, areas: Areas): v
     for (const o of taken.query(x0 - 2, y0 - 2, x1 + 2, y1 + 2)) if (!passable.has(o) && convexOverlap(poly, o, margin)) return true;
     return land && !onLand(poly);
   };
+  /** blocked(), plus a probe every 8 m inside a big 4-sided lot (the edge probes miss a street crossing its middle). */
+  const blockedBig = (poly: Vec[], margin: number) => {
+    if (blocked(poly, margin)) return true;
+    const [a, b, , d] = poly;
+    const nu = Math.ceil(dist(a, b) / 8), nv = Math.ceil(dist(a, d) / 8);
+    for (let i = 0; i <= nu; i++)
+      for (let j = 0; j <= nv; j++) {
+        const p = add(add(a, mul(sub(b, a), i / nu)), mul(sub(d, a), j / nv));
+        for (const s of segs.query(p[0] - 30, p[1] - 30, p[0] + 30, p[1] + 30)) if (segDist(p, s.a, s.b) < s.clear + 0.4) return true;
+      }
+    return false;
+  };
   const reserve = (poly: Vec[]) => {
     const xs = poly.map((p) => p[0]), ys = poly.map((p) => p[1]);
     taken.add(poly, Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys));
@@ -292,7 +304,7 @@ export function populate(data: MapData, net: Net, seed: number, areas: Areas): v
     near(target, ok, (L, s, side) => {
       const b = frontRect(L, s, side, w, d, 1);
       const pk = frontRect(L, s + w + 1.5, side, Math.max(14, w * 0.8), Math.max(14, d), 0.5);
-      if (blocked(b.poly, 0.5) || blocked(pk.poly, 0.5)) return false;
+      if (blockedBig(b.poly, 0.5) || blockedBig(pk.poly, 0.5)) return false;
       addBuilding(b.poly, type, extra.floors ?? 1, b.facing, extra);
       addLot(pk.poly, 'parking', 'parking');
       if (!kit?.(b, pk)) parkCars(pk.poly, 0.4);
@@ -338,7 +350,99 @@ export function populate(data: MapData, net: Net, seed: number, areas: Areas): v
   const hospital = withParking('clinic', 64, 40, { floors: 7, name: 'Hospital', roofSprite: 'hero_hospital' }, bigRoad, hospitalKit);
   const mall = withParking('mall', 44, 34, { floors: 2, roof: 'membrane', roofSprite: 'hero_mall' }, bigRoad, mallKit);
 
+  // --- one-off landmarks (Session 4) ---------------------------------------------------------------------
+  /** A point in a front rect's frame: u along the street from its centre, v away from the street. */
+  const F = (fr: FR, u: number, v: number): Vec => add(fr.center, add(mul(fr.t, u), mul(fr.n, v)));
+  const box = (fr: FR, u: number, v: number, w: number, h: number): Vec[] => clockwise([F(fr, u - w / 2, v - h / 2), F(fr, u + w / 2, v - h / 2), F(fr, u + w / 2, v + h / 2), F(fr, u - w / 2, v + h / 2)]);
+  /** The fuel depot: two bunded tank groups, pipe racks to a tanker loading bay, a fenced yard with a gate. */
+  const fuelDepot = (target: Vec) =>
+    near(target, bigRoad, (L, s, side) => {
+      const lot = frontRect(L, s, side, 120, 84, 2);
+      if (blockedBig(lot.poly, 0.5)) return false;
+      addLot(lot.poly, 'generic', 'slab');
+      const ang = Math.atan2(lot.t[1], lot.t[0]);
+      for (const gu of [-30, 30]) {
+        // the bund: a low concrete wall round four tanks
+        const b = box(lot, gu, 14, 50, 50);
+        walls.push({ id: `w${wid++}`, kind: 'wall', style: 'stucco', pts: [...b, b[0]] });
+        for (const du of [-12, 12]) for (const dv of [-12, 12]) prop('extra', F(lot, gu + du, 14 + dv), rand() * 6, { sp: 'fuel_tank' });
+        // pipes from the bund to the loading bay
+        edges.push({ kind: 'pipes', pts: [F(lot, gu, -11.5), F(lot, gu, -22), F(lot, gu * 0.25, -22)] });
+      }
+      // the loading bay by the gate: hazard-painted concrete, tankers filling up
+      addLot(box(lot, 0, -30, 44, 16), 'generic', 'concrete', false);
+      for (const du of [-12, 12]) if (rand() < 0.85) prop('extra', F(lot, du, -30), ang + (rand() < 0.5 ? 0 : Math.PI), { sp: 'tanker_truck' });
+      const of = frontRect(L, s + 90, side, 18, 10, 3);
+      addBuilding(of.poly, 'office', 1, of.facing, { name: 'Fuel depot office' });
+      // the fence, open at a gate in the middle of the street side; a guard at the gate
+      fences.push({ kind: 'chainlink', pts: [F(lot, -8, -41.5), F(lot, -59.5, -41.5), F(lot, -59.5, 41.5), F(lot, 59.5, 41.5), F(lot, 59.5, -41.5), F(lot, 8, -41.5)] });
+      prop('extra', F(lot, 12, -38), ang, { sp: 'guard_booth' });
+      return true;
+    });
+  /** City hall: a domed building behind a stone plaza with a fountain, planters and palms. */
+  const cityHall = (target: Vec) =>
+    near(target, bigRoad, (L, s, side) => {
+      const b = frontRect(L, s + 4, side, 40, 30, 20);
+      const pz = frontRect(L, s, side, 48, 19.6, 0.4);
+      if (blockedBig(b.poly, 0.5) || blocked(pz.poly, 0.3)) return false;
+      addBuilding(b.poly, 'office', 4, b.facing, { name: 'City hall', roofSprite: 'hero_city_hall' });
+      addLot(pz.poly, 'plaza', 'plaza');
+      prop('fountain', F(pz, 0, 0), 0);
+      for (const u of [-20, -12, 12, 20]) prop('palm', F(pz, u, 3));
+      for (const u of [-6, 6]) prop('planter', F(pz, u, 7.5), Math.atan2(pz.t[1], pz.t[0]));
+      for (const u of [-18, -9, 9, 18]) prop('bench', F(pz, u, -6), Math.atan2(pz.t[1], pz.t[0]));
+      return true;
+    });
+  /** The old church in Calle Vieja: the nave runs back from a small cobbled square. */
+  const oldChurch = (target: Vec) =>
+    near(target, anyStreet, (L, s, side) => {
+      const b = frontRect(L, s + 3, side, 20, 36, 10);
+      const sq = frontRect(L, s, side, 26, 9.6, 0.4);
+      if (blocked(b.poly, 0.5) || blocked(sq.poly, 0.3)) return false;
+      addBuilding(b.poly, 'office', 2, b.facing, { name: 'Old church', roofSprite: 'hero_church' });
+      addLot(sq.poly, 'plaza', 'cobble');
+      for (const u of [-11, 11]) prop('tree', F(sq, u, 0));
+      for (const u of [-5, 5]) prop('bench', F(sq, u, -2.5), Math.atan2(sq.t[1], sq.t[0]));
+      return true;
+    });
+  /** The cruise terminal by the port, with its car park. */
+  const cruiseTerminal = withParking('office', 70, 30, { floors: 2, name: 'Cruise terminal', roofSprite: 'hero_cruise_terminal' }, anyStreet);
+  /** The resort hotel: a tall slab with a big freeform pool deck behind it. */
+  const resortHotel = (target: Vec) =>
+    near(target, anyStreet, (L, s, side) => {
+      const b = frontRect(L, s + 4, side, 56, 22, 6);
+      const deck = frontRect(L, s, side, 64, 40, 6 + 22 + 0.8);
+      if (blockedBig(b.poly, 0.5) || blockedBig(deck.poly, 0.3) || deck.poly.some((q) => wet(q))) return false;
+      addBuilding(b.poly, 'hotel', 14, b.facing, { name: 'Resort hotel' });
+      addLot(deck.poly, 'generic', 'travertine');
+      // a kidney pool: an ellipse pinched in the middle
+      const pool: Vec[] = [];
+      for (let i = 0; i < 40; i++) {
+        const a = (i / 40) * Math.PI * 2;
+        const pinch = 1 - 0.28 * Math.max(0, Math.sin(a)) * Math.cos(a) ** 2 * 4 * 0.25;
+        pool.push(F(deck, Math.cos(a) * 17, Math.sin(a) * 7.5 * pinch - 2));
+      }
+      const pl = clockwise(pool);
+      addLot(pl, 'water', 'water', false);
+      edges.push({ kind: 'coping', pts: pl, closed: true, w: 0.5 });
+      const ang = Math.atan2(deck.t[1], deck.t[0]);
+      const face = (dv: number) => Math.atan2(deck.n[0] * dv, -deck.n[1] * dv);
+      for (let u = -24; u <= 24; u += 3.2) {
+        if (Math.abs(u) > 20 || rand() < 0.8) prop('extra', F(deck, u, 9.5), face(-1), { sp: 'lounger_pair' });
+        if (rand() < 0.35) prop('umbrella', F(deck, u + 1.6, 12.5), 0);
+      }
+      for (const u of [-27, 27]) prop('extra', F(deck, u, -6), ang, { sp: 'cabana' });
+      for (const u of [-30, -20, 20, 30]) prop('palm', F(deck, u, 16));
+      prop('extra', F(deck, 0, 15.5), ang, { sp: 'dining_terrace' });
+      return true;
+    });
+
   const PLACES: [(t: Vec) => boolean, Vec[]][] = [
+    [fuelDepot, [[1400, 3100]]],
+    [cityHall, [[3258, 2099]]],
+    [oldChurch, [[2327, 3530]]],
+    [cruiseTerminal, [[4640, 3330]]],
+    [resortHotel, [[5350, 2000]]],
     [gasStation, [[3350, 3050], [2600, 1700], [1700, 4400], [2300, 6200], [1500, -800], [3000, 500], [1100, 1500], [5150, 1500], [2700, 2800], [1500, 5800],
       [4200, 2000], [3800, 4200], [2000, 3800], [1200, 3200], [3600, 5600], [4600, 4800], [2400, 800], [4200, -200], [3000, 6800], [900, 600]]],
     [mall, [[3000, 3600], [1700, 2000], [2300, 5600], [4800, 2200], [3700, 800]]],
@@ -1126,6 +1230,19 @@ export function populate(data: MapData, net: Net, seed: number, areas: Areas): v
         if (backFree(u - 3.4, dd + 0.5, u + 3.4, dd + 3.3)) D('extra', u, dd + 1.9, rand() < 0.5 ? ang : ang + Math.PI, 1.6, { walk: true, extra: { sp: 'delivery_van' } });
       }
     }
+    // the bank: its limestone roof, a drive-through canopy down the side, the armoured van out back
+    if (t === 'bank') {
+      if (b.poly.length === 4 && w >= 12) b.roofSprite = 'hero_bank';
+      for (const su of [w + 3.2, -3.2])
+        if (backFree(su - 2.6, dd * 0.5 - 5.2, su + 2.6, dd * 0.5 + 5.2)) {
+          addLot([at(su - 2.7, dd * 0.5 - 5.3), at(su + 2.7, dd * 0.5 - 5.3), at(su + 2.7, dd * 0.5 + 5.3), at(su - 2.7, dd * 0.5 + 5.3)], 'generic', 'asphalt', false);
+          D('extra', su, dd * 0.5, faceL(1, 0), 2.5, { walk: true, extra: { sp: 'drive_canopy' } });
+          break;
+        }
+      D('extra', w / 2, dd + 2, rand() < 0.5 ? ang : ang + Math.PI, 1.6, { extra: { sp: 'armored_van' } });
+    }
+    // nightclubs: one of the two rooftop-lounge roofs
+    if (t === 'nightclub' && b.poly.length === 4) b.roofSprite = hashStr(b.id) % 2 ? 'hero_nightclub_1' : 'hero_nightclub_2';
     // apartments: an amenity court out back (a pool on its deck, a barbecue pavilion, a playground or a
     // dog run), a mailbox kiosk by the side
     if (t === 'apartment' && !URBAN.has(z) && w >= 16) {
@@ -1607,6 +1724,10 @@ export function populate(data: MapData, net: Net, seed: number, areas: Areas): v
     const termY = H / 2 - 55;
     const term = rect(60, termY, 300, 50);
     buildings.push({ id: `b${bid++}`, type: 'office', poly: round(term), floors: 3, name: 'Airport terminal', entrances: [{ edge: 0, t: 0.5, kind: 'front' }, { edge: 2, t: 0.3, kind: 'service' }, { edge: 2, t: 0.7, kind: 'service' }] });
+    // jet bridges from the terminal's airside face out over a strip of apron
+    addLot(rect(60, termY - 25 - 12, 280, 24), 'generic', 'concrete', false);
+    const out = mul(v, -sv);
+    for (const x of [-60, -10, 40, 90, 140, 180]) prop('extra', at(x, termY - 25 - 11), Math.atan2(out[1], out[0]), { sp: 'jet_bridge' });
     for (let i = 0; i < 3; i++) {
       const h = rect(-W / 2 + 70 + i * 62, termY - 5, 52, 44);
       buildings.push({ id: `b${bid++}`, type: 'warehouse', poly: round(h), floors: 1, name: 'Hangar', entrances: [{ edge: 0, t: 0.5, kind: 'front' }, { edge: 2, t: 0.5, kind: 'service' }] });

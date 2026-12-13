@@ -375,7 +375,7 @@ const EDGE: Record<Edge['kind'], [string, number]> = {
   coping: ['e_coping', 0.5], bed: ['e_bed', 1], edging: ['e_edging', 0.14], curb: ['e_curb', 0.6],
   seawall: ['e_seawall', 0.8], riprap: ['e_riprap', 3], wrack: ['e_wrack', 0.9], parapet: ['e_parapet', 0.5],
   dune_fence: ['e_dune_fence', 0.12], dock: ['e_dock', 2], beach_mat: ['e_beach_mat', 1.5],
-  bumpers: ['e_bumpers', 0.6], lights: ['e_lights', 0.25], canopy: ['e_canopy', 5],
+  bumpers: ['e_bumpers', 0.6], lights: ['e_lights', 0.25], canopy: ['e_canopy', 5], pipes: ['e_pipes', 2],
 };
 
 function edgeShapes(e: Edge, shapes: Shape[]): void {

@@ -1,143 +1,71 @@
 {
  "frames": {
-  "prop_tank": {
+  "hero_bank": {
    "frame": {
     "x": 2,
     "y": 2,
-    "w": 640,
-    "h": 640
+    "w": 1039,
+    "h": 733
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 640,
-    "h": 640
+    "w": 1039,
+    "h": 733
    },
    "sourceSize": {
-    "w": 640,
-    "h": 640
+    "w": 1039,
+    "h": 733
    },
    "anchor": {
     "x": 0.5,
     "y": 0.5
    }
   },
-  "veg_oak": {
-   "frame": {
-    "x": 646,
-    "y": 2,
-    "w": 640,
-    "h": 612
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 640,
-    "h": 612
-   },
-   "sourceSize": {
-    "w": 640,
-    "h": 612
-   },
-   "anchor": {
-    "x": 0.5,
-    "y": 0.5
-   }
-  },
-  "prop_volleyball": {
+  "hero_church": {
    "frame": {
     "x": 2,
-    "y": 646,
-    "w": 1024,
-    "h": 560
+    "y": 739,
+    "w": 1125,
+    "h": 726
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 1024,
-    "h": 560
+    "w": 1125,
+    "h": 726
    },
    "sourceSize": {
-    "w": 1024,
-    "h": 560
+    "w": 1125,
+    "h": 726
    },
    "anchor": {
     "x": 0.5,
     "y": 0.5
    }
   },
-  "prop_crane": {
+  "hero_police_station": {
    "frame": {
-    "x": 2,
-    "y": 1210,
-    "w": 2000,
-    "h": 523
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 2000,
-    "h": 523
-   },
-   "sourceSize": {
-    "w": 2000,
-    "h": 523
-   },
-   "anchor": {
-    "x": 0.5,
-    "y": 0.5
-   }
-  },
-  "veg_royal_palm": {
-   "frame": {
-    "x": 1290,
+    "x": 1045,
     "y": 2,
-    "w": 448,
-    "h": 453
+    "w": 992,
+    "h": 723
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 448,
-    "h": 453
+    "w": 992,
+    "h": 723
    },
    "sourceSize": {
-    "w": 448,
-    "h": 453
-   },
-   "anchor": {
-    "x": 0.5,
-    "y": 0.5
-   }
-  },
-  "veg_tree": {
-   "frame": {
-    "x": 1030,
-    "y": 646,
-    "w": 448,
-    "h": 451
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 448,
-    "h": 451
-   },
-   "sourceSize": {
-    "w": 448,
-    "h": 451
+    "w": 992,
+    "h": 723
    },
    "anchor": {
     "x": 0.5,
