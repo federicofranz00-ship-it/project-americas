@@ -398,15 +398,21 @@ const WALL_LOOK: Record<string, [string, number]> = {
   'wall:mint': ['s_wall_mint', 0.4],
   'wall:sky': ['s_wall_sky', 0.4],
   'wall:coral': ['s_wall_coral', 0.5],
-  fence: ['s_fence_wood', 0.22],
-  'fence:wood': ['s_fence_wood', 0.22],
-  'fence:pool': ['s_fence_pool', 0.12],
-  chainlink: ['s_chainlink', 0.1],
+  // (drawn wider than life so they read at play zoom, Dec 2026 review)
+  fence: ['s_fence_wood', 0.38],
+  'fence:wood': ['s_fence_wood', 0.38],
+  'fence:pool': ['s_fence_pool', 0.26],
+  chainlink: ['s_chainlink', 0.22],
 };
 
 function wallShapes(pts: Vec[], kind: Wall['kind'], shapes: Shape[], style?: string): void {
   if (pts.length < 2) return;
   const look = WALL_LOOK[style ? `${kind}:${style}` : kind] ?? WALL_LOOK[kind];
+  // a fence or wall casts a thin shadow on the ground, so it reads as standing up
+  if (kind === 'fence' || kind === 'chainlink' || kind === 'wall') {
+    const sw = kind === 'wall' ? 0.7 : kind === 'chainlink' ? 0.35 : 0.5;
+    stripShapes(pts.map(([x, y]) => [x + sw * 0.6, y + sw * 0.6] as Vec), 'shadow', sw, LAYER.SHADOW, shapes);
+  }
   if (look) {
     stripShapes(pts, look[0], look[1], LAYER.PAINT, shapes);
     return;

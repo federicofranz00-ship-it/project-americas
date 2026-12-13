@@ -217,7 +217,7 @@ export function generateCity(seed = 11, opts: CityOptions = {}): MapData & { net
       i += n + gap;
       if (seg.length < 6) continue;
       // each patch swells in the middle and closes to a point at both ends
-      const k = (j: number) => Math.sqrt(Math.sin((Math.PI * j) / (seg.length - 1)));
+      const k = (j: number) => Math.sqrt(Math.max(0, Math.sin((Math.PI * j) / (seg.length - 1)))); // (sin(pi) is a hair below 0: NaN, saved as x=0)
       const mid = seg.map(([x, y], j) => x + 140 + fbm(y / 140, 1, seed) * 40 + (k(j) - 1) * 20);
       const half = seg.map(([, y], j) => (70 + fbm(y / 180, 2, seed) * 45) * k(j) + 0.5);
       const inner = seg.map(([, y], j) => [mid[j] - half[j], y] as Vec);

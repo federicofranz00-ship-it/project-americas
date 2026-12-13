@@ -920,3 +920,33 @@ Notes and leftovers:
   - **Bug found:** the spatial Hash query hands back whole grid cells, so callers must measure distance themselves.
   - **Left as is:** docks with no boat (11, some are fine) and one field.
   - **Map generation:** now takes about 3 minutes (it was about 1.5).
+- 2026-12-13, screenshot review fixes (the user's 20 screenshots and Gemini's notes):
+  - **Bugs:**
+    - The thin line across the beach and sea was a reef patch whose last corner came out as NaN (sin π is a hair below 0) and was saved at x = 0, drawing a sliver across the map. Clamped in index.ts.
+    - No volleyball court within 30 m of a pier.
+    - Private docks take speedboats and jet skis only; an 18 m yacht at a canal dock lay across the bridge.
+    - New last pass `tidy()` in blocks.ts, built on a fresh water test (the generator's own test predates the pools and docks):
+      - removes trees, shrubs, trampolines and yard things standing in water (pools, lakes, sea);
+      - cuts fences and hedges where they run through water;
+      - drops moored boats whose hull reaches a road or bridge.
+    - Parks placed trees by bounding box: they now stay inside the park and off the water.
+    - New `tools/check-overlaps.ts` finds all of these. Flags 427 → 1.
+  - **Ground stamps:**
+    - Infill yards square up with the longest block side that runs along a street, not a shoreline or a chord.
+    - Tree stands are ragged ovals; greens and pocket parks have rounded corners, and pocket parks get a kerb.
+    - Paved yards (service, gravel, truck) get a drive to the nearest street within 40 m. If there is none, they become a tree stand or a pocket park instead.
+  - **Lakes:** riprap on most of the shore, grass clumps in the gaps, a bench looking out, a fishing dock on the bigger ones.
+  - **Oval parks:** a loop path, two paths across, a fountain plaza with beds, benches and lamps along the paths, a playground and picnic tables.
+  - **Farms and junkyard:**
+    - Farmhouses, barns and sheds get gravel drives from the road.
+    - The junkyard has gravel lanes in from a gate, wrecks in rows, and a chain-link fence that is actually drawn: laid piece by piece, it fell inside the yard's own lot and never showed.
+  - **Trampolines and fences:** trampolines are about three times rarer (1158 → about 390). Fences are drawn wider (wood 0.38 m, pool 0.26 m, chain-link 0.22 m) with a ground shadow, as are walls.
+  - **Beach:**
+    - The waterline ripples on a shorter swing; roads, dunes and the promenade keep the smooth line.
+    - Dead-end streets near the beach get paving, a boardwalk over the dunes and a mat to the sand.
+    - Mats run down to the damp sand, with no umbrellas on them.
+    - Piers have railings and lamps.
+    - The wet-sand edge is found to 0.25 m, so the wrack line no longer zigzags.
+  - **Havana courtyards:** cut, planted corners, paved paths across, benches by the paths, planters at the path mouths.
+  - **Map generation:** 2.5 to 5.5 minutes (it varies with machine load).
+  - **Left as is:** a pontoon boat at a dry spot and one playset at a pool edge (check-overlaps), docks with no boat 10.

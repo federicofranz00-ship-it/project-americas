@@ -349,18 +349,25 @@ export function geography(seed: number): Geography {
   // the barrier island: walled on the bay side, a smooth beach on the ocean side, cut by two inlets
   const tip = (a: Vec, m: Vec, b: Vec) => catmullRom([a, m, b], 20).slice(1, -1);
   const westNN = wobbly([[4600, -3100], [4650, -2400], [4720, -1780]], 8, 250, seed + 6);
+  // (the waterline itself ripples on a shorter swing than the island's line, so it doesn't read as a
+  // ruled edge at play zoom; the roads, the dunes and the promenade keep to the smooth line: Dec 2026 review)
+  const rip = (y: number) => noise(y / 95, 7.3, seed + 31) * 9 + Math.sin(y / 47 + seed) * 2.5;
+  const rp = (e: Vec[]) => e.map(([x, y]) => [x + rip(y), y] as Vec);
   const eastNN = wobbly([[5700, -3100], [5690, -2400], [5660, -1740]], 12, 500, seed + 7);
-  islands.push({ name: 'beachNN', poly: box([...westNN, ...tip(westNN[westNN.length - 1], [5190, -1700], eastNN[eastNN.length - 1]), ...eastNN.slice().reverse()]) });
+  const eastNNw = rp(eastNN);
+  islands.push({ name: 'beachNN', poly: box([...westNN, ...tip(westNN[westNN.length - 1], [5190, -1700], eastNNw[eastNNw.length - 1]), ...eastNNw.slice().reverse()]) });
   const westN = wobbly([[4740, -1450], [4800, -900], [4870, -40], [4900, 400], [4820, 800], [4880, 1150], [4960, 1330]], 8, 250, seed + 2);
   const eastN = wobbly([[5660, -1470], [5650, -800], [5640, -40], [5620, 400], [5600, 900], [5570, 1360]], 22, 480, seed + 3);
-  const northN = tip(westN[0], [5200, -1520], eastN[0]);
-  const tipN = tip(westN[westN.length - 1], [5250, 1395], eastN[eastN.length - 1]);
-  islands.push({ name: 'beachN', poly: box([...westN, ...tipN, ...eastN.slice().reverse(), ...northN.slice().reverse()]) });
+  const eastNw = rp(eastN);
+  const northN = tip(westN[0], [5200, -1520], eastNw[0]);
+  const tipN = tip(westN[westN.length - 1], [5250, 1395], eastNw[eastNw.length - 1]);
+  islands.push({ name: 'beachN', poly: box([...westN, ...tipN, ...eastNw.slice().reverse(), ...northN.slice().reverse()]) });
   const westS = wobbly([[4990, 1480], [4900, 1800], [4860, 2300], [4930, 2800], [4860, 3400], [4900, 4000], [4990, 4480]], 8, 250, seed + 5);
   const eastS = wobbly([[5565, 1475], [5560, 2200], [5520, 3000], [5450, 3800], [5330, 4400], [5190, 4640]], 22, 480, seed + 4);
-  const northS = tip(westS[0], [5280, 1450], eastS[0]);
-  const tipS = tip(eastS[eastS.length - 1], [5070, 4640], westS[westS.length - 1]);
-  const beachS = box([...westS.slice().reverse(), ...northS, ...eastS, ...tipS]);
+  const eastSw = rp(eastS);
+  const northS = tip(westS[0], [5280, 1450], eastSw[0]);
+  const tipS = tip(eastSw[eastSw.length - 1], [5070, 4640], westS[westS.length - 1]);
+  const beachS = box([...westS.slice().reverse(), ...northS, ...eastSw, ...tipS]);
   islands.push({ name: 'beachS', poly: beachS });
 
   // man-made islands: clean rounded shapes behind seawalls, lined up with their causeways
@@ -419,9 +426,9 @@ export function geography(seed: number): Geography {
     const inner = pts.map(([x, y]) => [x - (BEACH_W + noise(y / 300, 0, seed) * 8) * kAt(y), y] as Vec);
     const duneW = (y: number) => Math.max(6, Math.min(34, 16 + 11 * Math.sin(y / 190 + seed) + 7 * noise(y / 80, 3, seed + 9)));
     const sandEdge = pts.map(([, y], i) => [inner[i][0] + duneW(y) * kAt(y), y] as Vec);
-    beaches.push(box([...pts, ...sandEdge.slice().reverse()]));
+    beaches.push(box([...rp(pts), ...sandEdge.slice().reverse()]));
     dunes.push(box([...sandEdge, ...inner.slice().reverse()]));
-    const out = (p: Vec): Vec => [p[0] + 25, p[1]];
+    const out = (p: Vec): Vec => [p[0] + rip(p[1]) + 25, p[1]];
     beachLines.push([open0 ? [inner[0][0], inner[0][1] - 80] : out(pts[0]), ...inner, out(pts[pts.length - 1])]);
   };
   beach(eastNN, -3200, -1760, true);

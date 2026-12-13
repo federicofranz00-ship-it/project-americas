@@ -241,7 +241,7 @@ export function populate(data: MapData, net: Net, seed: number, areas: Areas): v
   // --- big special areas ------------------------------------------------------------------------------
   airport(areas.airport);
   for (const g of areas.golf) golf(g);
-  for (const p of areas.parks) park(p, 0.004);
+  for (const p of areas.parks) cityPark(p);
   port();
   harbour();
   beach();
@@ -646,13 +646,13 @@ export function populate(data: MapData, net: Net, seed: number, areas: Areas): v
           }
           // no garage: a concrete drive down the side of the house, usually with the car on it
           let driveU: number | undefined;
-          if (t === 'house' && !fp.garage && !FARM.has(z) && rand() < 0.8) {
+          if (t === 'house' && !fp.garage && (FARM.has(z) || rand() < 0.8)) {
             const v1 = Math.min(dd * 0.5, dd - 1.5);
             for (const [a, b2] of [[w + 0.5, w + 3.5], [-3.5, -0.5]] as const) {
               const dw = lrect([a, -d.set + 0.05, b2, v1]);
               // (tested from just inside the sidewalk's edge: the road's own clearance ends there)
               if (blocked(lrect([a, -d.set + 0.7, b2, v1]), 0.2)) continue;
-              addLot(dw, 'generic', driveSurf(z));
+              addLot(dw, 'generic', FARM.has(z) ? 'gravel' : driveSurf(z));
               driveU = (a + b2) / 2;
               apron(L, toW([driveU, -d.set]), side, 2, 'concrete');
               // (in the island, villa and grove districts some people get about in a golf cart instead)
@@ -678,6 +678,14 @@ export function populate(data: MapData, net: Net, seed: number, areas: Areas): v
             }
           }
           dressBuilding(L, r, w, dd, d.set, fp, toW, bld, t, z, driveU);
+          if ((t === 'warehouse' || t === 'workshop' || t === 'garage') && FARM.has(z) && d.set > 2.5) {
+            // the farm drive: gravel from the road to the barn doors
+            const du0 = w * 0.5 - 3;
+            if (!blocked(lrect([du0, -d.set + 0.7, du0 + 6, -0.4]), 0.1)) {
+              addLot(lrect([du0, -d.set + 0.05, du0 + 6, -0.05]), 'generic', 'gravel');
+              apron(L, toW([du0 + 3, -d.set]), side, 3.2, 'concrete');
+            }
+          }
           if (t === 'warehouse' && IND.has(z) && d.set > 7) {
             // the truck yard in front: worn concrete, a trailer or two at the dock, a wide curb cut
             const yd = frontRect(L, s, side, w, d.set - 0.3, 0.15);
@@ -791,7 +799,9 @@ export function populate(data: MapData, net: Net, seed: number, areas: Areas): v
     if (!blocked(rectPoly(p, 2, 2), 0)) prop(nearWater ? 'mangrove' : 'tree', p);
   }
 
+  lakeShores();
   finishHomes();
+  tidy();
 
   data.spawn = { x: Math.round(spawn[0] * 10) / 10, y: Math.round(spawn[1] * 10) / 10 };
   void wid;
@@ -1233,9 +1243,19 @@ export function populate(data: MapData, net: Net, seed: number, areas: Areas): v
         const fr = frontRect(L, s, side, 70, 50, 3);
         if (blockedBig(fr.poly, 0.5) || fr.poly.some((q) => wet(q))) return false;
         addLot(fr.poly, 'generic', 'dirt');
-        for (let k = 0; k < 9; k++) prop('extra', F(fr, -28 + (k % 3) * 22 + (rand() - 0.5) * 5, -6 + Math.floor(k / 3) * 15 + (rand() - 0.5) * 4), rand() * 6, { sp: 'junk_pile' });
+        // a gravel lane in from the gate, a cross lane down the middle, the wrecks in rows either side
+        // (the Dec 2026 review: nine heaps strewn about read as rubble, not a yard)
+        const ja = Math.atan2(fr.t[1], fr.t[0]);
+        addLot(box(fr, 13, -1.5, 6.5, 50), 'generic', 'gravel', false);
+        addLot(box(fr, -11, 6, 46, 6.5), 'generic', 'gravel', false);
+        apron(L, F(fr, 13, -27), side, 3.4, 'concrete');
+        for (const v of [-6, 17.5]) for (const u of [-28, -15, -2]) prop('extra', F(fr, u + (rand() - 0.5) * 0.8, v), ja + (rand() < 0.5 ? 0 : Math.PI) + (rand() - 0.5) * 0.06, { sp: 'junk_pile' });
+        for (const v of [7, 18]) prop('extra', F(fr, 26, v), ja + (rand() < 0.5 ? 0 : Math.PI), { sp: 'junk_pile' });
+        prop('forklift', F(fr, 7.5, 2), ja + Math.PI / 2);
         addBuilding(box(fr, 26, -18, 12, 8), 'workshop', 1, mul(fr.n, -1), { name: 'Junkyard office' });
-        fences.push({ kind: 'chainlink', pts: [F(fr, 12, -24.5), F(fr, -34.5, -24.5), F(fr, -34.5, 24.5), F(fr, 34.5, 24.5), F(fr, 34.5, -12)] });
+        // the fence: round the yard, open at the gate, the office outside it on the street side
+        // (straight into the walls: laid piece by piece it fell inside the yard's own lot and was never drawn)
+        walls.push({ id: `w${wid++}`, kind: 'chainlink', pts: [F(fr, 16.7, -24.5), F(fr, 16.7, -12.6), F(fr, 34.5, -12.6), F(fr, 34.5, 24.5), F(fr, -34.5, 24.5), F(fr, -34.5, -24.5), F(fr, 9.3, -24.5)].map((q) => [Math.round(q[0] * 100) / 100, Math.round(q[1] * 100) / 100] as Vec) });
         return true;
       })) break;
     }
@@ -1554,8 +1574,8 @@ export function populate(data: MapData, net: Net, seed: number, areas: Areas): v
       const things: [string, number, number][] = villa
         ? [['outdoor_kitchen', 1.3, 1.6], ['hot_tub', 1, 1.3], ['fire_pit', 1.2, 2.1], ['koi_pond', 0.6, 1.6], ['hammock', 0.8, 1.8], ['shade_sail', 0.5, 2.4], ['raised_beds', 0.3, 1.6], ['birdbath', 0.4, 0.4]]
         : lush
-          ? [['fire_pit', 1, 2.1], ['hammock', 1, 1.8], ['koi_pond', 0.5, 1.6], ['raised_beds', 0.8, 1.6], ['playset', 0.8, 2.3], ['outdoor_kitchen', 0.5, 1.6], ['trampoline', 0.4, 1.95], ['birdbath', 0.5, 0.4]]
-          : [['playset', 1.2, 2.3], ['trampoline', 0.8, 1.95], ['raised_beds', 0.8, 1.6], ['fire_pit', 0.7, 2.1], ['sandbox', 0.6, 1], ['hammock', 0.4, 1.8], ['shed', 1, 1.8]];
+          ? [['fire_pit', 1, 2.1], ['hammock', 1, 1.8], ['koi_pond', 0.5, 1.6], ['raised_beds', 0.8, 1.6], ['playset', 0.8, 2.3], ['outdoor_kitchen', 0.5, 1.6], ['trampoline', 0.12, 1.95], ['birdbath', 0.5, 0.4]]
+          : [['playset', 1.2, 2.3], ['trampoline', 0.22, 1.95], ['raised_beds', 0.8, 1.6], ['fire_pit', 0.7, 2.1], ['sandbox', 0.6, 1], ['hammock', 0.4, 1.8], ['shed', 1, 1.8]];
       const nThings = villa ? 2 + Math.floor(rand() * 2) : 1 + Math.floor(rand() * 2);
       const used = new Set<string>();
       for (let k = 0; k < nThings && backV - busyV > 3; k++) {
@@ -1602,7 +1622,7 @@ export function populate(data: MapData, net: Net, seed: number, areas: Areas): v
             prop('extra', at(lu, lv), heading(0, 1), { sp: rand() < 0.6 ? 'boat_console' : 'boat_pontoon' });
           } else if (k < 0.75) {
             // alongside the head, one you can take
-            D('boat', du, headV + 2.6 + 1.6, heading(side, 0), 3.6, { water: true, extra: { variant: rand() < 0.3 ? 'jetski' : rand() < 0.15 ? 'yacht' : 'speedboat' } });
+            D('boat', du, headV + 2.6 + 1.6, heading(side, 0), 3.6, { water: true, extra: { variant: rand() < 0.3 ? 'jetski' : 'speedboat' } });
           } else if (k < 0.85) prop('extra', at(du + side * 2.2, headV + 4), heading(side, 0), { sp: rand() < 0.5 ? 'boat_cruiser' : 'boat_sail' });
           if (rand() < 0.3) prop('extra', at(du - side * 1.6, v0 - 1.2), heading(0, 1) + 0.3, { sp: 'kayak_single' });
         }
@@ -1880,11 +1900,16 @@ export function populate(data: MapData, net: Net, seed: number, areas: Areas): v
       // (behind houses, leave the back yards alone: only well clear of any building)
       const keepOff = homes ? 7 : 1.4;
       const P = blk.pts;
-      let bi = 0, bl = 0;
+      // (squared up with the longest side that runs along a street, so the yards and greens line up
+      // with the houses and kerbs: the Dec 2026 review found them tilted to shorelines and chords)
+      let bi = 0, bl = 0, ri = -1, rl = 0;
       for (let i = 0; i < P.length; i++) {
         const l = dist(P[i], P[(i + 1) % P.length]);
         if (l > bl) (bl = l), (bi = i);
+        const m = mul(add(P[i], P[(i + 1) % P.length]), 0.5);
+        if (l > rl && [...segs.query(m[0] - 30, m[1] - 30, m[0] + 30, m[1] + 30)].some((sg) => sg.a !== sg.b && segDist(m, sg.a, sg.b) < sg.clear + 8)) (rl = l), (ri = i);
       }
+      if (ri >= 0 && rl > 10) bi = ri;
       const u = norm(sub(P[(bi + 1) % P.length], P[bi])), v = right(u), ang = Math.atan2(u[1], u[0]);
       const o = P[bi];
       let u0 = Infinity, u1 = -Infinity, v0 = Infinity, v1 = -Infinity;
@@ -1932,26 +1957,83 @@ export function populate(data: MapData, net: Net, seed: number, areas: Areas): v
         const poly = clockwise(rectPoly(cen, Wm, Hm, ang));
         const L2 = (a: number, b: number): Vec => add(cen, add(mul(u, a), mul(v, b)));
         const area = Wm * Hm;
-        const use = homes
+        let use = homes
           ? choose(area > 600 ? [['grove', 3], ['common', 3], ['garden', 1.2]] : [['grove', 3], ['common', 1]])
           : IND.has(z)
           ? choose(area > 700 ? [['truck', 3], ['gravel', 3], ['service', 0.6]] : [['gravel', 3], ['service', 1]])
           : CORE.has(z)
             ? choose(area > 500 ? [['plaza', 3], ['park', 3], ['service', 1.5]] : [['park', 2], ['service', 2], ['plaza', 1]])
             : choose(area > 400 ? [['park', 4], ['patio', 2], ['service', 1.2], ['plaza', 0.8]] : [['park', 3], ['patio', 1.5], ['service', 1.5]]);
+        // a paved yard has a way in: a drive to the nearest street, or it isn't paved (Dec 2026 review:
+        // dark pads in the middle of nowhere)
+        if (use === 'service' || use === 'gravel' || use === 'truck') {
+          let best: { a: Vec; b: Vec; clear: number; L?: unknown } | null = null, bd = Infinity;
+          for (const sg of segs.query(cen[0] - 70, cen[1] - 70, cen[0] + 70, cen[1] + 70)) {
+            if (sg.a === sg.b) continue;
+            const d = segDist(cen, sg.a, sg.b) - sg.clear;
+            if (d < bd) (bd = d), (best = sg);
+          }
+          let linked = false;
+          if (best) {
+            const ab = sub(best.b, best.a);
+            const tt = Math.max(0, Math.min(1, dot2(sub(cen, best.a), ab) / Math.max(1e-6, dot2(ab, ab))));
+            const np = add(best.a, mul(ab, tt));
+            const dir = norm(sub(np, cen));
+            const half = Math.abs(dot2(dir, u)) * Wm / 2 + Math.abs(dot2(dir, v)) * Hm / 2;
+            const gap = dist(cen, np) - best.clear - half;
+            if (gap < 2.5) linked = true;
+            else if (gap < 40) {
+              const da = Math.atan2(dir[1], dir[0]);
+              const test = clockwise(rectPoly(add(cen, mul(dir, half + gap / 2)), Math.max(0.5, gap - 2.2), 5.5, da));
+              if (!blocked(test, 0.2) && !inYard(test)) {
+                addLot(clockwise(rectPoly(add(cen, mul(dir, half - 0.5 + (gap + 0.8) / 2)), gap + 0.8, 5.5, da)), 'generic', use === 'service' ? 'asphalt_old' : use === 'gravel' ? 'gravel' : 'slab');
+                const Lr = best.L as L | undefined;
+                if (Lr && !Lr.up) {
+                  const pr = Lr.line.project(np);
+                  const tq = Lr.line.at(pr.s).t;
+                  apron(Lr, np, dot2(sub(cen, np), right(tq)) > 0 ? 1 : -1, 3, 'concrete');
+                }
+                linked = true;
+              }
+            }
+          }
+          if (!linked) use = IND.has(z) ? 'grove' : 'park';
+        }
+        /** The plot with its corners rounded off (and its edge a little ragged), for greens and stands of trees. */
+        const soft = (jit: number, ex = 0.4) => {
+          const pts: Vec[] = [];
+          for (let k = 0; k < 28; k++) {
+            const a = (k / 28) * Math.PI * 2, ca = Math.cos(a), sa = Math.sin(a);
+            const j = 1 - rand() * jit;
+            pts.push(L2(Math.sign(ca) * Math.abs(ca) ** ex * (Wm / 2) * j, Math.sign(sa) * Math.abs(sa) ** ex * (Hm / 2) * j));
+          }
+          return clockwise(pts);
+        };
         const D = (type: Prop['type'], p: Vec, rot: number, r: number, extra?: Partial<Prop>) => dress.push({ type, p, rot, r, walk: true, extra });
         // Calle Vieja: the block centres are cobbled courtyards round a fountain (Session 6)
         if (z === 'havana' && Wm > 9 && Hm > 9) {
-          addLot(poly, 'plaza', 'cobble');
-          if (Wm > 13 && Hm > 13) D('fountain', cen, 0, 3.4);
-          else D('tree', cen, 0, 1.4);
-          for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]] as const) {
-            const corner = L2(a * (Wm / 2 - 2.2), b * (Hm / 2 - 2.2));
-            D(rand() < 0.6 ? 'palm' : 'tree', corner, 0, 1.3);
-            if (rand() < 0.7) D('extra', L2(a * (Wm / 2 - 4.6), b * (Hm / 2 - 1.4)), ang, 0.9, { sp: 'planter' });
+          // Calle Vieja: the block centres are cobbled courtyards round a fountain (Session 6). Since the
+          // Dec 2026 review less of a square stamp: the corners cut off and planted, smooth paving paths in
+          // from the middle of each side, benches along them, planters by the path mouths.
+          const ch = Math.min(4, Math.min(Wm, Hm) * 0.22);
+          addLot(clockwise([L2(-Wm / 2 + ch, -Hm / 2), L2(Wm / 2 - ch, -Hm / 2), L2(Wm / 2, -Hm / 2 + ch), L2(Wm / 2, Hm / 2 - ch), L2(Wm / 2 - ch, Hm / 2), L2(-Wm / 2 + ch, Hm / 2), L2(-Wm / 2, Hm / 2 - ch), L2(-Wm / 2, -Hm / 2 + ch)]), 'plaza', 'cobble');
+          addLot(clockwise(rectPoly(cen, Wm - 0.4, 2.4, ang)), 'plaza', 'pavers', false);
+          addLot(clockwise(rectPoly(cen, 2.4, Hm - 0.4, ang)), 'plaza', 'pavers', false);
+          const big = Wm > 13 && Hm > 13;
+          const rr = big ? 5 : 3;
+          addLot(clockwise(Array.from({ length: 20 }, (_, k) => L2(Math.cos((k / 20) * Math.PI * 2) * rr, Math.sin((k / 20) * Math.PI * 2) * rr))), 'plaza', 'pavers', false);
+          if (big) D('fountain', cen, 0, 3.4);
+          else {
+            D('tree', cen, 0, 1.4);
+            edges.push({ kind: 'bed', pts: Array.from({ length: 16 }, (_, k) => L2(Math.cos((k / 16) * Math.PI * 2) * 2, Math.sin((k / 16) * Math.PI * 2) * 2)), closed: true, w: 1.2 });
           }
-          for (const b of [-1, 1]) if (rand() < 0.7) D('bench', L2(0, b * (Hm / 2 - 1.3)), ang, 1);
-          if (area > 260 && rand() < 0.7) D('patio_set', L2((rand() < 0.5 ? -1 : 1) * Wm * 0.25, (rand() - 0.5) * Hm * 0.3), rand() * 6, 1.3);
+          for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]] as const) {
+            edges.push({ kind: 'bed', pts: [L2(a * (Wm / 2 - ch - 0.2), b * (Hm / 2 - 0.9)), L2(a * (Wm / 2 - 0.9), b * (Hm / 2 - ch - 0.2))], w: 1.6 });
+            D(rand() < 0.6 ? 'palm' : 'tree', L2(a * (Wm / 2 - (ch + 1.1) / 2), b * (Hm / 2 - (ch + 1.1) / 2)), 0, 1.3);
+            if (big && rand() < 0.8) D('bench', L2(a * (rr + 2.8), b * 2.5), ang, 1);
+            if (rand() < 0.6) D('extra', L2(a * (Wm / 2 - 1.3), b * 2.4), ang, 0.9, { sp: 'planter' });
+          }
+          if (area > 260 && rand() < 0.7) D('patio_set', L2((rand() < 0.5 ? -1 : 1) * Wm * 0.28, (rand() < 0.5 ? -1 : 1) * Hm * 0.28), rand() * 6, 1.3);
           continue;
         }
         const scatter = (n: number, fn: (p: Vec) => void, m = 2) => {
@@ -1960,12 +2042,12 @@ export function populate(data: MapData, net: Net, seed: number, areas: Areas): v
         const palmy = z === 'deco' || z === 'resort' || z === 'condo' || z === 'havana';
         if (use === 'grove') {
           // a stand of trees over ground cover, shrubs under them
-          addLot(poly, 'park', 'groundcover');
+          addLot(soft(0.2, 0.75), 'park', 'groundcover');
           scatter(Math.max(2, Math.round(area / 55)), (p) => D(LUSH.has(z) && rand() < 0.45 ? 'palm' : 'tree', p, 0, 1.4), 2.5);
           scatter(Math.round(area / 35), (p) => D('bush', p, 0, 0.8), 1.2);
         } else if (use === 'common') {
           // the neighbours' green: a path across it, trees along the path, benches, a play area
-          addLot(poly, 'park', 'grass');
+          addLot(soft(0), 'park', 'grass');
           const along = Wm >= Hm, span = along ? Wm : Hm;
           const pth = along ? [L2(-Wm / 2 + 0.5, -0.9), L2(Wm / 2 - 0.5, -0.9), L2(Wm / 2 - 0.5, 0.9), L2(-Wm / 2 + 0.5, 0.9)] : [L2(-0.9, -Hm / 2 + 0.5), L2(0.9, -Hm / 2 + 0.5), L2(0.9, Hm / 2 - 0.5), L2(-0.9, Hm / 2 - 0.5)];
           addLot(pth, 'generic', 'concrete', false);
@@ -1988,7 +2070,10 @@ export function populate(data: MapData, net: Net, seed: number, areas: Areas): v
           // (open on one side for the gate)
           fences.push({ kind: 'fence', style: 'wood', pts: [mul(add(c4[0], c4[1]), 0.5), c4[1], c4[2], c4[3], c4[0], add(c4[0], mul(sub(c4[1], c4[0]), 0.4))] });
         } else if (use === 'park') {
-          addLot(poly, 'park', 'grass');
+          // a pocket park: rounded, kerbed
+          const sp = soft(0);
+          addLot(sp, 'park', 'grass');
+          if (!homes) edges.push({ kind: 'curb', pts: sp, closed: true, w: 0.45 });
           scatter(Math.max(1, Math.round(area / 110)), (p) => D(palmy && rand() < 0.6 ? 'palm' : 'tree', p, 0, 1.2), 3);
           scatter(Math.round(area / 45), (p) => D('bush', p, 0, 0.8), 1.2);
           if (Wm > 14) for (const k of [-1, 1]) if (rand() < 0.7) D('bench', L2(k * Wm * 0.25, -Hm / 2 + 1.2), ang, 1);
@@ -2251,12 +2336,254 @@ export function populate(data: MapData, net: Net, seed: number, areas: Areas): v
     }
   }
 
+  /**
+   * A city park laid out like one (the Dec 2026 review: the oval parks were only trees on grass): a
+   * loop path inside the edge, two paths across meeting at a round plaza with a fountain, flower beds
+   * round the plaza, benches and lamps along the paths, a playground and picnic tables in two of the
+   * quarters, trees and shrubs in the lawns between.
+   */
+  function cityPark(poly: Vec[]): void {
+    addLot(poly, 'park', 'grass');
+    const c = centroid(poly);
+    // the long axis
+    let far = poly[0];
+    for (const q of poly) if (dist(q, c) > dist(far, c)) far = q;
+    const u = norm(sub(far, c)), v = right(u), ang = Math.atan2(u[1], u[0]);
+    const P2 = (a: number, b: number): Vec => add(c, add(mul(u, a), mul(v, b)));
+    const reach = (d: Vec) => {
+      // how far the park runs from the centre in direction d
+      let r = 0;
+      while (r < 400 && pointInPoly(add(c, mul(d, r + 1)), poly)) r += 1;
+      return r;
+    };
+    const RU = reach(u), RU2 = reach(mul(u, -1)), RV = reach(v), RV2 = reach(mul(v, -1));
+    // the loop: 16 m inside the edge, 3.2 m wide
+    const inset = (q: Vec, d: number) => add(c, mul(sub(q, c), Math.max(0.2, 1 - d / Math.max(1, dist(q, c)))));
+    const loop = poly.map((q) => inset(q, 16));
+    for (let i = 0; i < poly.length; i++) {
+      const j = (i + 1) % poly.length;
+      addLot(clockwise([inset(poly[i], 14.4), inset(poly[j], 14.4), inset(poly[j], 17.6), inset(poly[i], 17.6)]), 'generic', 'concrete', false);
+    }
+    // the paths across, out to the sidewalk at both ends
+    addLot(clockwise(rectPoly(P2((RU - RU2) / 2, 0), RU + RU2 + 2, 3.2, ang)), 'generic', 'concrete', false);
+    addLot(clockwise(rectPoly(P2(0, (RV - RV2) / 2), 3.2, RV + RV2 + 2, ang)), 'generic', 'concrete', false);
+    // the plaza and its fountain, beds round it (open where the paths come in)
+    const disc = (r: number, n = 28) => clockwise(Array.from({ length: n }, (_, k) => P2(Math.cos((k / n) * Math.PI * 2) * r, Math.sin((k / n) * Math.PI * 2) * r)));
+    addLot(disc(11), 'plaza', 'pavers', false);
+    prop('fountain', c, 0);
+    for (let q = 0; q < 4; q++) {
+      const a0 = (q * Math.PI) / 2 + 0.28, a1 = ((q + 1) * Math.PI) / 2 - 0.28;
+      const arc: Vec[] = [];
+      for (let k = 0; k <= 8; k++) {
+        const a = a0 + ((a1 - a0) * k) / 8;
+        arc.push(P2(Math.cos(a) * 12.4, Math.sin(a) * 12.4));
+      }
+      edges.push({ kind: 'bed', pts: arc, w: 1.6 });
+      // a bench on the plaza in each quarter, facing the fountain
+      const am = (a0 + a1) / 2;
+      prop('bench', P2(Math.cos(am) * 8.6, Math.sin(am) * 8.6), ang + am + Math.PI / 2);
+    }
+    // benches and lamps along the loop, inside it
+    const segs2: [Vec, Vec][] = [];
+    for (let i = 0; i < loop.length; i++) segs2.push([loop[i], loop[(i + 1) % loop.length]]);
+    let run = 0;
+    for (const [a, b] of segs2) {
+      const len = dist(a, b), t = norm(sub(b, a));
+      for (let s = 0; s < len; s += 2) {
+        run += 2;
+        const p = add(a, mul(t, s));
+        const inw = norm(sub(c, p));
+        if (run % 26 === 0) prop('bench', add(p, mul(inw, 2.6)), Math.atan2(t[1], t[0]));
+        if (run % 34 === 0) prop('parking_light', add(p, mul(inw, -2.3)), 0);
+      }
+    }
+    for (const [d, R] of [[u, RU], [mul(u, -1), RU2], [v, RV], [mul(v, -1), RV2]] as [Vec, number][])
+      for (let r = 20; r < R - 20; r += 22) {
+        const side = right(d);
+        prop('bench', add(add(c, mul(d, r)), mul(side, 2.6)), Math.atan2(d[1], d[0]));
+        prop('parking_light', add(add(c, mul(d, r + 11)), mul(side, -2.3)), 0);
+      }
+    // the playground in one quarter, picnic tables in the opposite one
+    const qa = Math.PI / 4 + (rand() < 0.5 ? 0 : Math.PI / 2);
+    const pr = Math.min(RU, RV) * 0.45;
+    const pg = add(c, add(mul(u, Math.cos(qa) * pr), mul(v, Math.sin(qa) * pr)));
+    const pgPoly = clockwise(rectPoly(pg, 17, 12, ang));
+    addLot(pgPoly, 'generic', 'mulch', false);
+    edges.push({ kind: 'edging', pts: pgPoly, closed: true });
+    prop('extra', add(pg, mul(u, -3)), ang, { sp: 'playset' });
+    prop('extra', add(add(pg, mul(u, 4.5)), mul(v, -2)), ang, { sp: 'sandbox' });
+    for (const k of [-1, 1]) prop('bench', add(add(pg, mul(u, k * 5)), mul(v, 7.6)), ang);
+    const pc = add(c, add(mul(u, -Math.cos(qa) * pr), mul(v, -Math.sin(qa) * pr)));
+    for (let k = 0; k < 4; k++) prop('patio_set', add(pc, add(mul(u, (k % 2) * 7 - 3.5), mul(v, Math.floor(k / 2) * 6 - 3))), ang + (rand() - 0.5) * 0.3);
+    // trees and shrubs in the lawns, clear of the paths, the plaza and the two corners
+    const nearPath = (q: Vec) => {
+      if (dist(q, c) < 17) return true;
+      const a = dot2(sub(q, c), u), b = dot2(sub(q, c), v);
+      if (Math.abs(a) < 4.5 || Math.abs(b) < 4.5) return true;
+      if (dist(q, pg) < 13 || dist(q, pc) < 9) return true;
+      return segs2.some(([p0, p1]) => segDist(q, p0, p1) < 4.2);
+    };
+    const b = bboxOf(poly);
+    const n = Math.round(Math.abs(polyArea(poly)) * 0.0028);
+    for (let i = 0; i < n * 3 && i < 4000; i++) {
+      const q: Vec = [b.x0 + rand() * (b.x1 - b.x0), b.y0 + rand() * (b.y1 - b.y0)];
+      if (!pointInPoly(q, poly) || wet(q) || nearPath(q) || !pointInPoly(inset(q, -3), poly)) continue;
+      const k = rand();
+      prop(k < 0.45 ? 'tree' : k < 0.75 ? 'palm' : 'bush', q);
+    }
+  }
+
+  /**
+   * Lakes and big ponds get a shore (the Dec 2026 review: the lake had no edge at all): rocks along
+   * most of it, reedy grass in the gaps, a bench or two looking out, a little fishing dock on the
+   * bigger ones.
+   */
+  function lakeShores(): void {
+    const coped = new Set(edges.filter((e) => e.closed).map((e) => `${Math.round(e.pts[0][0])},${Math.round(e.pts[0][1])}`));
+    for (const l of [...lots]) {
+      if (l.kind !== 'water' || l.surface !== 'water') continue;
+      const A = Math.abs(polyArea(l.poly));
+      if (A < 1200 || bboxOf(l.poly).x1 < 300) continue; // (pools; the wetland pools have their mangroves)
+      if (coped.has(`${Math.round(l.poly[0][0])},${Math.round(l.poly[0][1])}`)) continue;
+      const ring = [...l.poly, l.poly[0]];
+      const c = centroid(l.poly);
+      const line = new Polyline(ring);
+      let s = 0;
+      let rocky = rand() < 0.7;
+      while (s < line.length - 2) {
+        const len = rocky ? 18 + rand() * 30 : 8 + rand() * 14;
+        const e = Math.min(line.length, s + len);
+        const pts: Vec[] = [];
+        for (let k = s; k <= e; k += 2) pts.push(line.at(k).p);
+        if (rocky && pts.length > 1) edges.push({ kind: 'riprap', pts, w: 2.6 });
+        else
+          for (let k = s + 1; k < e; k += 2.5) {
+            const { p } = line.at(k);
+            const out = norm(sub(p, c));
+            const q = add(p, mul(out, 0.8 + rand() * 1.2));
+            if (!wet(q) && rand() < 0.8) prop('bush', q, 0, { sp: rand() < 0.6 ? 'dune_grass' : 'sea_oats' });
+          }
+        s = e;
+        rocky = !rocky || rand() < 0.3;
+      }
+      // a bench or two on the bank, looking out
+      for (let k = 0; k < (A > 5000 ? 2 : 1); k++) {
+        const { p } = line.at(rand() * line.length);
+        const out = norm(sub(p, c));
+        const q = add(p, mul(out, 4));
+        if (!wet(q) && !blocked(rectPoly(q, 2, 1), 0.2)) prop('bench', q, Math.atan2(out[0], -out[1]));
+      }
+      if (A > 5000) {
+        // the fishing dock: a short walk out from the bank, a T at the end
+        for (let tries = 0; tries < 12; tries++) {
+          const { p } = line.at(rand() * line.length);
+          const inw = norm(sub(c, p));
+          const head = add(p, mul(inw, 11));
+          if (!wet(head) || !wet(add(p, mul(inw, 3))) || blocked(rectPoly(sub(p, mul(inw, 2)), 3, 3), 0.1)) continue;
+          const angD = Math.atan2(inw[1], inw[0]);
+          lots.push({ id: `l${lid++}`, kind: 'land', surface: 'boardwalk', poly: clockwise(round(rectPoly(add(p, mul(inw, 5.2)), 12.4, 1.8, angD))) });
+          lots.push({ id: `l${lid++}`, kind: 'land', surface: 'boardwalk', poly: clockwise(round(rectPoly(add(p, mul(inw, 11.4)), 2.4, 6.5, angD))) });
+          edges.push({ kind: 'dock', pts: [sub(p, mul(inw, 1)), add(p, mul(inw, 11.4))], w: 1.8 });
+          break;
+        }
+      }
+    }
+  }
+
+  /**
+   * The very last pass (the Dec 2026 screenshot review): nothing that belongs on land stands in
+   * water (a pool, a lake, the sea), no fence or hedge runs through water, no moored boat lies
+   * across a road or a bridge.
+   */
+  function tidy(): void {
+    // (built now: the pools, docks and piers added since the start count)
+    const wetNow = waterTest(data);
+    const YARD = new Set(['playset', 'sandbox', 'hot_tub', 'fire_pit', 'hammock', 'raised_beds', 'birdbath', 'koi_pond', 'outdoor_kitchen', 'golf_cart', 'volleyball', 'outdoor_sofa', 'pergola', 'shade_sail', 'cabana']);
+    const reach = (p: Prop): number => {
+      if (p.type === 'trampoline') return 1.8;
+      if (p.type === 'shed') return 1.2;
+      if (p.type === 'extra' && p.sp && YARD.has(p.sp)) return p.sp === 'volleyball' ? 5 : p.sp === 'playset' ? 2.8 : 1;
+      if (p.type === 'tree' || p.type === 'palm' || p.type === 'bush') return 0;
+      return -1;
+    };
+    const BOAT: Record<string, number> = { speedboat: 3.6, jetski: 1.6, fishing: 6, yacht: 9 };
+    const keep: Prop[] = [];
+    for (const p of props) {
+      const r = reach(p);
+      if (r >= 0 && (wetNow([p.x, p.y]) || (r > 0 && ([[r, 0], [-r, 0], [0, r], [0, -r]] as Vec[]).some(([dx, dy]) => wetNow([p.x + dx * 0.85, p.y + dy * 0.85]))))) continue;
+      const hull = p.type === 'boat' ? BOAT[p.variant ?? 'speedboat'] : undefined;
+      if (hull) {
+        const R = hull * 0.5 + 16;
+        let onRoad = false;
+        for (const sg of segs.query(p.x - R, p.y - R, p.x + R, p.y + R)) if (segDist([p.x, p.y], sg.a, sg.b) < sg.clear + hull * 0.5) onRoad = true;
+        if (onRoad) continue;
+      }
+      keep.push(p);
+    }
+    props.length = 0;
+    for (const p of keep) props.push(p);
+    // walls: cut out the pieces that stand in water
+    const out: Wall[] = [];
+    for (const w of walls) {
+      if (w.kind === 'barrier') {
+        out.push(w);
+        continue;
+      }
+      const runs: Vec[][] = [];
+      let run: Vec[] = [];
+      let last: Vec | null = null;
+      let cut = false;
+      for (let i = 0; i + 1 < w.pts.length; i++) {
+        const a = w.pts[i], b = w.pts[i + 1];
+        const n = Math.max(1, Math.ceil(dist(a, b) / 0.9));
+        for (let k = i === 0 ? 0 : 1; k <= n; k++) {
+          const q = add(a, mul(sub(b, a), k / n));
+          if (wetNow(q)) {
+            cut = true;
+            if (run.length && last && run[run.length - 1] !== last) run.push(last);
+            if (run.length >= 2) runs.push(run);
+            run = [];
+            last = null;
+          } else {
+            if (!run.length || k === n) run.push(q);
+            last = q;
+          }
+        }
+      }
+      if (!cut) {
+        out.push(w);
+        continue;
+      }
+      if (run.length && last && run[run.length - 1] !== last) run.push(last);
+      if (run.length >= 2) runs.push(run);
+      let first = true;
+      for (const r of runs) {
+        let L = 0;
+        for (let i = 1; i < r.length; i++) L += dist(r[i - 1], r[i]);
+        if (L < 0.9) continue;
+        out.push({ ...w, id: first ? w.id : `w${wid++}`, pts: r.map((q) => [Math.round(q[0] * 100) / 100, Math.round(q[1] * 100) / 100] as Vec) });
+        first = false;
+      }
+    }
+    walls.length = 0;
+    for (const w of out) walls.push(w);
+  }
+
   function park(poly: Vec[], density: number): void {
     addLot(poly, 'park', 'grass');
     const b = bboxOf(poly);
     const n = Math.round((b.x1 - b.x0) * (b.y1 - b.y0) * density);
-    for (let i = 0; i < n; i++) prop(rand() < 0.5 ? 'tree' : 'palm', [b.x0 + 8 + rand() * (b.x1 - b.x0 - 16), b.y0 + 8 + rand() * (b.y1 - b.y0 - 16)]);
-    for (let i = 0; i < 8; i++) prop('bench', [b.x0 + 15 + rand() * (b.x1 - b.x0 - 30), b.y0 + 15 + rand() * (b.y1 - b.y0 - 30)], rand() * Math.PI);
+    const inside = (q: Vec) => pointInPoly(q, poly) && !wet(q) && !wet(add(q, [3, 0])) && !wet(add(q, [-3, 0])) && !wet(add(q, [0, 3])) && !wet(add(q, [0, -3]));
+    for (let i = 0; i < n; i++) {
+      const q: Vec = [b.x0 + 8 + rand() * (b.x1 - b.x0 - 16), b.y0 + 8 + rand() * (b.y1 - b.y0 - 16)];
+      const k = rand();
+      if (inside(q)) prop(k < 0.5 ? 'tree' : 'palm', q);
+    }
+    for (let i = 0; i < 8; i++) {
+      const q: Vec = [b.x0 + 15 + rand() * (b.x1 - b.x0 - 30), b.y0 + 15 + rand() * (b.y1 - b.y0 - 30)];
+      const r = rand() * Math.PI;
+      if (inside(q)) prop('bench', q, r);
+    }
   }
 
   function port(): void {
@@ -2555,6 +2882,7 @@ export function populate(data: MapData, net: Net, seed: number, areas: Areas): v
       for (let y = b.y0 + 2; y <= b.y1 - 2; y += 4) {
         let xa = b.x1, xb = b.x0;
         for (let x = b.x0; x <= b.x1; x += 2) if (pointInPoly([x, y], l.poly)) (xa = Math.min(xa, x)), (xb = Math.max(xb, x));
+        for (let k = 0; k < 8 && xb > xa && pointInPoly([xb + 0.25, y], l.poly); k++) xb += 0.25;
         const ok = xb - xa > 20 && wet([xb + 3, y]);
         if (!ok || (wasEdge >= 0 && Math.abs(xb - wasEdge) > 12)) flushBands();
         if (!ok) {
@@ -2591,9 +2919,32 @@ export function populate(data: MapData, net: Net, seed: number, areas: Areas): v
           lots.push({ id: `l${lid++}`, kind: 'plaza', surface: 'boardwalk', poly: clockwise(round([[x0 - 1, y - 1.3], [xa + 1, y - 1.3], [xa + 1, y + 1.3], [x0 - 1, y + 1.3]])) });
           edges.push({ kind: 'dock', pts: [[x0 - 1, y], [xa + 1.5, y]], w: 2.5 });
         }
-        edges.push({ kind: 'beach_mat', pts: [[xa + 1.5, y], [xa + Math.min(28, (xb - xa) * 0.45), y]], w: 1.5 });
+        edges.push({ kind: 'beach_mat', pts: [[xa + 1.5, y], [Math.max(xa + 12, xb - 13), y]], w: 1.5 });
         prop('extra', [xa + 4, y + 3.5], 0, { sp: 'beach_shower' });
         if (rand() < 0.5) prop('extra', [xa + 6, y + 10], 0, { sp: 'beach_kiosk' });
+      }
+      // a dead-end street that stops short of the beach gets a path on to it: paving to the dunes, a
+      // boardwalk over them, the mat across the soft sand (Dec 2026 review)
+      for (const Lx of lines) {
+        if (Lx.up || Lx.r.kind === 'highway') continue;
+        for (const [id, p] of [[Lx.r.a, Lx.line.pts[0]], [Lx.r.b, Lx.line.pts[Lx.line.pts.length - 1]]] as const) {
+          const y = p[1];
+          if (nodeDeg.get(id) !== 1 || y < b.y0 + 40 || y > b.y1 - 40 || access.some((ya) => Math.abs(ya - y) < 30)) continue;
+          const [xa, xb] = span(y);
+          if (xb - xa < 30 || xa < p[0] || xa - p[0] > 170) continue;
+          const x0 = p[0] + (capRadius(Lx.r) || 5) + Lx.r.sidewalk + 0.2;
+          const x1 = duneBack(y, xa);
+          if (x1 - x0 > 1.5 && blocked(clockwise([[x0 + 1, y - 1.2], [x1 - 0.5, y - 1.2], [x1 - 0.5, y + 1.2], [x0 + 1, y + 1.2]]), 0.1)) continue;
+          if (x1 - x0 > 0.5) addLot(clockwise(round([[x0, y - 1.2], [x1, y - 1.2], [x1, y + 1.2], [x0, y + 1.2]])), 'plaza', 'pavers');
+          if (xa - x1 > 2) {
+            lots.push({ id: `l${lid++}`, kind: 'plaza', surface: 'boardwalk', poly: clockwise(round([[x1 - 1, y - 1.3], [xa + 1, y - 1.3], [xa + 1, y + 1.3], [x1 - 1, y + 1.3]])) });
+            edges.push({ kind: 'dock', pts: [[x1 - 1, y], [xa + 1.5, y]], w: 2.5 });
+          }
+          edges.push({ kind: 'beach_mat', pts: [[xa + 1.5, y], [Math.max(xa + 12, xb - 13), y]], w: 1.5 });
+          prop('extra', [xa + 4, y + 3.5], 0, { sp: 'beach_shower' });
+          prop('bin', [x0 + 1.5, y + 2.2], 0);
+          access.push(y);
+        }
       }
       const nearAccess = (y: number, d: number) => access.some((ya) => Math.abs(ya - y) < d);
       // a sand fence along the foot of the dunes (open at the crossovers), sea oats and dune grass on them
@@ -2629,6 +2980,10 @@ export function populate(data: MapData, net: Net, seed: number, areas: Areas): v
         lots.push({ id: `l${lid++}`, kind: 'plaza', surface: 'boardwalk', poly: clockwise(round([[xb + L, y - 5], [xb + L + 8, y - 5], [xb + L + 8, y + 5], [xb + L, y + 5]])) });
         prop('extra', [xb + L + 4.5, y], Math.PI / 2, { sp: 'pier_end' });
         for (let x = xb + 10; x < xb + L; x += 9) for (const k of [-1, 1]) prop('extra', [x, y + k * 1.75], 0, { sp: 'piling' });
+        // railings down both sides and round the head, lamps every 18 m (Dec 2026 review)
+        for (const k of [-1, 1]) edges.push({ kind: 'parapet', pts: [[xb - 2, y + k * 1.45], [xb + L, y + k * 1.45], [xb + L, y + k * 4.8], [xb + L + 7.8, y + k * 4.8]], w: 0.3 });
+        edges.push({ kind: 'parapet', pts: [[xb + L + 7.8, y - 4.8], [xb + L + 7.8, y + 4.8]], w: 0.3 });
+        for (let x = xb + 4, k = 1; x < xb + L; x += 18, k = -k) prop('parking_light', [x, y + k * 1.2], 0);
       }
       for (let k = 0, y = b.y0 + 300 + rand() * 200; k < 3 && y < b.y1 - 250; y += 500 + rand() * 400) {
         if (piers.some((py) => Math.abs(py - y) < 120) || nearAccess(y, 30)) continue;
@@ -2652,18 +3007,19 @@ export function populate(data: MapData, net: Net, seed: number, areas: Areas): v
           const [xa, xb] = span(y, 4);
           if (xb - xa < 30) continue;
           const x = xa + 6 + rand() * (xb - xa) * 0.5;
-          if (Math.abs(dy) < 4 && x < xa + 30) continue;
+          if (Math.abs(dy) < 4) continue;
           const roll = rand();
           if (roll < 0.12 && resort(y)) prop('extra', [x, y], (rand() - 0.5) * 0.3, { sp: 'beach_cabana' });
           else if (roll < 0.3) prop('extra', [x, y], Math.PI / 2 + (rand() - 0.5) * 0.5, { sp: 'beach_chairs' });
           else
             for (let k = 0; k < 1 + Math.floor(rand() * 3); k++) {
               const q: Vec = [x + (rand() - 0.5) * 8, y + (rand() - 0.5) * 6];
+              if (access.some((ya2) => Math.abs(ya2 - q[1]) < 2.6)) continue;
               prop('umbrella', q, rand() * 6);
               if (rand() < 0.6) prop('extra', [q[0] + 1.6, q[1] + (rand() - 0.5) * 1.5], Math.PI / 2 + (rand() - 0.5) * 0.6, { sp: 'towel' });
             }
         }
-        if (rand() < 0.35 && span(ya + 40)[1] - span(ya + 40)[0] > 55) prop('extra', [span(ya + 40)[0] + (span(ya + 40)[1] - span(ya + 40)[0]) * 0.42, ya + 40], Math.PI / 2, { sp: 'volleyball' });
+        if (rand() < 0.35 && span(ya + 40)[1] - span(ya + 40)[0] > 55 && !piers.some((py) => Math.abs(py - (ya + 40)) < 30)) prop('extra', [span(ya + 40)[0] + (span(ya + 40)[1] - span(ya + 40)[0]) * 0.42, ya + 40], Math.PI / 2, { sp: 'volleyball' });
       }
       // lifeguard towers about every 250 m, near the water's edge
       for (let y = b.y0 + 140; y < b.y1 - 100; y += 230 + rand() * 50) {
