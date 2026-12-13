@@ -1,0 +1,51 @@
+{
+ "pack": "landmarks1",
+ "notes": "World detail Session 4 part 1 (2026-12-13), Nano Banana 2.1: hero roofs for the mall, police stations, hospitals and clinics, plus an ambulance canopy.",
+ "assets": [
+  {
+   "id": "hero_mall",
+   "kind": "sprite",
+   "aspect": "4:3",
+   "prompt": "The roof of a two-storey shopping mall, 44 m by 34 m: white membrane roof with a long glass barrel-vault atrium skylight running down the middle lengthwise with steel ribs, two smaller round glass domes, rows of large grey rooftop HVAC units and ducts along both long sides, service walkways, a light grey parapet around the edge. Only the roof is visible: a perfectly rectangular footprint filling the whole image edge to edge, seen exactly from directly above, no ground, no shadows outside it, no text, no letters, no logos.",
+   "post": {
+    "widthMeters": 44
+   }
+  },
+  {
+   "id": "hero_police_station",
+   "kind": "sprite",
+   "aspect": "4:3",
+   "prompt": "The flat roof of a three-storey police station, 34 m by 24 m: grey gravel roof with a light stone parapet, a square helipad at one end with a white H symbol inside a yellow circle and small edge lights, a tall lattice radio antenna mast with satellite dishes, a stair bulkhead, a row of air conditioning units, a roof hatch. Only the roof is visible: a perfectly rectangular footprint filling the whole image edge to edge, seen exactly from directly above, no ground, no shadows outside it, no text, no letters, no logos.",
+   "post": {
+    "widthMeters": 34
+   }
+  },
+  {
+   "id": "hero_hospital",
+   "kind": "sprite",
+   "aspect": "16:9",
+   "prompt": "The flat roof of a seven-storey hospital, 64 m by 40 m: white membrane roof with a light parapet, a large round helipad at one end with a white H symbol in a circle and a ring of edge lights, two elevator machine rooms, a long bank of large HVAC units and cooling towers, ventilation ducts, skylights over an inner light well, maintenance walkways. Only the roof is visible: a perfectly rectangular footprint filling the whole image edge to edge, seen exactly from directly above, no ground, no shadows outside it, no text, no letters, no logos.",
+   "post": {
+    "widthMeters": 64
+   }
+  },
+  {
+   "id": "hero_clinic",
+   "kind": "sprite",
+   "aspect": "4:3",
+   "prompt": "The flat roof of a two-storey medical clinic, 26 m by 18 m: light grey membrane roof with a white parapet, a glass skylight strip over the entrance hall, three air conditioning units, a vent cluster, a roof hatch, a small solar panel block. Only the roof is visible: a perfectly rectangular footprint filling the whole image edge to edge, seen exactly from directly above, no ground, no shadows outside it, no text, no letters, no logos.",
+   "post": {
+    "widthMeters": 26
+   }
+  },
+  {
+   "id": "prop_ambulance_canopy",
+   "kind": "sprite",
+   "aspect": "16:9",
+   "prompt": "A hospital ambulance bay canopy seen exactly from directly above: a 12 m by 6 m flat white metal canopy roof with a red stripe along its front edge, slim support columns showing at the corners, on dark grey asphalt. No text, no letters, no symbols.",
+   "post": {
+    "widthMeters": 12
+   }
+  }
+ ]
+}

@@ -55,6 +55,8 @@ export function populate(data: MapData, net: Net, seed: number, areas: Areas): v
   const walls: Wall[] = (data.walls = []);
   /** Flat lines in the ground: garden beds, shore edges, docks (pool coping is added when the map is built). */
   const edges: Edge[] = (data.edges = []);
+  /** Fences and hedges, laid piece by piece around whatever is in the way by placeDressing. */
+  const fences: { kind: Wall['kind']; pts: Vec[]; style?: string }[] = [];
   let bid = 0, pid = 0, lid = lots.length, wid = 0;
   const byId = new Map(data.nodes.map((n) => [n.id, n]));
   const lv = (n: MapNode) => n.level ?? 0;
@@ -284,22 +286,57 @@ export function populate(data: MapData, net: Net, seed: number, areas: Areas): v
       prop('extra', add(add(lot.center, mul(lot.n, 14)), mul(lot.t, -19)), ang, { sp: 'ev_charger' });
       return true;
     });
-  const withParking = (type: BuildingType, w: number, d: number, extra: Partial<Building>, ok: (L: L) => boolean) => (target: Vec) =>
+  type FR = ReturnType<typeof frontRect>;
+  /** A landmark building with its car park beside it; `kit` dresses both (and may fill the stalls itself). */
+  const withParking = (type: BuildingType, w: number, d: number, extra: Partial<Building>, ok: (L: L) => boolean, kit?: (b: FR, pk: FR) => boolean | void) => (target: Vec) =>
     near(target, ok, (L, s, side) => {
       const b = frontRect(L, s, side, w, d, 1);
       const pk = frontRect(L, s + w + 1.5, side, Math.max(14, w * 0.8), Math.max(14, d), 0.5);
       if (blocked(b.poly, 0.5) || blocked(pk.poly, 0.5)) return false;
       addBuilding(b.poly, type, extra.floors ?? 1, b.facing, extra);
       addLot(pk.poly, 'parking', 'parking');
-      parkCars(pk.poly, 0.4);
+      if (!kit?.(b, pk)) parkCars(pk.poly, 0.4);
       return true;
     });
+  const rot = (v: Vec) => Math.atan2(v[1], v[0]);
+  /** The mall: a loading dock along the back wall with box trucks at the bays. */
+  const mallKit = (b: FR) => {
+    const back = (k: number) => add(add(b.center, mul(b.n, 34 / 2 + 0.3)), mul(b.t, k));
+    edges.push({ kind: 'bumpers', pts: [back(-15), back(15)] });
+    const yard = [add(back(-18), mul(b.n, -0.2)), add(back(18), mul(b.n, -0.2)), add(back(18), mul(b.n, 13)), add(back(-18), mul(b.n, 13))];
+    if (!blocked(yard, 0.2)) {
+      addLot(yard, 'generic', 'slab', false);
+      for (const k of [-9, 3]) if (rand() < 0.8) prop('extra', add(back(k + rand() * 4), mul(b.n, 4.4)), rot(b.n), { sp: 'box_truck' });
+      prop('extra', add(back(16), mul(b.n, 3)), rot(b.t), { sp: 'dumpster_enclosure' });
+    }
+  };
+  /** Police stations: the lot is the patrol lot, cruisers in most stalls, a chain-link fence round it. */
+  const policeKit = (_b: FR, pk: FR) => {
+    for (const st of parkingLayout(pk.poly).stalls) {
+      if (st.island) continue;
+      if (rand() < 0.75) prop('parked_car', st.p, rot(st.inward), { variant: rand() < 0.6 ? 'police' : 'policesuv' });
+      else prop('parked_car', st.p, rot(st.inward), { vacant: true });
+    }
+    const [a, b2, c2, d2] = pk.poly;
+    fences.push({ kind: 'chainlink', pts: [b2, c2, d2, a] });
+    return true;
+  };
+  /** Hospitals: the ambulance bay canopy over the stalls next to the building, a van under it. */
+  const hospitalKit = (b: FR, pk: FR) => {
+    // (the car park is 51.2 m by 40 m; the bay takes its corner by the building, near the street)
+    const p = add(add(pk.center, mul(pk.t, -51.2 / 2 + 7)), mul(pk.n, -40 / 2 + 4));
+    prop('extra', p, rot(b.t), { sp: 'ambulance_canopy' });
+    parkCars(pk.poly, 0.45);
+    for (let i = props.length - 1; i >= 0; i--) if (props[i].type === 'parked_car' && dist([props[i].x, props[i].y], p) < 6.5) props.splice(i, 1);
+    prop('parked_car', p, rot(b.t), { variant: 'van' });
+    return true;
+  };
   const miniMarket = withParking('minimarket', 18, 12, { key: true, roofSprite: 'bld_minimarket_roof', name: 'Mini-market' }, anyStreet);
   const gunShop = withParking('gunshop', 15, 12, { key: true, name: 'Gun shop' }, anyStreet);
-  const police = withParking('police', 34, 24, { floors: 3, name: 'Police station' }, bigRoad);
-  const clinic = withParking('clinic', 26, 18, { floors: 2, name: 'Clinic' }, anyStreet);
-  const hospital = withParking('clinic', 64, 40, { floors: 7, name: 'Hospital' }, bigRoad);
-  const mall = withParking('mall', 44, 34, { floors: 2, roof: 'membrane' }, bigRoad);
+  const police = withParking('police', 34, 24, { floors: 3, name: 'Police station', roofSprite: 'hero_police_station' }, bigRoad, policeKit);
+  const clinic = withParking('clinic', 26, 18, { floors: 2, name: 'Clinic', roofSprite: 'hero_clinic' }, anyStreet);
+  const hospital = withParking('clinic', 64, 40, { floors: 7, name: 'Hospital', roofSprite: 'hero_hospital' }, bigRoad, hospitalKit);
+  const mall = withParking('mall', 44, 34, { floors: 2, roof: 'membrane', roofSprite: 'hero_mall' }, bigRoad, mallKit);
 
   const PLACES: [(t: Vec) => boolean, Vec[]][] = [
     [gasStation, [[3350, 3050], [2600, 1700], [1700, 4400], [2300, 6200], [1500, -800], [3000, 500], [1100, 1500], [5150, 1500], [2700, 2800], [1500, 5800],
@@ -369,7 +406,6 @@ export function populate(data: MapData, net: Net, seed: number, areas: Areas): v
    */
   interface Dress { type: Prop['type']; p: Vec; rot: number; r: number; walk?: boolean; water?: boolean; extra?: Partial<Prop> }
   const dress: Dress[] = [];
-  const fences: { kind: Wall['kind']; pts: Vec[]; style?: string }[] = [];
 
   const SUBURB = new Set<Z>(['suburb', 'westside', 'northside', 'tilted', 'uptown']);
   const LUSH = new Set<Z>(['grove', 'gables', 'villas', 'island']);

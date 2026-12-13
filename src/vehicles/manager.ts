@@ -125,7 +125,8 @@ export class VehicleManager {
     // which models the lot shows, so the whole roster turns up over a few visits.
     const parkable = ids.filter((id) => this.model(id).length <= 5.5 && !this.model(id).bike && !this.model(id).boat);
     const offset = Math.floor(Math.random() * parkable.length);
-    parked.forEach((p, i) => this.slots.push({ id: p.id, x: p.x, y: p.y, rot: p.rot ?? 0, model: parkable[(i + offset) % parkable.length] }));
+    // (a stall can name its model: the patrol cars at the police stations, the hospital's van)
+    parked.forEach((p, i) => this.slots.push({ id: p.id, x: p.x, y: p.y, rot: p.rot ?? 0, model: p.variant && this.models.has(p.variant) ? p.variant : parkable[(i + offset) % parkable.length] }));
     // boats moored at docks, marinas and the port quays
     const MOORED = ['speedboat', 'speedboat', 'jetski', 'yacht', 'speedboat', 'fishing'].filter((id) => this.models.has(id));
     for (const p of geo.data.props) {

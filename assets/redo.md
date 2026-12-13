@@ -165,3 +165,13 @@ Raw files in assets/raw/edges/ (16:9 strips 1376x768, caps 1024x1024). Session 1
 | prop_propane_cage | commercial | NB2.1 | A | _1 |  |
 | prop_transformer | commercial | NB2.1 | A | _1 |  |
 | prop_tree_island | commercial | NB2.1 | A | _1 |  |
+
+## landmarks1 (Session 4 part 1, 2026-12-13)
+
+| id | pack | model | grade | pick | note |
+|---|---|---|---|---|---|
+| hero_mall | landmarks1 | NB2.1 | A | _2 | glass vault runs the long way |
+| hero_police_station | landmarks1 | NB2.1 | A | _1 |  |
+| hero_clinic | landmarks1 | NB2.1 | A | _2 |  |
+| hero_hospital | landmarks1 | NB2.1 | A | _1 |  |
+| prop_ambulance_canopy | landmarks1 | NB2.1 | B | _1 | its asphalt pad and shadow are baked in |

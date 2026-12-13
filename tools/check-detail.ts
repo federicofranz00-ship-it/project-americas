@@ -248,8 +248,11 @@ for (const b of data.buildings) {
 
 console.log(`checked ${docks} docks, ${Math.round(shoreM / 1000)} km of shore`);
 console.log(`checked ${pools} pools, ${houses} houses in the home districts, ${data.lots.filter((l) => l.kind === 'parking').length} car parks`);
+// --- Session 4: landmarks keep their hero roofs ----------------------------------------------------------
+for (const b of data.buildings) if ((b.type === 'mall' || b.type === 'police' || (b.type === 'clinic' && b.name)) && !b.roofSprite) flag('landmark without a hero roof', centroid(b.poly));
+
 console.log(`checked ${flat} flat roofs, ${shops} shops and eateries`);
-const rules = ['pool without a deck', 'car park with no way to a street', 'house with no hedge, wall or fence', 'bare ground over 600 m² (home districts)', 'dead end without a turnaround', 'dock with no boat (some are fine)', 'shore with no edge kit (10 m pieces)', 'axis-aligned pond', 'car park without stall lines', 'long car park rows without a tree island', 'flat roof with no equipment (over 150 m²)', 'shop with no service side'];
+const rules = ['pool without a deck', 'car park with no way to a street', 'house with no hedge, wall or fence', 'bare ground over 600 m² (home districts)', 'dead end without a turnaround', 'dock with no boat (some are fine)', 'shore with no edge kit (10 m pieces)', 'axis-aligned pond', 'car park without stall lines', 'long car park rows without a tree island', 'flat roof with no equipment (over 150 m²)', 'shop with no service side', 'landmark without a hero roof'];
 for (const r of rules) {
   const l = breaks[r] ?? [];
   console.log(`${String(l.length).padStart(6)}  ${r}`);

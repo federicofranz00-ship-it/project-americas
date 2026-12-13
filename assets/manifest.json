@@ -15286,6 +15286,111 @@
       "published": {
         "main": "sprites/prop_dumpster_enclosure.png"
       }
+    },
+    "hero_mall": {
+      "pack": "landmarks1",
+      "kind": "sprite",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "hero_mall_2.jpg",
+          "files": {
+            "main": "variants/hero_mall/v1.png"
+          },
+          "size": [
+            1042,
+            746
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/hero_mall.png"
+      }
+    },
+    "hero_police_station": {
+      "pack": "landmarks1",
+      "kind": "sprite",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "hero_police_station_1.jpg",
+          "files": {
+            "main": "variants/hero_police_station/v1.png"
+          },
+          "size": [
+            992,
+            723
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/hero_police_station.png"
+      }
+    },
+    "hero_clinic": {
+      "pack": "landmarks1",
+      "kind": "sprite",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "hero_clinic_2.jpg",
+          "files": {
+            "main": "variants/hero_clinic/v1.png"
+          },
+          "size": [
+            1055,
+            751
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/hero_clinic.png"
+      }
+    },
+    "hero_hospital": {
+      "pack": "landmarks1",
+      "kind": "sprite",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "hero_hospital_1.jpg",
+          "files": {
+            "main": "variants/hero_hospital/v1.png"
+          },
+          "size": [
+            1306,
+            706
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/hero_hospital.png"
+      }
+    },
+    "prop_ambulance_canopy": {
+      "pack": "landmarks1",
+      "kind": "sprite",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "prop_ambulance_canopy_1.jpg",
+          "files": {
+            "main": "variants/prop_ambulance_canopy/v1.png"
+          },
+          "size": [
+            768,
+            450
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/prop_ambulance_canopy.png"
+      }
     }
   }
 }

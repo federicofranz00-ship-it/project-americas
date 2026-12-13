@@ -425,6 +425,7 @@ const EXTRA: Record<string, [string, number, number, boolean]> = {
   generator: ['prop_generator', 3.2, Z.GROUND_PROP, true],
   transformer: ['prop_transformer', 2.6, Z.GROUND_PROP, true],
   guard_booth: ['prop_guard_booth', 4, Z.CANOPY, true],
+  ambulance_canopy: ['prop_ambulance_canopy', 12, Z.CANOPY, true],
   raised_beds: ['prop_raised_beds', 3, Z.GROUND_PROP, true],
   hammock: ['prop_hammock', 3.5, Z.GROUND_PROP, true],
   kayak_rack: ['prop_kayak_rack', 3.5, Z.GROUND_PROP, true],

@@ -750,7 +750,7 @@ at least one place worth exploring.
 - [x] Session 1 — Ground, edges, houses and villas (2026-12-13)
 - [x] Session 2 — Water edges, beaches, docks and boats (2026-12-13)
 - [x] Session 3 — Shops, apartments, industry, roofs (2026-12-13)
-- [ ] Session 4 — Landmark set pieces
+- [ ] Session 4 — Landmark set pieces (part 1 done 2026-12-13: mall, police stations, hospitals, clinics)
 - [ ] Session 5 — Farms, marsh, outer map
 
 Reference file names (filled in by Session 1), in assets/refs/overhaul/ (gitignored):
@@ -785,3 +785,8 @@ Notes and leftovers:
   - **check-detail** adds car parks without stall lines (0), long rows without a tree island (0), flat roofs with no equipment (0; pitched tile roofs are skipped) and shops with no service side (36 of 5480).
   - **Note:** the extra random draws reshuffle the generated city (as in earlier sessions), so before/after preview shots show different buildings.
   - **Leftovers:** office drop-off loops and garage ramps, valet lanes and Calle Vieja's service alleys, cobbled courtyards and pocket parks are not done; the dining terrace sprite is placed only on forecourts 5 m deep or more, which no restaurant has yet (0 placed); roof_garden, edge_gravel_stop are processed (gravel stop not placed); neon reads as a dark red line in daylight (glow needs night lighting); rooftop water tanks and dishes are still the old sprites.
+- 2026-12-13, Session 4 part 1 done (short on usage, so only part of it):
+  - **Art:** pack landmarks1 (5, NB2.1, 1K): hero roofs for the mall (glass barrel vault, HVAC banks), the police station (helipad, antenna mast), the hospital (round helipad, lift rooms, light well) and the clinic, plus the ambulance bay canopy.
+  - **Generator (blocks.ts withParking now takes a kit):** all 5 malls, 4 police stations, 2 hospitals and 5 clinics use their hero roofs; malls get a loading dock at the back (dock bumpers, a slab yard, box trucks, a dumpster enclosure); police lots are patrol lots: cruisers and police SUVs in about 75% of the stalls, a chain-link fence round three sides; hospitals get the ambulance canopy over the car park corner by the street with a van under it. Parked-car stalls can now name their model (Prop.variant, read by vehicles/manager.ts).
+  - **check-detail** adds landmarks without a hero roof (0 of 16).
+  - **Still to do in Session 4:** the bank (forecourt, drive-through, armoured-van bay; banks vary in size, so its hero roof needs a size rule), nightclub hero roofs and valet lanes, the fuel depot, the airport terminal, the stadium plaza check, city hall, the old-town church, the cruise terminal, the resort hotel pool complex; the police HQ is the same as the stations for now, and the police helicopter does not use the roof helipads yet.
