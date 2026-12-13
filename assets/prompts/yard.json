@@ -177,10 +177,11 @@
    "id": "prop_golf_cart",
    "kind": "sprite",
    "aspect": "9:16",
-   "prompt": "A white two-seat golf cart seen exactly from directly above, pointing up, with a flat white canopy roof covering most of it, the small front bumper at the top. 2.4 m by 1.2 m.",
+   "prompt": "A small white electric golf cart seen exactly from directly above, pointing up: a thin flat white canopy roof on four slim posts over the front bench only, the open rear deck behind it carrying two golf bags with club heads sticking out, small black tyres at the four corners, the short rounded front cowl at the top; open sides, no doors, plainly a golf cart and not a car. 2.4 m by 1.2 m.",
    "post": {
     "widthMeters": 1.2
-   }
+   },
+   "prompt_old": "A white two-seat golf cart seen exactly from directly above, pointing up, with a flat white canopy roof covering most of it, the small front bumper at the top. 2.4 m by 1.2 m."
   },
   {
    "id": "prop_ac_pair",

@@ -174,10 +174,11 @@
    "id": "cap_gate_walk",
    "kind": "sprite",
    "aspect": "1:1",
-   "prompt": "A closed black wrought-iron pedestrian gate 1.2 m wide seen from directly above: only the thin top rail and bar tops visible, centred horizontally.",
+   "prompt": "A closed white-painted wooden picket garden gate 1.2 m wide seen from directly above: the top of its frame rail and the rounded tops of its pickets, a small brass latch at one end, centred horizontally, clearly wood, not iron.",
    "post": {
     "widthMeters": 1.2
-   }
+   },
+   "prompt_old": "A closed black wrought-iron pedestrian gate 1.2 m wide seen from directly above: only the thin top rail and bar tops visible, centred horizontally."
   },
   {
    "id": "cap_post_wood",

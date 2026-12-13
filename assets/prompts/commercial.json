@@ -229,6 +229,17 @@
    "post": {
     "bandPx": 32
    }
+  },
+  {
+   "id": "edge_neon_white",
+   "kind": "strip",
+   "aspect": "16:9",
+   "prompt": "a bright white neon tube 0.15 m wide on a thin dark mounting rail, the tube evenly lit and pure white along its whole length, no coloured glow",
+   "stripW": 0.15,
+   "stripLen": 8,
+   "post": {
+    "bandPx": 32
+   }
   }
  ]
 }

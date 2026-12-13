@@ -98,9 +98,12 @@ export function buildingView(b: Building, art: MapArt): Container {
     else g.poly(flat).stroke({ width: mat === 'glass' ? 0.6 : 0.45, color: tint(edge, shade), alignment: 1 });
     // neon along the front of the clubs (and some bars on the beach strip)
     if (b.type === 'nightclub' || (b.type === 'bar' && rand() < 0.3)) {
-      const neon = art.texture(rand() < 0.5 ? 'edge_neon_pink' : 'edge_neon_teal');
+      // one white tube tinted pink or teal (a pink tube painted on the magenta key loses its colour when keyed)
+      const pink = (hashStr(b.id) & 1) === 1; // (the same pick as the club's night glow in lighting.ts)
+      const white = art.texture('edge_neon_white');
+      const neon = white ?? art.texture(pink ? 'edge_neon_pink' : 'edge_neon_teal');
       const fe = b.entrances.find((e) => e.kind === 'front') ?? b.entrances[0];
-      if (neon && fe) roofEdgeStrip(g, [b.poly[fe.edge], b.poly[(fe.edge + 1) % b.poly.length]], neon, 0.7, 0xffffff, 0.95, false);
+      if (neon && fe) roofEdgeStrip(g, [b.poly[fe.edge], b.poly[(fe.edge + 1) % b.poly.length]], neon, 0.7, white ? (pink ? 0xff4fc0 : 0x33f0e0) : 0xffffff, 0.95, false);
     }
     g.poly(flat).stroke({ width: 0.08, color: 0x1d1f24, alpha: 0.55, alignment: 0 });
     roofDetails(g, view, b, mat, rand, art);
@@ -221,7 +224,7 @@ function roofDetails(g: Graphics, view: Container, b: Building, mat: RoofMateria
       return;
     }
   };
-  if (mat !== 'glass' && b.floors >= 3 && b.floors <= 14 && b.type !== 'house') put('prop_roof_water_tank', 3, f.w > 12 && f.h > 10 ? 0.28 : 0, 3);
+  if (mat !== 'glass' && b.floors >= 3 && b.floors <= 14 && b.type !== 'house') put('prop_roof_water_tank', 2.2, f.w > 12 && f.h > 10 ? 0.28 : 0, 2.4); // (2.2 m: at 3 m it dwarfed the AC units)
   if (mat !== 'glass') put('prop_roof_dish', 1.2, b.type === 'house' ? 0.12 : 0.35, 1.6);
 }
 

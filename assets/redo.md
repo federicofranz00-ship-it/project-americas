@@ -41,7 +41,7 @@ Raw files in assets/raw/edges/ (16:9 strips 1376x768, caps 1024x1024). Session 1
 | cap_pier_coral | edges | NB2.1 | A | _1 | |
 | cap_hedge_end | edges | NB2.1 | A | _1 | |
 | cap_gate_drive | edges | NB3 | A | _2 | NB3 redo v2 (2026-12-13) |
-| cap_gate_walk | edges | NB2.1 | B | _1 | NB3 tried 2026-12-13, both came out as plain iron rails with no pillars; kept the old one |
+| cap_gate_walk | edges | NB3 | A | _1 | NB3 v3: white wooden picket gate with pillar ends and a latch (2026-12-13) |
 | cap_post_wood | edges | NB3 | A | _1 | NB3 redo v2 (2026-12-13) |
 
 ## yard (Session 1, 2026-12-13)
@@ -67,7 +67,7 @@ Raw files in assets/raw/edges/ (16:9 strips 1376x768, caps 1024x1024). Session 1
 | prop_pot_cluster | yard | NB2.1 | A | _1 |  |
 | prop_birdbath | yard | NB2.1 | A | _2 |  |
 | prop_koi_pond | yard | NB2.1 | A | _1 |  |
-| prop_golf_cart | yard | NB2.1 | B | _1 | NB3 tried 2026-12-13, both came out as small SUVs; kept the old one |
+| prop_golf_cart | yard | NB3 | A | _1 | NB3 v2: open sides, golf bags on the rear deck (2026-12-13); not placed on the map yet |
 | prop_ac_pair | yard | NB2.1 | A | _1 |  |
 | prop_sandbox | yard | NB2.1 | A | _2 |  |
 | prop_stepping_stone | yard | NB2.1 | A | _1 |  |
@@ -94,7 +94,7 @@ Raw files in assets/raw/edges/ (16:9 strips 1376x768, caps 1024x1024). Session 1
 | edge_riprap | water2 | NB2.1 | A | _1 |  |
 | edge_wrack | water2 | NB3 | A | _2 | NB3 redo v2 (2026-12-13) |
 | edge_parapet | water2 | NB2.1 | A | _2 |  |
-| edge_dune_fence | water2 | NB2.1 | B | _1 | NB3 tried 2026-12-13, came out thinner; kept the old one |
+| edge_dune_fence | water2 | NB2.1 | A | _1 | drawn 0.3 m wide instead of 0.12 m (2026-12-13), reads as a fence now |
 | edge_dock_plank | water2 | NB2.1 | A | _1 |  |
 | edge_beach_mat | water2 | NB2.1 | A | _2 |  |
 | prop_dock_t | water2 | NB2.1 | A | _2 | not placed yet |
@@ -143,8 +143,8 @@ Raw files in assets/raw/edges/ (16:9 strips 1376x768, caps 1024x1024). Session 1
 |---|---|---|---|---|---|
 | edge_canopy_parking | commercial | NB2.1 | A | _1 |  |
 | edge_dock_bumpers | commercial | NB2.1 | A | _2 |  |
-| edge_neon_pink | commercial | NB2.1 | B | _1 | NB3 tried 2026-12-13, still loses its pink to the magenta key; needs a green key |
-| edge_neon_teal | commercial | NB2.1 | B | _2 | NB3 tried 2026-12-13, the glow came out thinner; kept the old one |
+| edge_neon_pink | commercial | NB2.1 | — | _1 | replaced by edge_neon_white tinted pink in code (2026-12-13) |
+| edge_neon_teal | commercial | NB2.1 | — | _2 | replaced by edge_neon_white tinted teal in code (2026-12-13) |
 | edge_string_lights | commercial | NB2.1 | A | _2 |  |
 | prop_awning_blue | commercial | NB2.1 | A | _1 |  |
 | prop_awning_coral | commercial | NB2.1 | A | _2 |  |
@@ -236,7 +236,7 @@ Raw files in assets/raw/edges/ (16:9 strips 1376x768, caps 1024x1024). Session 1
 | prop_cruise_ship | leftovers | NB2.1 | A | _1 |  |
 | prop_regional_jet | leftovers | NB2.1 | A | _2 |  |
 | prop_roof_dish | leftovers | NB2.1 | A | _2 |  |
-| prop_roof_water_tank | leftovers | NB3 | B | _1 | NB3 v2: cleaner, still fills its frame |
+| prop_roof_water_tank | leftovers | NB3 | A | _1 | NB3 v2, drawn 2.2 m instead of 3 m so it sits right next to the AC units (2026-12-13) |
 | prop_valet_stand | leftovers | NB2.1 | A | _1 |  |
 
 ## life (Sessions 7–8, 2026-12-13)
@@ -251,3 +251,9 @@ Raw files in assets/raw/edges/ (16:9 strips 1376x768, caps 1024x1024). Session 1
 | chr_farmhand_parts | life | NB2.1 | A | _1 | |
 | chr_angler_parts | life | NB2.1 | A | _1 | |
 | chr_party_parts | life | NB2.1 | A | _1 | |
+
+## redo3b (2026-12-13)
+
+| id | pack | model | grade | pick | note |
+|---|---|---|---|---|---|
+| edge_neon_white | redo3b | NB3 | A | _1 | white tube tinted pink or teal per club in views.ts |

@@ -12887,9 +12887,20 @@
             77,
             6
           ]
+        },
+        {
+          "n": 3,
+          "raw": "cap_gate_walk_1.jpg",
+          "files": {
+            "main": "variants/cap_gate_walk/v3.png"
+          },
+          "size": [
+            77,
+            8
+          ]
         }
       ],
-      "chosen": 1,
+      "chosen": 3,
       "published": {
         "main": "sprites/cap_gate_walk.png"
       }
@@ -13680,9 +13691,20 @@
             77,
             191
           ]
+        },
+        {
+          "n": 2,
+          "raw": "prop_golf_cart_1.jpg",
+          "files": {
+            "main": "variants/prop_golf_cart/v2.png"
+          },
+          "size": [
+            77,
+            163
+          ]
         }
       ],
-      "chosen": 1,
+      "chosen": 2,
       "published": {
         "main": "sprites/prop_golf_cart.png"
       }
@@ -16933,6 +16955,28 @@
         "arm_r": "sprites/chr_party_parts__arm_r.png",
         "foot_l": "sprites/chr_party_parts__foot_l.png",
         "foot_r": "sprites/chr_party_parts__foot_r.png"
+      }
+    },
+    "edge_neon_white": {
+      "pack": "commercial",
+      "kind": "strip",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "edge_neon_white_1.jpg",
+          "files": {
+            "main": "variants/edge_neon_white/v1.png",
+            "tiled": "variants/edge_neon_white/v1_tiled.png"
+          },
+          "size": [
+            592,
+            32
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/edge_neon_white.png"
       }
     }
   }

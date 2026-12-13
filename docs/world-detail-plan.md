@@ -899,3 +899,10 @@ Notes and leftovers:
   - **Kept the old (5):** walk gate (new ones lost the pillars), dune fence (thinner), both neon tubes (pink still lost to the magenta key; teal glow thinner), golf cart (both new ones were SUVs).
   - **Bug fixed:** puddles and window lights used a hash that could go negative, so some puddles were drawn almost zero-sized or off the road and some windows lit up mid-afternoon.
   - **Grades:** 186 A, 6 B, 0 C (the edges-pack hedge_flower C row was already replaced in Session 6).
+- 2026-12-13, last six B fixed:
+  - **Neon:** one new white neon tube (edge_neon_white, NB3) tinted pink or teal per club in views.ts; the colour comes from the building id, the same pick as the club's night glow in lighting.ts, so tube and glow now match (they could differ before).
+  - **Walk gate:** NB3 v3, a white wooden picket gate with pillar ends and a latch, no longer a copy of the iron drive gate.
+  - **Golf cart:** NB3 v2 with open sides and golf bags on the back (the first NB3 try gave SUVs). It isn't placed on the map yet.
+  - **Dune fence:** drawn 0.3 m wide instead of 0.12 m (build.ts), with the same art.
+  - **Roof water tank:** drawn 2.2 m instead of 3 m (views.ts). Not seen in game after the change.
+  - **Grades:** 191 A, 0 B, 0 C.
