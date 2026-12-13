@@ -791,8 +791,179 @@ export function populate(data: MapData, net: Net, seed: number, areas: Areas): v
     if (!blocked(rectPoly(p, 2, 2), 0)) prop(nearWater ? 'mangrove' : 'tree', p);
   }
 
+  finishHomes();
+
   data.spawn = { x: Math.round(spawn[0] * 10) / 10, y: Math.round(spawn[1] * 10) / 10 };
   void wid;
+
+  /**
+   * Last pass over the home districts (the map-flag fixes): a house whose lot lines were all blocked gets a
+   * hedge round its yard wherever the ground is free, and open lawn with nothing on it for 11 m gets trees,
+   * palms and shrubs, so no stretch of bare grass is left.
+   */
+  function finishHomes(): void {
+    const HOMEZ = new Set<Z>([...SUBURB, ...LUSH]);
+    const near = new Hash<Vec>(24);
+    const mark = (p: Vec) => near.add(p, p[0], p[1], p[0], p[1]);
+    for (const b of data.buildings) for (const p of [...b.poly, centroid(b.poly)]) mark(p);
+    for (const p of props) mark([p.x, p.y]);
+    for (const w of walls) for (const p of w.pts) mark(p);
+    for (const l of data.lots) if (l.kind !== 'land' && l.kind !== 'sea' && l.kind !== 'water' && Math.abs(polyArea(l.poly)) < 20000) for (const p of l.poly) mark(p);
+    const within = (p: Vec, r: number) => [...near.query(p[0] - r, p[1] - r, p[0] + r, p[1] + r)].some((q) => dist(q, p) < r);
+    const propAt = new Hash<Vec>(16);
+    // (its own free-ground test: blocked() counts every house's whole plot as taken, so it refuses all of these)
+    const hard = new Hash<Vec[]>(32);
+    for (const b of data.buildings) {
+      const bb = bboxOf(b.poly);
+      hard.add(b.poly, bb.x0, bb.y0, bb.x1, bb.y1);
+    }
+    for (const l of data.lots)
+      if (l.kind !== 'land' && l.kind !== 'sea' && l.kind !== 'field' && l.kind !== 'park' && l.kind !== 'golf' && Math.abs(polyArea(l.poly)) < 2500) {
+        const bb = bboxOf(l.poly);
+        hard.add(l.poly, bb.x0, bb.y0, bb.x1, bb.y1);
+      }
+    /** Open ground: off the roads, the water, buildings, paving and props, for r metres round p. */
+    const free = (p: Vec, r: number) => {
+      // (query() hands back whole grid cells, so measure)
+      if (wet(p) || [...propAt.query(p[0] - r, p[1] - r, p[0] + r, p[1] + r)].some((q) => dist(q, p) < r + 0.6)) return false;
+      for (const s of segs.query(p[0] - r - 30, p[1] - r - 30, p[0] + r + 30, p[1] + r + 30)) if (segDist(p, s.a, s.b) < s.clear + r + 0.4) return false;
+      const probes: Vec[] = [p, add(p, [r, 0]), add(p, [-r, 0]), add(p, [0, r]), add(p, [0, -r])];
+      for (const P of hard.query(p[0] - r, p[1] - r, p[0] + r, p[1] + r)) if (probes.some((q) => pointInPoly(q, P))) return false;
+      return true;
+    };
+    /** Within 3 m of a road's edge (bins don't go on the sidewalk). */
+    const nearRoadEdge = (q: Vec) => [...segs.query(q[0] - 30, q[1] - 30, q[0] + 30, q[1] + 30)].some((s) => segDist(q, s.a, s.b) < s.clear + 3);
+    for (const p of props) propAt.add([p.x, p.y], p.x, p.y, p.x, p.y);
+    const wallPts = new Hash<Vec>(24);
+    for (const w of walls) for (const p of w.pts) wallPts.add(p, p[0], p[1], p[0], p[1]);
+
+    // 1. houses with no lot line anywhere near: a hedge 2.5 m out from the walls, piece by piece
+    for (const b of data.buildings) {
+      if (b.type !== 'house') continue;
+      const c = centroid(b.poly);
+      if (!HOMEZ.has(zoneAt(c))) continue;
+      if ([...wallPts.query(c[0] - 26, c[1] - 26, c[0] + 26, c[1] + 26)].some((p) => dist(p, c) < 26)) continue;
+      const e0 = sub(b.poly[1], b.poly[0]);
+      const ang = Math.atan2(e0[1], e0[0]);
+      const ax: Vec = [Math.cos(ang), Math.sin(ang)], ay = right(ax);
+      let u0 = Infinity, u1 = -Infinity, v0 = Infinity, v1 = -Infinity;
+      for (const p of b.poly) {
+        const d = sub(p, c);
+        const u = dot2(d, ax), v = dot2(d, ay);
+        (u0 = Math.min(u0, u)), (u1 = Math.max(u1, u)), (v0 = Math.min(v0, v)), (v1 = Math.max(v1, v));
+      }
+      const m = 2.5;
+      const P = (u: number, v: number) => add(c, add(mul(ax, u), mul(ay, v)));
+      const ring = [P(u0 - m, v0 - m), P(u1 + m, v0 - m), P(u1 + m, v1 + m), P(u0 - m, v1 + m), P(u0 - m, v0 - m)];
+      const line = new Polyline(ring);
+      // (left open in front of every door)
+      const doors = (b.entrances ?? []).map((en) => {
+        const p0 = b.poly[en.edge], p1 = b.poly[(en.edge + 1) % b.poly.length];
+        return add(p0, mul(sub(p1, p0), en.t));
+      });
+      let run: Vec[] = [];
+      const flush = () => {
+        if (run.length >= 2 && dist(run[0], run[run.length - 1]) > 1.2) {
+          walls.push({ id: `w${wid++}`, kind: 'hedge', pts: run.map((q) => [Math.round(q[0] * 100) / 100, Math.round(q[1] * 100) / 100] as Vec) });
+          for (const q of run) (wallPts.add(q, q[0], q[1], q[0], q[1]), mark(q));
+        }
+        run = [];
+      };
+      for (let s0 = 0; s0 < line.length; s0 += 1.2) {
+        const a = line.at(s0).p, b2 = line.at(Math.min(line.length, s0 + 1.2)).p;
+        const mid = mul(add(a, b2), 0.5);
+        const bad = !free(mid, 0.5) || doors.some((d) => dist(d, mid) < 3.4);
+        if (bad) flush();
+        else {
+          if (!run.length) run.push(a);
+          run.push(b2);
+        }
+      }
+      flush();
+    }
+
+    // 2. bare lawn: every 8 m point with nothing within 11 m (and off the roads and the water) gets planted
+    const B = data.bounds;
+    for (let x = B.x0; x < B.x1; x += 8)
+      for (let y = B.y0; y < B.y1; y += 8) {
+        const q: Vec = [x + (rand() - 0.5) * 4, y + (rand() - 0.5) * 4];
+        // (the district's own zone, so the park islands inside home districts get trees on their open lawn too)
+        if (!(HOMEZ.has(zoneAt(q)) || HOMEZ.has((districtAt(q)?.zone ?? '') as Z)) || within(q, 11) || wet(q)) continue;
+        if (!free(q, 1.5)) continue;
+        const r = rand();
+        prop(r < 0.4 ? 'tree' : r < 0.7 ? 'palm' : 'bush', q, rand() * Math.PI * 2);
+        mark(q);
+        propAt.add(q, q[0], q[1], q[0], q[1]);
+      }
+
+    // 3. shops and eateries whose bins didn't fit out back: wheelie bins on whichever side has room
+    const bins = new Hash<Vec>(24);
+    for (const p of props) if (p.type === 'dumpster' || p.type === 'wheelie_bins' || (p.type === 'extra' && (p.sp === 'dumpster_enclosure' || p.sp === 'grease_bin'))) bins.add([p.x, p.y], p.x, p.y, p.x, p.y);
+    for (const b of data.buildings) {
+      const c = centroid(b.poly);
+      if (!SERVICE.has(b.type) || FARM.has(zoneAt(c))) continue;
+      const R = Math.max(...b.poly.map((p) => dist(p, c))) + 7;
+      if ([...bins.query(c[0] - R, c[1] - R, c[0] + R, c[1] + R)].some((p) => dist(p, c) < R)) continue;
+      const tries: [Vec, number][] = [];
+      for (let i = 0; i < b.poly.length; i++) {
+        const p0 = b.poly[i], p1 = b.poly[(i + 1) % b.poly.length];
+        const len = dist(p0, p1);
+        if (len < 3) continue;
+        const tt = mul(sub(p1, p0), 1 / len);
+        let n = right(tt);
+        if (dot2(n, sub(c, p0)) > 0) n = mul(n, -1);
+        for (const k of [0.25, 0.75, 0.5, 0.1, 0.9]) tries.push([add(add(p0, mul(tt, len * k)), mul(n, 1.5)), Math.atan2(tt[1], tt[0])]);
+      }
+      // (the front faces the street: try the other sides first)
+      tries.sort(() => rand() - 0.5);
+      for (const [q, rot] of tries) {
+        if (nearRoadEdge(q) || !free(q, 0.8)) continue;
+        prop('wheelie_bins', q, rot);
+        bins.add(q, q[0], q[1], q[0], q[1]);
+        propAt.add(q, q[0], q[1], q[0], q[1]);
+        break;
+      }
+    }
+
+    // 4. bits of grass shore that got no edge (where a natural shore meets a field track or a lawn): riprap
+    const kitAt = new Hash<Vec>(16);
+    for (const e of edges)
+      if (e.kind === 'seawall' || e.kind === 'riprap' || e.kind === 'dock' || e.kind === 'wrack')
+        for (let i = 0; i + 1 < e.pts.length; i++) {
+          const n = Math.max(1, Math.ceil(dist(e.pts[i], e.pts[i + 1]) / 2));
+          for (let k = 0; k <= n; k++) {
+            const q = add(e.pts[i], mul(sub(e.pts[i + 1], e.pts[i]), k / n));
+            kitAt.add(q, q[0], q[1], q[0], q[1]);
+          }
+        }
+    const soft = new PolySet(data.lots.filter((l) => l.kind === 'beach' || l.surface === 'mangrove' || l.surface === 'boardwalk' || l.surface === 'marsh').map((l) => l.poly));
+    for (const l of data.lots) {
+      if (l.kind !== 'land' || l.surface !== 'grass' || Math.abs(polyArea(l.poly)) < 2000) continue;
+      const P = l.poly;
+      for (let i = 0; i < P.length; i++) {
+        const a = P[i], b2 = P[(i + 1) % P.length];
+        const len = dist(a, b2);
+        if (len < 1) continue;
+        const tt = mul(sub(b2, a), 1 / len), n = right(tt);
+        for (let s = 0; s < len; s += 5) {
+          const p = add(a, mul(tt, s));
+          if (p[0] < B.x0 + 30 || p[1] < B.y0 + 30 || p[0] > B.x1 - 30 || p[1] > B.y1 - 30) continue;
+          const wa = wet(add(p, mul(n, 4))), wb = wet(sub(p, mul(n, 4)));
+          if (wa === wb) continue;
+          const toWater = wa ? n : mul(n, -1);
+          if (soft.contains(sub(p, mul(toWater, 5))) || soft.contains(p)) continue;
+          if ([...kitAt.query(p[0] - 6, p[1] - 6, p[0] + 6, p[1] + 6)].some((q) => dist(q, p) < 6)) continue;
+          const q = add(p, mul(toWater, 1.1));
+          const e = Math.min(5.5, len - s);
+          edges.push({ kind: 'riprap', pts: [sub(q, mul(tt, 0.5)), add(q, mul(tt, e))], w: 3.4 });
+          for (let k = 0; k <= 3; k++) {
+            const r = add(q, mul(tt, (e * k) / 3));
+            kitAt.add(r, r[0], r[1], r[0], r[1]);
+          }
+        }
+      }
+    }
+  }
 
   // ======================================================================================================
 

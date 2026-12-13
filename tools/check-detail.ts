@@ -108,6 +108,7 @@ for (const w of data.walls ?? []) for (const p of w.pts) things.add(p, p);
 for (const l of data.lots) if (l.kind !== 'land' && l.kind !== 'sea' && l.kind !== 'water' && Math.abs(polyArea(l.poly)) < 20000) for (const p of l.poly) things.add(p, p);
 const B = data.bounds;
 const bare: Vec[] = [];
+const wetBare = waterTest(data);
 for (let x = B.x0; x < B.x1; x += 8)
   for (let y = B.y0; y < B.y1; y += 8) {
     const q: Vec = [x, y];
@@ -115,7 +116,8 @@ for (let x = B.x0; x < B.x1; x += 8)
     if (![q, [x + 40, y], [x - 40, y], [x, y + 40], [x, y - 40]].every((p) => HOMES.has(zone(p as Vec)))) continue;
     if (things.near(q, 11).some((p) => dist(p, q) < 11)) continue;
     if (nearRoad(q, 4)) continue;
-    // on land? (inside a land lot and not in water)
+    // on land? (open water is not bare ground)
+    if (wetBare(q)) continue;
     bare.push(q);
   }
 // clusters of bare points over ~600 m² (10+ points of 64 m²)

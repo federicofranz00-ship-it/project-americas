@@ -911,3 +911,12 @@ Notes and leftovers:
   - **Resort hotel:** two of the hotel's carts beside the front door.
   - **Driveways:** in the island, villa, grove and gables districts about one side drive in seven has a golf cart instead of the car (about 225).
   - **check-detail:** houses with no hedge, wall or fence 57 → 71 and bare ground 53 → 62; the drive carts change the generator's random sequence, so later choices come out differently. One car park flagged before is now 0. Roads and interiors unchanged.
+- 2026-12-13, map flags fixed: a last pass in the generator, `finishHomes()` in blocks.ts, runs over the home districts after everything else is placed. It uses its own free-ground test, because blocked() counts every house's whole plot as taken.
+  - **Houses with no lot line:** get a hedge 2.5 m out from the walls, piece by piece where the ground is free, open in front of each door. Flags 71 → 1.
+  - **Open lawn with nothing for 11 m:** gets a tree, palm or shrub. This includes the park islands inside home districts. Flags 62 → 5.
+  - **Shops and eateries with no bins:** get wheelie bins on whichever side has room, kept off the sidewalk. Flags 39 → 3.
+  - **Grass shore with no edge:** gets riprap. Flags 21 → 0.
+  - **check-detail fix:** the bare-ground rule now skips open water; it had been counting lakes and sea as bare ground.
+  - **Bug found:** the spatial Hash query hands back whole grid cells, so callers must measure distance themselves.
+  - **Left as is:** docks with no boat (11, some are fine) and one field.
+  - **Map generation:** now takes about 3 minutes (it was about 1.5).
