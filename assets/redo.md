@@ -192,3 +192,34 @@ Raw files in assets/raw/edges/ (16:9 strips 1376x768, caps 1024x1024). Session 1
 | prop_fuel_tank | landmarks2 | NB2.1 | A | _1 |  |
 | prop_jet_bridge | landmarks2 | NB2.1 | A | _1 |  |
 | prop_tanker_truck | landmarks2 | NB2.1 | A | _1 |  |
+
+## rural (Session 5, 2026-12-13)
+
+| id | pack | model | grade | pick | note |
+|---|---|---|---|---|---|
+| edge_boardwalk_marsh | rural | NB2.1 | A | _1 |  |
+| edge_dirt_track | rural | NB2.1 | A | _1 |  |
+| edge_ditch | rural | NB2.1 | A | _1 |  |
+| edge_hedgerow | rural | NB2.1 | A | _1 |  |
+| prop_airboat | rural | NB2.1 | A | _1 |  |
+| prop_barn_roof | rural | NB2.1 | A | _2 |  |
+| prop_cattle_group | rural | NB2.1 | A | _1 | six cows, one sprite |
+| prop_chicken_coop | rural | NB2.1 | A | _1 |  |
+| prop_fruit_stand | rural | NB2.1 | A | _2 |  |
+| prop_greenhouse | rural | NB2.1 | A | _1 |  |
+| prop_junk_pile | rural | NB2.1 | A | _2 |  |
+| prop_motel_roof | rural | NB2.1 | A | _2 |  |
+| prop_radio_tower | rural | NB2.1 | A | _2 | guy wires spread wide |
+| prop_rest_pavilion | rural | NB2.1 | A | _1 |  |
+| prop_rv | rural | NB2.1 | A | _1 |  |
+| prop_rv_pad | rural | NB2.1 | B | _1 | grass edge is a blob, not a rectangle |
+| prop_silos | rural | NB2.1 | A | _1 |  |
+| prop_stilt_cabin | rural | NB2.1 | A | _2 |  |
+| prop_swamp_shack | rural | NB2.1 | A | _1 |  |
+| tex_citrus_rows | rural | NB2.1 | A | _1 |  |
+| tex_fallow | rural | NB2.1 | A | _1 |  |
+| tex_marsh_open | rural | NB2.1 | A | _2 |  |
+| tex_pasture | rural | NB2.1 | B | _2 | cow paths repeat visibly |
+| tex_reef | rural | NB2.1 | B | _2 | busy at close range, hard patch edges |
+| tex_sugarcane | rural | NB2.1 | A | _1 |  |
+| tex_tomato_rows | rural | NB2.1 | A | _1 |  |

@@ -251,8 +251,41 @@ console.log(`checked ${pools} pools, ${houses} houses in the home districts, ${d
 // --- Session 4: landmarks keep their hero roofs ----------------------------------------------------------
 for (const b of data.buildings) if ((b.type === 'mall' || b.type === 'police' || (b.type === 'clinic' && b.name)) && !b.roofSprite) flag('landmark without a hero roof', centroid(b.poly));
 
+// --- Session 5: every crop parcel meets a track, ditch or hedgerow; every farmyard reaches a road ------------
+// points along every road, every ~20 m
+const nodeAt = new Map(data.nodes.map((n) => [n.id, [n.x, n.y] as Vec]));
+const roadLine: Vec[] = [];
+for (const rd of data.roads) {
+  const ctl = [nodeAt.get(rd.a)!, ...(rd.points ?? []), nodeAt.get(rd.b)!];
+  for (let i = 0; i + 1 < ctl.length; i++) {
+    const n = Math.max(1, Math.ceil(dist(ctl[i], ctl[i + 1]) / 20));
+    for (let k = 0; k < n; k++) roadLine.push([ctl[i][0] + ((ctl[i + 1][0] - ctl[i][0]) * k) / n, ctl[i][1] + ((ctl[i + 1][1] - ctl[i][1]) * k) / n]);
+  }
+}
+const CROP = new Set(['crops', 'sugarcane', 'citrus', 'tomato', 'pasture', 'fallow']);
+const farmLines = (data.edges ?? []).filter((e) => e.kind === 'track' || e.kind === 'ditch' || e.kind === 'hedgerow');
+let parcelN = 0;
+for (const l of data.lots) {
+  if (l.kind !== 'field' || !CROP.has(l.surface)) continue;
+  parcelN++;
+  const xs = l.poly.map((p) => p[0]), ys = l.poly.map((p) => p[1]);
+  const x0 = Math.min(...xs) - 8, x1 = Math.max(...xs) + 8, y0 = Math.min(...ys) - 8, y1 = Math.max(...ys) + 8;
+  const inBox = (p: Vec) => p[0] >= x0 && p[0] <= x1 && p[1] >= y0 && p[1] <= y1;
+  const touches = farmLines.some((e) => e.pts.some(inBox) || inBox([(e.pts[0][0] + e.pts[e.pts.length - 1][0]) / 2, (e.pts[0][1] + e.pts[e.pts.length - 1][1]) / 2]));
+  // (a parcel that fills its whole block is bounded by the streets instead)
+  const streetSide = roadLine.some(inBox);
+  if (!touches && !streetSide) flag('field with no track, ditch or hedgerow', centroid(l.poly));
+}
+let yards = 0;
+for (const b of data.buildings) {
+  if (b.roofSprite !== 'prop_barn_roof') continue;
+  yards++;
+  const c = centroid(b.poly);
+  if (!roadLine.some((p) => dist(p, c) < 90)) flag('farmyard with no road link', c);
+}
+console.log(`checked ${parcelN} crop parcels, ${yards} farmyards`);
 console.log(`checked ${flat} flat roofs, ${shops} shops and eateries`);
-const rules = ['pool without a deck', 'car park with no way to a street', 'house with no hedge, wall or fence', 'bare ground over 600 m² (home districts)', 'dead end without a turnaround', 'dock with no boat (some are fine)', 'shore with no edge kit (10 m pieces)', 'axis-aligned pond', 'car park without stall lines', 'long car park rows without a tree island', 'flat roof with no equipment (over 150 m²)', 'shop with no service side', 'landmark without a hero roof'];
+const rules = ['pool without a deck', 'car park with no way to a street', 'house with no hedge, wall or fence', 'bare ground over 600 m² (home districts)', 'dead end without a turnaround', 'dock with no boat (some are fine)', 'shore with no edge kit (10 m pieces)', 'axis-aligned pond', 'car park without stall lines', 'long car park rows without a tree island', 'flat roof with no equipment (over 150 m²)', 'shop with no service side', 'landmark without a hero roof', 'field with no track, ditch or hedgerow', 'farmyard with no road link'];
 for (const r of rules) {
   const l = breaks[r] ?? [];
   console.log(`${String(l.length).padStart(6)}  ${r}`);

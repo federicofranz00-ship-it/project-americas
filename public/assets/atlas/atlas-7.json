@@ -1,191 +1,119 @@
 {
  "frames": {
-  "prop_crane": {
+  "prop_barn_roof": {
    "frame": {
     "x": 2,
     "y": 2,
-    "w": 2000,
-    "h": 523
+    "w": 1084,
+    "h": 665
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 2000,
-    "h": 523
+    "w": 1084,
+    "h": 665
    },
    "sourceSize": {
-    "w": 2000,
-    "h": 523
+    "w": 1084,
+    "h": 665
    },
    "anchor": {
     "x": 0.5,
     "y": 0.5
    }
   },
-  "prop_jet_bridge": {
+  "hero_nightclub_1": {
    "frame": {
     "x": 2,
-    "y": 529,
-    "w": 1311,
-    "h": 453
+    "y": 671,
+    "w": 996,
+    "h": 656
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 1311,
-    "h": 453
+    "w": 996,
+    "h": 656
    },
    "sourceSize": {
-    "w": 1311,
-    "h": 453
+    "w": 996,
+    "h": 656
    },
    "anchor": {
     "x": 0.5,
     "y": 0.5
    }
   },
-  "veg_royal_palm": {
+  "prop_tank": {
    "frame": {
-    "x": 1317,
-    "y": 529,
-    "w": 448,
-    "h": 453
+    "x": 1090,
+    "y": 2,
+    "w": 640,
+    "h": 640
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 448,
-    "h": 453
+    "w": 640,
+    "h": 640
    },
    "sourceSize": {
-    "w": 448,
-    "h": 453
+    "w": 640,
+    "h": 640
    },
    "anchor": {
     "x": 0.5,
     "y": 0.5
    }
   },
-  "veg_tree": {
+  "veg_oak": {
    "frame": {
-    "x": 2,
-    "y": 986,
-    "w": 448,
-    "h": 451
+    "x": 1002,
+    "y": 671,
+    "w": 640,
+    "h": 612
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 448,
-    "h": 451
+    "w": 640,
+    "h": 612
    },
    "sourceSize": {
-    "w": 448,
-    "h": 451
+    "w": 640,
+    "h": 612
    },
    "anchor": {
     "x": 0.5,
     "y": 0.5
    }
   },
-  "prop_ambulance_canopy": {
-   "frame": {
-    "x": 454,
-    "y": 986,
-    "w": 768,
-    "h": 450
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 768,
-    "h": 450
-   },
-   "sourceSize": {
-    "w": 768,
-    "h": 450
-   },
-   "anchor": {
-    "x": 0.5,
-    "y": 0.5
-   }
-  },
-  "veh_cargo_body": {
+  "hero_cruise_terminal": {
    "frame": {
     "x": 2,
-    "y": 1441,
-    "w": 1920,
-    "h": 438
+    "y": 1331,
+    "w": 1244,
+    "h": 598
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 1920,
-    "h": 438
+    "w": 1244,
+    "h": 598
    },
    "sourceSize": {
-    "w": 1920,
-    "h": 438
-   },
-   "anchor": {
-    "x": 0.5,
-    "y": 0.5
-   }
-  },
-  "veg_coconut_palm": {
-   "frame": {
-    "x": 1226,
-    "y": 986,
-    "w": 448,
-    "h": 436
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 448,
-    "h": 436
-   },
-   "sourceSize": {
-    "w": 448,
-    "h": 436
-   },
-   "anchor": {
-    "x": 0.5,
-    "y": 0.5
-   }
-  },
-  "prop_dune_crossover": {
-   "frame": {
-    "x": 1769,
-    "y": 529,
-    "w": 192,
-    "h": 424
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 192,
-    "h": 424
-   },
-   "sourceSize": {
-    "w": 192,
-    "h": 424
+    "w": 1244,
+    "h": 598
    },
    "anchor": {
     "x": 0.5,

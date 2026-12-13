@@ -51,6 +51,8 @@ export interface Shape {
   pts: Vec[];
   /** Drawn on the elevated deck plane (above ground-level cars and people). */
   deck?: boolean;
+  /** Turns a tiled texture (crop rows), radians. */
+  rot?: number;
   /**
    * A strip texture laid along a line: [origin x, origin y, tangent x, tangent y, width m, distance
    * along the line at the origin m]. The texture's height spans the width; it repeats along.
@@ -257,7 +259,7 @@ export function buildMap(data: MapData): MapGeometry {
     // small water lots are swimming pools; the rest of the inland water is darker than the sea
     const mat = lot.kind === 'water' ? (Math.abs(polyArea(lot.poly)) < 400 ? 'pool' : 'lake') : lot.surface;
     // curb cuts: a drive or a car park's mouth paved across the sidewalk, over the kerb
-    for (const pts of tiled(lot.poly)) shapes.push({ layer: lot.kind === 'apron' ? LAYER.CURB : LAYER.LOT, mat, pts });
+    for (const pts of tiled(lot.poly)) shapes.push({ layer: lot.kind === 'apron' ? LAYER.CURB : LAYER.LOT, mat, pts, ...(lot.rot ? { rot: lot.rot } : {}) });
     // stone coping round a pool, straddling its edge
     if (mat === 'pool') stripShapes([...lot.poly, lot.poly[0]], 'e_coping', 0.5, LAYER.LOT, shapes);
   }
@@ -376,6 +378,7 @@ const EDGE: Record<Edge['kind'], [string, number]> = {
   seawall: ['e_seawall', 0.8], riprap: ['e_riprap', 3], wrack: ['e_wrack', 0.9], parapet: ['e_parapet', 0.5],
   dune_fence: ['e_dune_fence', 0.12], dock: ['e_dock', 2], beach_mat: ['e_beach_mat', 1.5],
   bumpers: ['e_bumpers', 0.6], lights: ['e_lights', 0.25], canopy: ['e_canopy', 5], pipes: ['e_pipes', 2],
+  track: ['e_track', 3], ditch: ['e_ditch', 2], hedgerow: ['e_hedgerow', 3], boardwalk: ['e_boardwalk', 1.5],
 };
 
 function edgeShapes(e: Edge, shapes: Shape[]): void {

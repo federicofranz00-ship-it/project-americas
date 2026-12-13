@@ -233,6 +233,7 @@ const EXTRA_SOLID: Record<string, [number, number] | number> = {
   dumpster_enclosure: [3.8, 3], grease_bin: 0.5, delivery_van: [6, 2.2], box_truck: [8, 2.5], cart_corral: [3, 1.4], ev_charger: 0.4,
   mailbox_kiosk: 0.9, propane_cage: [1.7, 0.9], generator: [3, 1.3], transformer: [1.6, 1.6], guard_booth: [2.2, 2.2], bbq_pavilion: 0.35,
   fuel_tank: 9.8, tanker_truck: [14, 2.6], armored_van: [6.5, 2.3],
+  silos: [8.4, 4], chicken_coop: [2.4, 2.4], airboat: [5.5, 2.4], rv: [10, 2.6], junk_pile: [10, 5], swamp_shack: [5, 5], stilt_cabin: [4.6, 4.6], greenhouse: [15, 5.4],
 };
 const hasCollider = (p: Prop) => !!RADIUS[p.type] || BOXED.has(p.type) || (p.type === 'extra' && !!EXTRA_SOLID[p.sp ?? '']);
 

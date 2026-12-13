@@ -15644,6 +15644,563 @@
       "published": {
         "main": "sprites/prop_tanker_truck.png"
       }
+    },
+    "edge_boardwalk_marsh": {
+      "pack": "rural",
+      "kind": "strip",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "edge_boardwalk_marsh_1.jpg",
+          "files": {
+            "main": "variants/edge_boardwalk_marsh/v1.png",
+            "tiled": "variants/edge_boardwalk_marsh/v1_tiled.png"
+          },
+          "size": [
+            431,
+            128
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/edge_boardwalk_marsh.png"
+      }
+    },
+    "edge_dirt_track": {
+      "pack": "rural",
+      "kind": "strip",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "edge_dirt_track_1.jpg",
+          "files": {
+            "main": "variants/edge_dirt_track/v1.png",
+            "tiled": "variants/edge_dirt_track/v1_tiled.png"
+          },
+          "size": [
+            388,
+            200
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/edge_dirt_track.png"
+      }
+    },
+    "edge_ditch": {
+      "pack": "rural",
+      "kind": "strip",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "edge_ditch_1.jpg",
+          "files": {
+            "main": "variants/edge_ditch/v1.png",
+            "tiled": "variants/edge_ditch/v1_tiled.png"
+          },
+          "size": [
+            363,
+            160
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/edge_ditch.png"
+      }
+    },
+    "edge_hedgerow": {
+      "pack": "rural",
+      "kind": "strip",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "edge_hedgerow_1.jpg",
+          "files": {
+            "main": "variants/edge_hedgerow/v1.png",
+            "tiled": "variants/edge_hedgerow/v1_tiled.png"
+          },
+          "size": [
+            375,
+            200
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/edge_hedgerow.png"
+      }
+    },
+    "prop_airboat": {
+      "pack": "rural",
+      "kind": "sprite",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "prop_airboat_1.jpg",
+          "files": {
+            "main": "variants/prop_airboat/v1.png"
+          },
+          "size": [
+            352,
+            121
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/prop_airboat.png"
+      }
+    },
+    "prop_barn_roof": {
+      "pack": "rural",
+      "kind": "sprite",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "prop_barn_roof_2.jpg",
+          "files": {
+            "main": "variants/prop_barn_roof/v1.png"
+          },
+          "size": [
+            1084,
+            665
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/prop_barn_roof.png"
+      }
+    },
+    "prop_cattle_group": {
+      "pack": "rural",
+      "kind": "sprite",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "prop_cattle_group_1.jpg",
+          "files": {
+            "main": "variants/prop_cattle_group/v1.png"
+          },
+          "size": [
+            768,
+            439
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/prop_cattle_group.png"
+      }
+    },
+    "prop_chicken_coop": {
+      "pack": "rural",
+      "kind": "sprite",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "prop_chicken_coop_1.jpg",
+          "files": {
+            "main": "variants/prop_chicken_coop/v1.png"
+          },
+          "size": [
+            256,
+            190
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/prop_chicken_coop.png"
+      }
+    },
+    "prop_fruit_stand": {
+      "pack": "rural",
+      "kind": "sprite",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "prop_fruit_stand_2.jpg",
+          "files": {
+            "main": "variants/prop_fruit_stand/v1.png"
+          },
+          "size": [
+            320,
+            274
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/prop_fruit_stand.png"
+      }
+    },
+    "prop_greenhouse": {
+      "pack": "rural",
+      "kind": "sprite",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "prop_greenhouse_1.jpg",
+          "files": {
+            "main": "variants/prop_greenhouse/v1.png"
+          },
+          "size": [
+            1024,
+            450
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/prop_greenhouse.png"
+      }
+    },
+    "prop_junk_pile": {
+      "pack": "rural",
+      "kind": "sprite",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "prop_junk_pile_2.jpg",
+          "files": {
+            "main": "variants/prop_junk_pile/v1.png"
+          },
+          "size": [
+            768,
+            439
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/prop_junk_pile.png"
+      }
+    },
+    "prop_motel_roof": {
+      "pack": "rural",
+      "kind": "sprite",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "prop_motel_roof_2.jpg",
+          "files": {
+            "main": "variants/prop_motel_roof/v1.png"
+          },
+          "size": [
+            1297,
+            546
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/prop_motel_roof.png"
+      }
+    },
+    "prop_radio_tower": {
+      "pack": "rural",
+      "kind": "sprite",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "prop_radio_tower_2.jpg",
+          "files": {
+            "main": "variants/prop_radio_tower/v1.png"
+          },
+          "size": [
+            768,
+            765
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/prop_radio_tower.png"
+      }
+    },
+    "prop_rest_pavilion": {
+      "pack": "rural",
+      "kind": "sprite",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "prop_rest_pavilion_1.jpg",
+          "files": {
+            "main": "variants/prop_rest_pavilion/v1.png"
+          },
+          "size": [
+            896,
+            521
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/prop_rest_pavilion.png"
+      }
+    },
+    "prop_rv": {
+      "pack": "rural",
+      "kind": "sprite",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "prop_rv_1.jpg",
+          "files": {
+            "main": "variants/prop_rv/v1.png"
+          },
+          "size": [
+            640,
+            208
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/prop_rv.png"
+      }
+    },
+    "prop_rv_pad": {
+      "pack": "rural",
+      "kind": "sprite",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "prop_rv_pad_1.jpg",
+          "files": {
+            "main": "variants/prop_rv_pad/v1.png"
+          },
+          "size": [
+            638,
+            1207
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/prop_rv_pad.png"
+      }
+    },
+    "prop_silos": {
+      "pack": "rural",
+      "kind": "sprite",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "prop_silos_1.jpg",
+          "files": {
+            "main": "variants/prop_silos/v1.png"
+          },
+          "size": [
+            576,
+            288
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/prop_silos.png"
+      }
+    },
+    "prop_stilt_cabin": {
+      "pack": "rural",
+      "kind": "sprite",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "prop_stilt_cabin_2.jpg",
+          "files": {
+            "main": "variants/prop_stilt_cabin/v1.png"
+          },
+          "size": [
+            448,
+            456
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/prop_stilt_cabin.png"
+      }
+    },
+    "prop_swamp_shack": {
+      "pack": "rural",
+      "kind": "sprite",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "prop_swamp_shack_1.jpg",
+          "files": {
+            "main": "variants/prop_swamp_shack/v1.png"
+          },
+          "size": [
+            512,
+            491
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/prop_swamp_shack.png"
+      }
+    },
+    "tex_fallow": {
+      "pack": "rural",
+      "kind": "texture",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "tex_fallow_1.jpg",
+          "files": {
+            "main": "variants/tex_fallow/v1.png",
+            "tiled": "variants/tex_fallow/v1_tiled.png"
+          },
+          "size": [
+            640,
+            640
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/tex_fallow.png"
+      }
+    },
+    "tex_marsh_open": {
+      "pack": "rural",
+      "kind": "texture",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "tex_marsh_open_2.jpg",
+          "files": {
+            "main": "variants/tex_marsh_open/v1.png",
+            "tiled": "variants/tex_marsh_open/v1_tiled.png"
+          },
+          "size": [
+            768,
+            768
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/tex_marsh_open.png"
+      }
+    },
+    "tex_pasture": {
+      "pack": "rural",
+      "kind": "texture",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "tex_pasture_2.jpg",
+          "files": {
+            "main": "variants/tex_pasture/v1.png",
+            "tiled": "variants/tex_pasture/v1_tiled.png"
+          },
+          "size": [
+            768,
+            768
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/tex_pasture.png"
+      }
+    },
+    "tex_reef": {
+      "pack": "rural",
+      "kind": "texture",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "tex_reef_2.jpg",
+          "files": {
+            "main": "variants/tex_reef/v1.png",
+            "tiled": "variants/tex_reef/v1_tiled.png"
+          },
+          "size": [
+            1536,
+            1536
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/tex_reef.png"
+      }
+    },
+    "tex_sugarcane": {
+      "pack": "rural",
+      "kind": "texture",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "tex_sugarcane_1.jpg",
+          "files": {
+            "main": "variants/tex_sugarcane/v1.png",
+            "tiled": "variants/tex_sugarcane/v1_tiled.png"
+          },
+          "size": [
+            768,
+            768
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/tex_sugarcane.png"
+      }
+    },
+    "tex_tomato_rows": {
+      "pack": "rural",
+      "kind": "texture",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "tex_tomato_rows_1.jpg",
+          "files": {
+            "main": "variants/tex_tomato_rows/v1.png",
+            "tiled": "variants/tex_tomato_rows/v1_tiled.png"
+          },
+          "size": [
+            512,
+            512
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/tex_tomato_rows.png"
+      }
+    },
+    "tex_citrus_rows": {
+      "pack": "rural",
+      "kind": "texture",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "tex_citrus_rows_1.jpg",
+          "files": {
+            "main": "variants/tex_citrus_rows/v1.png",
+            "tiled": "variants/tex_citrus_rows/v1_tiled.png"
+          },
+          "size": [
+            1024,
+            1024
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/tex_citrus_rows.png"
+      }
     }
   }
 }

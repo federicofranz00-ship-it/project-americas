@@ -92,6 +92,18 @@ export const MATS: Record<string, Mat> = {
   e_lights: { color: 0xffe9b0, tex: 'edge_string_lights' },
   e_canopy: { color: 0xc4c8cc, tex: 'edge_canopy_parking' },
   e_pipes: { color: 0x9a9890, tex: 'edge_pipe_rack' },
+  e_track: { color: 0xa08a64, tex: 'edge_dirt_track' },
+  e_ditch: { color: 0x4f6a3e, tex: 'edge_ditch' },
+  e_hedgerow: { color: 0x34502a, tex: 'edge_hedgerow' },
+  e_boardwalk: { color: 0x8f8576, tex: 'edge_boardwalk_marsh' },
+  marsh_open: { color: 0x8f8d62, tex: 'tex_marsh_open', tile: 12 },
+  hammock: { color: 0x3c5a2c, tex: 'tex_groundcover', tile: 6 },
+  sugarcane: { color: 0x6f9a3e, tex: 'tex_sugarcane', tile: 12 },
+  citrus: { color: 0x4f7a34, tex: 'tex_citrus_rows', tile: 16 },
+  tomato: { color: 0x4a5a3a, tex: 'tex_tomato_rows', tile: 8 },
+  pasture: { color: 0x8aa050, tex: 'tex_pasture', tile: 12 },
+  fallow: { color: 0x6e5a40, tex: 'tex_fallow', tile: 10 },
+  reef: { color: 0x3fb8c0, tex: 'tex_reef', tile: 24, alpha: 0.75 },
   e_bed: { color: 0x4a5a32, tex: 'edge_bed_strip' },
   e_edging: { color: 0xa85a3e, tex: 'edge_edging' },
   e_curb: { color: 0xcfc9bd, tex: 'edge_curb' },
@@ -296,7 +308,7 @@ class ChunkPlane {
         color: m.tint ?? 0xffffff,
         alpha: (m.alpha ?? 1) * (m.texAlpha ?? 1),
         textureSpace: 'global',
-        matrix: new Matrix().scale(tile / tex.width, tile / tex.height),
+        matrix: new Matrix().scale(tile / tex.width, tile / tex.height).rotate(s.rot ?? 0),
       });
     } else g.fill({ color: m.color, alpha: m.alpha ?? 1 });
   }

@@ -1,0 +1,257 @@
+{
+ "pack": "rural",
+ "notes": "World detail Session 5 (2026-12-13), Nano Banana 2.1: farm, marsh, outer map and reef.",
+ "assets": [
+  {
+   "id": "tex_sugarcane",
+   "kind": "texture",
+   "photo": true,
+   "aspect": "1:1",
+   "prompt": "A 12 m by 12 m patch of a sugarcane field seen from directly above: dense tall green sugarcane leaves in straight rows running top to bottom, narrow dark gaps between the rows, a few dry yellow leaves.",
+   "post": {
+    "tileMeters": 12
+   }
+  },
+  {
+   "id": "tex_citrus_rows",
+   "kind": "texture",
+   "photo": true,
+   "aspect": "1:1",
+   "prompt": "A 16 m by 16 m patch of an orange grove seen from directly above: round dark green citrus tree crowns about 4 m across in straight rows running top to bottom, a few orange fruits showing, pale sandy soil with mown grass strips between the rows.",
+   "post": {
+    "tileMeters": 16
+   }
+  },
+  {
+   "id": "tex_tomato_rows",
+   "kind": "texture",
+   "photo": true,
+   "aspect": "1:1",
+   "prompt": "An 8 m by 8 m patch of a tomato field seen from directly above: raised beds covered in black plastic mulch running top to bottom, green tomato plants tied to wooden stakes along each bed, sandy soil paths between the beds.",
+   "post": {
+    "tileMeters": 8
+   }
+  },
+  {
+   "id": "tex_pasture",
+   "kind": "texture",
+   "photo": true,
+   "aspect": "1:1",
+   "prompt": "A 12 m by 12 m patch of cattle pasture seen from directly above: uneven short green and yellow-green grass with clumps of taller tufts, a few bare trampled patches and cow paths.",
+   "post": {
+    "tileMeters": 12
+   }
+  },
+  {
+   "id": "tex_fallow",
+   "kind": "texture",
+   "photo": true,
+   "aspect": "1:1",
+   "prompt": "A 10 m by 10 m patch of a freshly ploughed fallow field seen from directly above: dark brown furrowed soil in straight ridges running top to bottom, a few clods and stray weeds.",
+   "post": {
+    "tileMeters": 10
+   }
+  },
+  {
+   "id": "tex_marsh_open",
+   "kind": "texture",
+   "photo": true,
+   "aspect": "1:1",
+   "prompt": "A 12 m by 12 m patch of open sawgrass prairie in a subtropical wetland seen from directly above: pale tan and olive sawgrass in soft irregular clumps, small glints of shallow water between them, no straight lines.",
+   "post": {
+    "tileMeters": 12
+   }
+  },
+  {
+   "id": "tex_reef",
+   "kind": "texture",
+   "photo": true,
+   "aspect": "1:1",
+   "prompt": "A 24 m by 24 m patch of shallow tropical sea seen from directly above: clear turquoise water over pale sand with scattered dark coral heads and seagrass patches, soft light ripples, no boats.",
+   "post": {
+    "tileMeters": 24
+   }
+  },
+  {
+   "id": "edge_ditch",
+   "kind": "strip",
+   "aspect": "16:9",
+   "prompt": "an irrigation ditch 2 m wide: a narrow strip of dark green-brown water in the middle with grassy sloped banks on both sides",
+   "stripW": 2,
+   "stripLen": 10,
+   "post": {
+    "bandPx": 160
+   }
+  },
+  {
+   "id": "edge_dirt_track",
+   "kind": "strip",
+   "aspect": "16:9",
+   "prompt": "a farm dirt track 3 m wide: two sandy brown wheel ruts with a strip of grass down the middle and grass at both edges",
+   "stripW": 3,
+   "stripLen": 10,
+   "post": {
+    "bandPx": 200
+   }
+  },
+  {
+   "id": "edge_hedgerow",
+   "kind": "strip",
+   "aspect": "16:9",
+   "prompt": "a tree line hedgerow 3 m wide: a continuous row of dense dark green shrubs and small trees with rounded crowns, seen from directly above",
+   "stripW": 3,
+   "stripLen": 10,
+   "post": {
+    "bandPx": 200
+   }
+  },
+  {
+   "id": "edge_boardwalk_marsh",
+   "kind": "strip",
+   "aspect": "16:9",
+   "prompt": "a narrow wetland boardwalk 1.5 m wide: weathered grey wooden planks laid across with thin handrails along both edges",
+   "stripW": 1.5,
+   "stripLen": 9,
+   "post": {
+    "bandPx": 128
+   }
+  },
+  {
+   "id": "prop_barn_roof",
+   "kind": "sprite",
+   "aspect": "16:9",
+   "prompt": "A farm barn roof seen exactly from directly above: a 20 m by 12 m gabled corrugated metal roof in faded red with a ridge down the middle, rust streaks, two small roof vents, filling the image.",
+   "post": {
+    "widthMeters": 20
+   }
+  },
+  {
+   "id": "prop_silos",
+   "kind": "sprite",
+   "aspect": "16:9",
+   "prompt": "A pair of round galvanised steel grain silos seen exactly from directly above: two conical silver roofs with radial seams and a small top hatch each, side by side, a short conveyor between them.",
+   "post": {
+    "widthMeters": 9
+   }
+  },
+  {
+   "id": "prop_greenhouse",
+   "kind": "sprite",
+   "aspect": "16:9",
+   "prompt": "A long agricultural greenhouse seen exactly from directly above: a 16 m by 6 m arched roof of translucent white plastic sheeting over metal hoops, faint green plants visible through it.",
+   "post": {
+    "widthMeters": 16
+   }
+  },
+  {
+   "id": "prop_chicken_coop",
+   "kind": "sprite",
+   "aspect": "1:1",
+   "prompt": "A small chicken coop seen exactly from directly above: a little wooden hen house with a sloped tin roof and a wire mesh run attached, a few white chickens and straw on the ground.",
+   "post": {
+    "widthMeters": 4
+   }
+  },
+  {
+   "id": "prop_cattle_group",
+   "kind": "sprite",
+   "aspect": "16:9",
+   "prompt": "A small group of six brown and black cattle grazing seen exactly from directly above, spread out on transparent background, their backs and heads visible, short shadows.",
+   "post": {
+    "widthMeters": 12
+   }
+  },
+  {
+   "id": "prop_fruit_stand",
+   "kind": "sprite",
+   "aspect": "1:1",
+   "prompt": "A roadside fruit stand seen exactly from directly above: a white canvas pop-up tent roof over tables of crates filled with oranges, mangoes and watermelons, a hand-painted wooden sign board without text.",
+   "post": {
+    "widthMeters": 5
+   }
+  },
+  {
+   "id": "prop_airboat",
+   "kind": "sprite",
+   "aspect": "9:16",
+   "prompt": "A swamp airboat seen exactly from directly above: a flat aluminium hull with a raised driver seat at the back and a large caged propeller fan behind it, bench seats in front. The front points straight up to the top of the image.",
+   "post": {
+    "rotate": 90,
+    "lengthMeters": 5.5
+   }
+  },
+  {
+   "id": "prop_swamp_shack",
+   "kind": "sprite",
+   "aspect": "1:1",
+   "prompt": "A weathered wooden swamp tour shack on stilts seen exactly from directly above: a rusty corrugated tin roof, a wooden deck wrapping round it with a ticket window side, a small dock jutting out on one side.",
+   "post": {
+    "widthMeters": 8
+   }
+  },
+  {
+   "id": "prop_stilt_cabin",
+   "kind": "sprite",
+   "aspect": "1:1",
+   "prompt": "A fishing camp cabin on stilts seen exactly from directly above: a faded green tin roof, a narrow wooden porch around it, a few fishing rods and buckets on the porch.",
+   "post": {
+    "widthMeters": 7
+   }
+  },
+  {
+   "id": "prop_rv",
+   "kind": "sprite",
+   "aspect": "9:16",
+   "prompt": "A large white recreational vehicle motorhome seen exactly from directly above: a long white roof with an air conditioning unit, a skylight vent, solar panels and a closed awning roll along one side. The front points straight up to the top of the image.",
+   "post": {
+    "rotate": 90,
+    "lengthMeters": 10
+   }
+  },
+  {
+   "id": "prop_rv_pad",
+   "kind": "sprite",
+   "aspect": "9:16",
+   "prompt": "An RV campsite pad seen exactly from directly above: a 5 m by 12 m gravel pad with a small concrete patio, a picnic table, a fire ring and an electric hookup post, grass around it.",
+   "post": {
+    "widthMeters": 12
+   }
+  },
+  {
+   "id": "prop_junk_pile",
+   "kind": "sprite",
+   "aspect": "16:9",
+   "prompt": "A junkyard pile seen exactly from directly above: a heap of crushed rusty cars stacked on each other, faded paint in many colours, loose tyres and scrap metal around it.",
+   "post": {
+    "widthMeters": 12
+   }
+  },
+  {
+   "id": "prop_radio_tower",
+   "kind": "sprite",
+   "aspect": "1:1",
+   "prompt": "A tall radio transmission tower seen exactly from directly above: a narrow triangular red and white lattice mast with long guy wires spreading out to three anchor points, a small equipment hut at its base.",
+   "post": {
+    "widthMeters": 12
+   }
+  },
+  {
+   "id": "prop_rest_pavilion",
+   "kind": "sprite",
+   "aspect": "16:9",
+   "prompt": "A highway rest stop pavilion seen exactly from directly above: a 14 m by 8 m hipped roof of green metal with a cupola vent in the middle, picnic tables showing at the open sides.",
+   "post": {
+    "widthMeters": 14
+   }
+  },
+  {
+   "id": "prop_motel_roof",
+   "kind": "sprite",
+   "aspect": "16:9",
+   "prompt": "The roof of an abandoned roadside motel seen exactly from directly above: a 30 m by 10 m flat roof with torn and peeling grey membrane, puddles, weeds and moss growing in patches, a broken air conditioning unit, debris, filling the image.",
+   "post": {
+    "widthMeters": 30
+   }
+  }
+ ]
+}

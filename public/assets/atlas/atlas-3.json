@@ -1,9 +1,33 @@
 {
  "frames": {
+  "hero_city_hall": {
+   "frame": {
+    "x": 2,
+    "y": 2,
+    "w": 1064,
+    "h": 775
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 1064,
+    "h": 775
+   },
+   "sourceSize": {
+    "w": 1064,
+    "h": 775
+   },
+   "anchor": {
+    "x": 0.5,
+    "y": 0.5
+   }
+  },
   "hero_nightclub_2": {
    "frame": {
     "x": 2,
-    "y": 2,
+    "y": 781,
     "w": 996,
     "h": 770
    },
@@ -24,48 +48,24 @@
     "y": 0.5
    }
   },
-  "hero_clinic": {
+  "prop_radio_tower": {
    "frame": {
-    "x": 2,
-    "y": 776,
-    "w": 1055,
-    "h": 751
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 1055,
-    "h": 751
-   },
-   "sourceSize": {
-    "w": 1055,
-    "h": 751
-   },
-   "anchor": {
-    "x": 0.5,
-    "y": 0.5
-   }
-  },
-  "hero_mall": {
-   "frame": {
-    "x": 1002,
+    "x": 1070,
     "y": 2,
-    "w": 1042,
-    "h": 746
+    "w": 768,
+    "h": 765
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 1042,
-    "h": 746
+    "w": 768,
+    "h": 765
    },
    "sourceSize": {
-    "w": 1042,
-    "h": 746
+    "w": 768,
+    "h": 765
    },
    "anchor": {
     "x": 0.5,

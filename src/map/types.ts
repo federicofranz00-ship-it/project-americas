@@ -42,7 +42,7 @@ export interface Wall {
 
 /** A flat line drawn into the ground along `pts` (pool coping, garden beds, brick edging, curbs). Not solid. */
 export interface Edge {
-  kind: 'coping' | 'bed' | 'edging' | 'curb' | 'seawall' | 'riprap' | 'wrack' | 'parapet' | 'dune_fence' | 'dock' | 'beach_mat' | 'bumpers' | 'lights' | 'canopy' | 'pipes';
+  kind: 'coping' | 'bed' | 'edging' | 'curb' | 'seawall' | 'riprap' | 'wrack' | 'parapet' | 'dune_fence' | 'dock' | 'beach_mat' | 'bumpers' | 'lights' | 'canopy' | 'pipes' | 'track' | 'ditch' | 'hedgerow' | 'boardwalk';
   pts: Vec[];
   /** Closed loop (back to the first point). */
   closed?: boolean;
@@ -102,6 +102,14 @@ export type Surface =
   | 'water'
   | 'asphalt'
   | 'marsh'
+  | 'marsh_open'
+  | 'hammock'
+  | 'sugarcane'
+  | 'citrus'
+  | 'tomato'
+  | 'pasture'
+  | 'fallow'
+  | 'reef'
   | 'mangrove'
   | 'crops'
   | 'shallows'
@@ -147,6 +155,8 @@ export interface Lot {
   kind: LotKind;
   surface: Surface;
   poly: Vec[];
+  /** Turns the surface texture (crop rows), radians. */
+  rot?: number;
 }
 
 export type BuildingType =

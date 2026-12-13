@@ -1,6 +1,6 @@
-import type { Lot, MapData, Vec } from '../../types';
-import { add, centroid, cross, dist, mul, norm, pointInPoly, polyArea, rectPoly, right, sub } from '../../geom';
-import { WORLD, BEACH_W, OCEAN_DRIVE, fbm, geography, naturalShore, simplifyRing } from './geo';
+import type { Edge, Lot, MapData, Vec } from '../../types';
+import { add, centroid, cross, dist, mul, norm, pointInPoly, polyArea, rectPoly, right, rng, sub } from '../../geom';
+import { WORLD, BEACH_W, OCEAN_DRIVE, blob, fbm, geography, naturalShore, simplifyRing } from './geo';
 import { buildNet, type Net } from './streets';
 import { populate } from './blocks';
 
@@ -81,9 +81,79 @@ export function generateCity(seed = 11, opts: CityOptions = {}): MapData & { net
   const g = geography(seed);
   const lots: Lot[] = [];
   let lid = 0;
-  const lot = (kind: Lot['kind'], surface: Lot['surface'], poly: Vec[]) => {
+  const lot = (kind: Lot['kind'], surface: Lot['surface'], poly: Vec[], rot?: number) => {
     if (Math.abs(polyArea(poly)) < 0.5) return;
-    lots.push({ id: `l${lid++}`, kind, surface, poly: clockwise(poly.map(([x, y]) => [Math.round(x * 10) / 10, Math.round(y * 10) / 10] as Vec)) });
+    lots.push({ id: `l${lid++}`, kind, surface, poly: clockwise(poly.map(([x, y]) => [Math.round(x * 10) / 10, Math.round(y * 10) / 10] as Vec)), ...(rot ? { rot: Math.round(rot * 1000) / 1000 } : {}) });
+  };
+  /** Lines laid here (farm tracks, ditches, hedgerows) join the map's edges after the blocks are dressed. */
+  const farmEdges: Edge[] = [];
+  const rand = rng(seed * 7919 + 5);
+  const CROPS: [Lot['surface'], number][] = [['crops', 3], ['sugarcane', 3], ['citrus', 2], ['tomato', 1.4], ['pasture', 3], ['fallow', 2], ['dirt', 0.5]];
+  const crop = () => {
+    let k = rand() * CROPS.reduce((s, [, w]) => s + w, 0);
+    for (const [c, w] of CROPS) if ((k -= w) <= 0) return c;
+    return CROPS[0][0];
+  };
+  /**
+   * A farm block split into parcels: rows across its long axis, cells of different widths in each row,
+   * each its own crop with its rows turned a little; dirt tracks, ditches and hedgerows on the lines
+   * between them.
+   */
+  const parcels = (pts: Vec[]) => {
+    let bi = 0, bl = 0;
+    for (let i = 0; i < pts.length; i++) {
+      const l = dist(pts[i], pts[(i + 1) % pts.length]);
+      if (l > bl) (bl = l), (bi = i);
+    }
+    const ax = norm(sub(pts[(bi + 1) % pts.length], pts[bi])), ay: Vec = [-ax[1], ax[0]];
+    const c = centroid(pts);
+    const uv = pts.map((p) => [(p[0] - c[0]) * ax[0] + (p[1] - c[1]) * ax[1], (p[0] - c[0]) * ay[0] + (p[1] - c[1]) * ay[1]]);
+    const u0 = Math.min(...uv.map((q) => q[0])), u1 = Math.max(...uv.map((q) => q[0])), v0 = Math.min(...uv.map((q) => q[1])), v1 = Math.max(...uv.map((q) => q[1]));
+    const W = (u: number, v: number): Vec => add(c, add(mul(ax, u), mul(ay, v)));
+    const ang = Math.atan2(ax[1], ax[0]);
+    // in the huge outer blocks the farms keep to a belt along the roads; the marsh fills the middle
+    const edgeD = (p: Vec) => {
+      let m = Infinity;
+      for (let i = 0; i < pts.length; i++) {
+        const a = pts[i], b = pts[(i + 1) % pts.length], ab = sub(b, a);
+        const k = Math.max(0, Math.min(1, ((p[0] - a[0]) * ab[0] + (p[1] - a[1]) * ab[1]) / (ab[0] * ab[0] + ab[1] * ab[1] || 1)));
+        m = Math.min(m, dist(p, add(a, mul(ab, k))));
+      }
+      return m;
+    };
+    const belt = (p: Vec) => edgeD(p) < 420 + fbm(p[0] / 500, p[1] / 500, 6) * 160;
+    /** The parts of the line a-b that lie inside the block, sampled every 6 m. */
+    const inside = (a: Vec, b: Vec) => {
+      const runs: Vec[][] = [];
+      let run: Vec[] = [];
+      const n = Math.max(1, Math.ceil(dist(a, b) / 6));
+      for (let i = 0; i <= n; i++) {
+        const p = add(a, mul(sub(b, a), i / n));
+        if (pointInPoly(p, pts) && belt(p)) run.push(p);
+        else if (run.length) (runs.push(run), (run = []));
+      }
+      if (run.length) runs.push(run);
+      return runs.filter((r) => r.length >= 3).map((r) => [r[0], r[r.length - 1]]);
+    };
+    const line = (a: Vec, b: Vec, hedge: number) => {
+      const k = rand();
+      const kind: Edge['kind'] = k < hedge ? 'hedgerow' : k < hedge + 0.3 ? 'ditch' : 'track';
+      for (const r of inside(a, b)) farmEdges.push({ kind, pts: r });
+    };
+    for (let v = v0; v < v1 - 1; ) {
+      const h = Math.min(v1 - v, 90 + rand() * 120);
+      const hh = v1 - (v + h) < 60 ? v1 - v : h;
+      for (let u = u0; u < u1 - 1; ) {
+        const w = Math.min(u1 - u, 110 + rand() * 160);
+        const ww = u1 - (u + w) < 70 ? u1 - u : w;
+        const part = clipConvex(pts, [W(u, v), W(u + ww, v), W(u + ww, v + hh), W(u, v + hh)]);
+        if (part.length >= 3 && Math.abs(polyArea(part)) > 1500 && belt(centroid(part))) lot('field', crop(), part, ang + (rand() - 0.5) * 0.14);
+        if (u + ww < u1 - 1) line(W(u + ww, v), W(u + ww, v + hh), 0.12);
+        u += ww;
+      }
+      if (v + hh < v1 - 1) line(W(u0, v + hh), W(u1, v + hh), 0.3);
+      v += hh;
+    }
   };
   const net = buildNet(seed, g, { airport: AIRPORT, stadium: STADIUM, golf: GOLF, parks: PARKS });
 
@@ -98,14 +168,22 @@ export function generateCity(seed = 11, opts: CityOptions = {}): MapData & { net
   for (const f of net.fills) lot('land', 'grass', f);
   // the wetland west of the city
   lot('field', 'marsh', g.wetland);
+  // open sawgrass prairie in soft patches through the marsh, and hammocks: tree islands (trees in populate)
+  const wx1 = Math.max(...g.wetland.map((p) => p[0]));
+  for (let i = 0; i < 700; i++) {
+    const p: Vec = [WORLD.x0 + rand() * (wx1 - WORLD.x0), WORLD.y0 + rand() * (WORLD.y1 - WORLD.y0)];
+    if (!pointInPoly(p, g.wetland)) continue;
+    const big = rand() < 0.45;
+    lot('field', big ? 'marsh_open' : 'hammock', blob(p, big ? 90 + rand() * 200 : 18 + rand() * 40, big ? 60 + rand() * 130 : 14 + rand() * 30, seed + 900 + i, 0.35, big ? 36 : 20, rand() * 3));
+  }
   // farmland: a field in each farm block, crops or bare earth
   const wide = (p: Vec[]) => (2 * Math.abs(polyArea(p))) / p.reduce((s, q, i) => s + dist(q, p[(i + 1) % p.length]), 0) > 70;
-  for (const b of net.blocks) if (b.zone === 'farm' && !b.reserved && wide(b.pts)) lot('field', fbm(b.pts[0][0] / 90, b.pts[0][1] / 90, 3) > 0.05 ? 'dirt' : 'crops', b.pts);
+  for (const b of net.blocks) if (b.zone === 'farm' && !b.reserved && wide(b.pts)) parcels(b.pts);
   // the countryside west of town: fields in most of its blocks, pasture between
   for (const b of net.blocks) {
     if (b.zone !== 'rural' || b.reserved || !wide(b.pts)) continue;
     const n = fbm(b.pts[0][0] / 140, b.pts[0][1] / 140, 5);
-    if (n > -0.15) lot('field', n > 0.25 ? 'dirt' : 'crops', b.pts);
+    if (n > -0.15) parcels(b.pts);
   }
   // the dense districts are paved from street to street (the suburbs keep their lawns)
   const PAVED: Record<string, Lot['surface']> = { downtown: 'concrete', financial: 'concrete', midtown: 'concrete', havana: 'concrete', deco: 'concrete', mixed: 'concrete', industrial: 'concrete' };
@@ -130,6 +208,26 @@ export function generateCity(seed = 11, opts: CityOptions = {}): MapData & { net
   if (opts.streetsOnly) lot('runway', 'asphalt', AIRPORT);
   for (const p of GOLF) lot('golf', 'grass', p);
   for (const l of g.lakes) lot('water', 'water', l);
+  // the reef: patches of turquoise shallows off the ocean beaches, and a sandbar out past them
+  for (const shore of [g.barrier.eastN, g.barrier.eastS]) {
+    const pts = shore.filter((p) => p[1] > WORLD.y0 + 100 && p[1] < WORLD.y1 - 100);
+    for (let i = 0; i < pts.length; ) {
+      const n = 10 + Math.floor(rand() * 18), gap = 4 + Math.floor(rand() * 10);
+      const seg = pts.slice(i, i + n);
+      i += n + gap;
+      if (seg.length < 6) continue;
+      // each patch swells in the middle and closes to a point at both ends
+      const k = (j: number) => Math.sqrt(Math.sin((Math.PI * j) / (seg.length - 1)));
+      const mid = seg.map(([x, y], j) => x + 140 + fbm(y / 140, 1, seed) * 40 + (k(j) - 1) * 20);
+      const half = seg.map(([, y], j) => (70 + fbm(y / 180, 2, seed) * 45) * k(j) + 0.5);
+      const inner = seg.map(([, y], j) => [mid[j] - half[j], y] as Vec);
+      const outer = seg.map(([, y], j) => [mid[j] + half[j], y] as Vec);
+      lot('sea', 'reef', [...inner, ...outer.reverse()]);
+    }
+  }
+  const bar = blob([6350, 2700], 170, 38, seed + 1777, 0.3, 40, 1.45);
+  lot('land', 'sand', bar);
+  lot('beach', 'sand', bar);
 
   const data: MapData = {
     version: 1,
@@ -151,7 +249,41 @@ export function generateCity(seed = 11, opts: CityOptions = {}): MapData & { net
     buildings: [],
     props: [],
   };
-  if (!opts.streetsOnly) populate(data, net, seed, { airport: AIRPORT, golf: GOLF, parks: PARKS, islands: g.islands, stadium: STADIUM });
+  if (!opts.streetsOnly) {
+    const nLots = data.lots.length;
+    populate(data, net, seed, { airport: AIRPORT, golf: GOLF, parks: PARKS, islands: g.islands, stadium: STADIUM, wetland: g.wetland });
+    // farm lines stop at whatever was built on the parcels, and at ponds
+    const obst: Vec[][] = [...data.buildings.map((b) => b.poly), ...data.lots.slice(nLots).filter((l) => l.kind !== 'field').map((l) => l.poly), ...g.lakes];
+    const grid = new Map<string, Vec[][]>();
+    const key = (x: number, y: number) => `${Math.floor(x / 100)},${Math.floor(y / 100)}`;
+    for (const o of obst) {
+      const xs = o.map((p) => p[0]), ys = o.map((p) => p[1]);
+      for (let x = Math.floor(Math.min(...xs) / 100); x <= Math.floor(Math.max(...xs) / 100); x++)
+        for (let y = Math.floor(Math.min(...ys) / 100); y <= Math.floor(Math.max(...ys) / 100); y++) {
+          const k = `${x},${y}`;
+          if (!grid.has(k)) grid.set(k, []);
+          grid.get(k)!.push(o);
+        }
+    }
+    const hit = (p: Vec) => (grid.get(key(p[0], p[1])) ?? []).some((o) => pointInPoly(p, o));
+    const cut: Edge[] = [];
+    for (const e of farmEdges) {
+      const [a, b] = e.pts;
+      const n = Math.max(1, Math.ceil(dist(a, b) / 4));
+      let run: Vec[] = [];
+      const flush = () => {
+        if (run.length >= 4) cut.push({ kind: e.kind, pts: [run[0], run[run.length - 1]] });
+        run = [];
+      };
+      for (let i = 0; i <= n; i++) {
+        const p = add(a, mul(sub(b, a), i / n));
+        if (hit(p)) flush();
+        else run.push(p);
+      }
+      flush();
+    }
+    data.edges = [...cut, ...(data.edges ?? [])];
+  }
   return Object.assign(data, { net });
 }
 
@@ -161,3 +293,22 @@ export function clockwise(p: Vec[]): Vec[] {
 }
 
 export { rectPoly, cross, dist };
+
+/** Sutherland–Hodgman: the part of `subject` inside the convex polygon `clip` (clockwise on screen). */
+function clipConvex(subject: Vec[], clip: Vec[]): Vec[] {
+  let out = subject;
+  const c = clockwise(clip);
+  for (let i = 0; i < c.length && out.length; i++) {
+    const a = c[i], b = c[(i + 1) % c.length];
+    const side = (p: Vec) => (b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0]);
+    const inp = out;
+    out = [];
+    for (let j = 0; j < inp.length; j++) {
+      const p = inp[j], q = inp[(j + 1) % inp.length];
+      const sp = side(p), sq = side(q);
+      if (sp >= 0) out.push(p);
+      if ((sp >= 0) !== (sq >= 0)) out.push(add(p, mul(sub(q, p), sp / (sp - sq))));
+    }
+  }
+  return out;
+}

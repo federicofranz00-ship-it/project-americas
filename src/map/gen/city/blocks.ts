@@ -18,6 +18,7 @@ export interface Areas {
   parks: Vec[][];
   islands: { name: string; poly: Vec[]; natural?: boolean }[];
   stadium?: Vec[];
+  wetland?: Vec[];
 }
 
 type Z = Zone | 'port' | 'park';
@@ -454,6 +455,7 @@ export function populate(data: MapData, net: Net, seed: number, areas: Areas): v
   ];
   // the first gas station / mini-market / gun shop go nearest the start point
   for (const [place, targets] of PLACES) for (const t of targets) place(t);
+  outskirts();
 
   // --- every street frontage --------------------------------------------------------------------------
   const pick = (z: Z): BuildingType => {
@@ -888,6 +890,222 @@ export function populate(data: MapData, net: Net, seed: number, areas: Areas): v
    * paved drive gets a straight asphalt drive to the nearest street it can reach, with a curb cut.
    */
   /**
+   * Session 5: the countryside and the edges. Hammock trees, cattle and greenhouses on the parcels;
+   * boardwalk trails into the marsh; a swamp tour with airboats, fishing camps on the marsh lakes, a
+   * highway rest stop, an RV park, a junkyard, a radio tower, fruit stands, an abandoned motel; ships
+   * at anchor and a buoy line offshore.
+   */
+  function outskirts(): void {
+    const area = (p: Vec[]) => Math.abs(polyArea(p));
+    const inPoly = (p: Vec[]) => {
+      const xs = p.map((q) => q[0]), ys = p.map((q) => q[1]);
+      for (let k = 0; k < 20; k++) {
+        const q: Vec = [Math.min(...xs) + rand() * (Math.max(...xs) - Math.min(...xs)), Math.min(...ys) + rand() * (Math.max(...ys) - Math.min(...ys))];
+        if (pointInPoly(q, p)) return q;
+      }
+      return null;
+    };
+    const clearOf = (q: Vec, r: number) => !blocked(rectPoly(q, r * 2, r * 2), 0.2);
+    // farmland: crop and pasture parcels (the open marsh is everything else in the wetland)
+    const farmLots = lots.filter((l) => l.kind === 'field' && !['marsh', 'marsh_open', 'hammock'].includes(l.surface));
+    const fgrid = new Map<string, Lot[]>();
+    for (const l of farmLots) {
+      const xs = l.poly.map((p) => p[0]), ys = l.poly.map((p) => p[1]);
+      for (let x = Math.floor(Math.min(...xs) / 200); x <= Math.floor(Math.max(...xs) / 200); x++)
+        for (let y = Math.floor(Math.min(...ys) / 200); y <= Math.floor(Math.max(...ys) / 200); y++) {
+          const k = `${x},${y}`;
+          if (!fgrid.has(k)) fgrid.set(k, []);
+          fgrid.get(k)!.push(l);
+        }
+    }
+    const farmland = (p: Vec) => (fgrid.get(`${Math.floor(p[0] / 200)},${Math.floor(p[1] / 200)}`) ?? []).some((l) => pointInPoly(p, l.poly));
+    const openMarsh = (p: Vec) => !!areas.wetland && pointInPoly(p, areas.wetland) && !farmland(p) && !blocked(rectPoly(p, 3, 3), 0);
+    for (const l of [...lots]) {
+      const A = area(l.poly);
+      if (l.surface === 'hammock') {
+        // a tree island: live oaks and cabbage palms
+        for (let k = 0; k < Math.min(14, 2 + A / 140); k++) {
+          const q = inPoly(l.poly);
+          if (q) prop(rand() < 0.35 ? 'palm' : 'tree', q, rand() * 6);
+        }
+      } else if (l.surface === 'pasture') {
+        for (let k = 0; k < Math.min(6, Math.ceil(A / 30000)); k++) {
+          const q = inPoly(l.poly);
+          if (q && clearOf(q, 7)) prop('extra', q, rand() * 6, { sp: 'cattle_group' });
+        }
+      } else if (l.surface === 'tomato' && A > 6000 && rand() < 0.35) {
+        // a row of greenhouses
+        const q = inPoly(l.poly);
+        const a = l.rot ?? 0;
+        if (q) for (let k = 0; k < 4; k++) {
+          const p = add(q, mul([-Math.sin(a), Math.cos(a)], k * 8));
+          if (pointInPoly(p, l.poly) && clearOf(p, 8)) prop('extra', p, a, { sp: 'greenhouse' });
+        }
+      }
+    }
+    // boardwalk trails from the marsh's edge roads out into the sawgrass
+    const wet0 = areas.wetland;
+    if (wet0) {
+      const edgeLines = lines.filter((L) => !L.up && L.r.kind !== 'highway' && L.r.kind !== 'alley' && L.line.length > 80);
+      for (const y of [-1700, -300, 1300, 2600, 3900, 5300, 6600, 7800]) {
+        let best: { p: Vec; d: number } | null = null;
+        for (const L of edgeLines) {
+          const pr = L.line.project([500, y]);
+          const p = L.line.at(pr.s).p;
+          const d = dist(p, [500, y]);
+          if (d < 400 && (!best || d < best.d)) best = { p, d };
+        }
+        if (!best) continue;
+        // start just west of the road, wander west
+        // walk west off the road to where the open marsh starts; a dirt path leads in from the road
+        let p: Vec = best.p;
+        let ok = false;
+        for (let k = 3; k < 120 && !ok; k++) {
+          p = [best.p[0] - k * 6, best.p[1]];
+          ok = openMarsh(p) && !wet(p);
+        }
+        if (!ok) continue;
+        if (dist(p, best.p) > 20) edges.push({ kind: 'track', pts: [[best.p[0] - 12, best.p[1]], p] });
+        let h = Math.PI + (rand() - 0.5) * 0.6;
+        const pts: Vec[] = [p];
+        const len = 350 + rand() * 450;
+        for (let s = 0; s < len; s += 14) {
+          h += (rand() - 0.5) * 0.5;
+          h = Math.PI + Math.max(-0.9, Math.min(0.9, h - Math.PI));
+          p = add(p, [Math.cos(h) * 14, Math.sin(h) * 14]);
+          if (!openMarsh(p) || wet(p)) break;
+          pts.push(p);
+        }
+        if (pts.length < 6) continue;
+        edges.push({ kind: 'boardwalk', pts });
+        // a shelter and benches at the end
+        prop('extra', pts[pts.length - 1], h, { sp: 'rest_pavilion', w: 8 });
+        prop('bench', pts[Math.floor(pts.length / 2)], h);
+      }
+    }
+    // the swamp tour: a shack on the marsh edge, airboats waiting
+    near([640, 3300], anyStreet, (L, s, side) => {
+      const fr = frontRect(L, s, side, 30, 26, 3);
+      if (!wet0 || !fr.poly.every((q) => openMarsh(q)) || blocked(fr.poly, 0.5)) return false;
+      addLot(box(fr, -8, -6, 14, 12), 'generic', 'dirt');
+      prop('extra', F(fr, 6, 0), Math.atan2(fr.t[1], fr.t[0]), { sp: 'swamp_shack' });
+      edges.push({ kind: 'dock', pts: [F(fr, 6, 4), F(fr, 6, 16)] });
+      for (const [u, v] of [[0, 10], [11, 12], [2, 19]]) prop('extra', F(fr, u, v), Math.atan2(fr.n[1], fr.n[0]) + (rand() - 0.5) * 0.6, { sp: 'airboat' });
+      for (const u of [-12, -9, -6]) if (rand() < 0.7) prop('parked_car', F(fr, u, -6), Math.atan2(fr.n[1], fr.n[0]));
+      return true;
+    });
+    // fishing camps: stilt cabins round two of the big marsh lakes, a dock to each
+    if (wet0) {
+      // (out in the open marsh, not ponds among the fields)
+      const lakes = lots.filter((l) => l.kind === 'water' && area(l.poly) > 15000 && area(l.poly) < 120000 && pointInPoly(centroid(l.poly), wet0) && l.poly.every((q, i) => i % 4 || openMarsh(add(q, mul(norm(sub(q, centroid(l.poly))), 25))))).slice(0, 40);
+      const first = lakes[0];
+      const second = first && lakes.find((l) => dist(centroid(l.poly), centroid(first.poly)) > 1500);
+      for (const lk of [first, second].filter((l): l is Lot => !!l)) {
+        const c = centroid(lk.poly);
+        const n = lk.poly.length;
+        for (let k = 0; k < 4; k++) {
+          const sp = lk.poly[Math.floor((k / 4) * n + rand() * (n / 8)) % n];
+          const inward = norm(sub(c, sp));
+          const cab = add(sp, mul(inward, 7));
+          prop('extra', cab, Math.atan2(inward[0], -inward[1]), { sp: 'stilt_cabin' });
+          edges.push({ kind: 'dock', pts: [add(sp, mul(inward, -5)), add(sp, mul(inward, 3.5))], w: 1.4 });
+          if (rand() < 0.6) prop('extra', add(cab, add(mul(inward, 5.5), mul([-inward[1], inward[0]], 3))), Math.atan2(inward[1], inward[0]), { sp: 'boat_console' });
+        }
+      }
+    }
+    // a rest stop beside the highway out in the country
+    // (the highway runs furthest from downtown first)
+    const far = (L: L) => -dist(L.line.at(L.line.length / 2).p, [3200, 3000]);
+    const hw = lines.filter((L) => (L.r.kind === 'highway' || L.r.kind === 'avenue') && !L.up && L.line.length > 160).sort((a, b) => far(a) - far(b));
+    let restDone = false;
+    for (const L of hw) {
+      if (restDone) break;
+      for (const side of [1, -1] as const) for (let s0 = 40; s0 < L.line.length - 110 && !restDone; s0 += 40) {
+        const fr = frontRect(L, s0, side, 70, 36, 6);
+        if (blockedBig(fr.poly, 0.5) || fr.poly.some((q) => wet(q))) continue;
+        addLot(fr.poly, 'generic', 'asphalt');
+        const ang = Math.atan2(fr.t[1], fr.t[0]);
+        prop('extra', F(fr, 14, 6), ang, { sp: 'rest_pavilion' });
+        const shop = box(fr, -20, 9, 14, 10);
+        addBuilding(shop, 'minimarket', 1, mul(fr.n, -1), { name: 'Rest stop' });
+        for (let u = -30; u <= 30; u += 3) if (rand() < 0.4) prop('parked_car', F(fr, u, -9), Math.atan2(fr.n[1], fr.n[0]), rand() < 0.5 ? {} : { vacant: true });
+        for (const u of [2, 26]) prop('palm', F(fr, u, 14));
+        restDone = true;
+      }
+    }
+    // the RV park: pads in rows, motorhomes on most of them
+    for (const tg of [[-400, 2900], [-900, 4300], [-300, 6200]] as Vec[]) {
+      if (near(tg, anyStreet, (L, s, side) => {
+        const fr = frontRect(L, s, side, 84, 52, 3);
+        if (blockedBig(fr.poly, 0.5) || fr.poly.some((q) => wet(q))) return false;
+        addLot(fr.poly, 'generic', 'grass');
+        addLot(box(fr, 0, 0, 80, 6), 'generic', 'gravel', false);
+        for (const v of [-13, 13]) for (let u = -36; u <= 36; u += 9) {
+          const toward = v < 0 ? 1 : -1;
+          prop('extra', F(fr, u, v), Math.atan2(fr.n[0] * toward, -fr.n[1] * toward), { sp: 'rv_pad' });
+          if (rand() < 0.7) prop('extra', F(fr, u - 1.2, v + toward * 0.5), Math.atan2(fr.n[1] * -toward, fr.n[0] * -toward), { sp: 'rv' });
+        }
+        addBuilding(box(fr, -36, -22, 10, 6), 'store', 1, mul(fr.n, -1), { name: 'RV park office' });
+        return true;
+      })) break;
+    }
+    // the junkyard: crushed cars in heaps behind a fence
+    for (const tg of [[-200, 1200], [700, 3600], [-600, 5200]] as Vec[]) {
+      if (near(tg, anyStreet, (L, s, side) => {
+        const fr = frontRect(L, s, side, 70, 50, 3);
+        if (blockedBig(fr.poly, 0.5) || fr.poly.some((q) => wet(q))) return false;
+        addLot(fr.poly, 'generic', 'dirt');
+        for (let k = 0; k < 9; k++) prop('extra', F(fr, -28 + (k % 3) * 22 + (rand() - 0.5) * 5, -6 + Math.floor(k / 3) * 15 + (rand() - 0.5) * 4), rand() * 6, { sp: 'junk_pile' });
+        addBuilding(box(fr, 26, -18, 12, 8), 'workshop', 1, mul(fr.n, -1), { name: 'Junkyard office' });
+        fences.push({ kind: 'chainlink', pts: [F(fr, 12, -24.5), F(fr, -34.5, -24.5), F(fr, -34.5, 24.5), F(fr, 34.5, 24.5), F(fr, 34.5, -12)] });
+        return true;
+      })) break;
+    }
+    // the radio tower in a field, on a fenced gravel pad
+    for (const l of lots) {
+      if (l.surface !== 'pasture' || area(l.poly) < 40000) continue;
+      const c = centroid(l.poly);
+      if (!pointInPoly(c, l.poly) || !clearOf(c, 30)) continue;
+      addLot(rectPoly(c, 14, 14), 'generic', 'gravel');
+      prop('extra', c, 0.3, { sp: 'radio_tower', w: 60 });
+      walls.push({ id: `w${wid++}`, kind: 'chainlink', pts: [...rectPoly(c, 14, 14), rectPoly(c, 14, 14)[0]] });
+      break;
+    }
+    // fruit stands on the country roads
+    let stands = 0;
+    for (const tg of [[300, -900], [-700, 800], [200, 2000], [-1200, 3600], [400, 5800], [-500, 7400]] as Vec[]) {
+      near(tg, anyStreet, (L, s, side) => {
+        const fr = frontRect(L, s, side, 12, 8, 1);
+        if (blocked(fr.poly, 0.4)) return false;
+        addLot(fr.poly, 'generic', 'dirt');
+        prop('extra', F(fr, -2, 0), Math.atan2(fr.n[0] * -1, fr.n[1]), { sp: 'fruit_stand' });
+        if (rand() < 0.7) prop('parked_car', F(fr, 3.5, 0), Math.atan2(fr.t[1], fr.t[0]));
+        stands++;
+        return true;
+      });
+    }
+    // the abandoned motel: a worn-out roof, a weedy lot, a dumpster on its side
+    for (const tg of [[-100, 6800], [100, -500], [-800, 2400]] as Vec[]) {
+      if (near(tg, anyStreet, (L, s, side) => {
+        const b = frontRect(L, s, side, 32, 11, 16);
+        const yd = frontRect(L, s - 4, side, 40, 15.6, 0.4);
+        if (blockedBig(b.poly, 0.5) || blocked(yd.poly, 0.3)) return false;
+        addBuilding(b.poly, 'motel', 1, b.facing, { name: 'Abandoned motel', roofSprite: 'prop_motel_roof' });
+        addLot(yd.poly, 'generic', 'asphalt_old');
+        prop('dumpster', F(yd, 16, 3), 1.2);
+        for (let k = 0; k < 2; k++) prop('parked_car', F(yd, -12 + k * 9, 2), Math.atan2(yd.n[1], yd.n[0]) + 0.3, { vacant: true });
+        return true;
+      })) break;
+    }
+    // offshore: freighters riding at anchor, a buoy line along the swimming zone
+    for (const [x, y] of [[7200, 600], [7600, 2100], [7000, 3600], [7500, 5200], [6900, 6600]] as Vec[]) prop('boat', [x, y], 1.2 + rand() * 0.6, { variant: rand() < 0.75 ? 'cargo' : 'tug' });
+    for (let y = 300; y < 5600; y += 70) {
+      const p: Vec = [6080 + Math.sin(y / 900) * 40, y];
+      if (wet(p)) prop('extra', p, 0, { sp: 'buoy' });
+    }
+  }
+
+  /**
    * Car parks: a planted tree island in every 10th stall (a cart corral in some, by the shops), a light
    * pole in about half of the islands.
    */
@@ -989,6 +1207,11 @@ export function populate(data: MapData, net: Net, seed: number, areas: Areas): v
     const door: Vec = add(b.poly[fe.edge], mul(sub(b.poly[(fe.edge + 1) % b.poly.length], b.poly[fe.edge]), fe.t));
     const frontV = fp.front[0][1];
 
+    if (t === 'house' && FARM.has(z)) {
+      // the farmhouse: a wood fence round the house yard
+      fences.push({ kind: 'fence', style: 'wood', pts: [at(-3, -set + 0.8), at(-3, dd + 8), at(w + 3, dd + 8), at(w + 3, -set + 0.8)] });
+      if (rand() < 0.5) D('tractor', w + 6, dd * 0.5, rand() * 6, 2.3);
+    }
     if (t === 'house' && !FARM.has(z)) {
       const villa = z === 'villas' || w > 18;
       const lush = LUSH.has(z) || villa;
@@ -1291,6 +1514,10 @@ export function populate(data: MapData, net: Net, seed: number, areas: Areas): v
         if (rand() < 0.7) fences.push({ kind: FARM.has(z) ? 'fence' : 'chainlink', pts: [at(-1.3, dd * 0.4), at(-1.3, dd + Y + 0.3), at(w + 1.3, dd + Y + 0.3), at(w + 1.3, dd * 0.4)] });
         const spot = () => [1.5 + rand() * (w - 3), dd + 1.5 + rand() * (Y - 3)] as const;
         if (FARM.has(z)) {
+          // the barn: a red tin roof; silos, a coop and a greenhouse round the yard
+          if (t === 'warehouse' && b.poly.length === 4) b.roofSprite = 'prop_barn_roof';
+          if (rand() < 0.7) D('extra', w + 5.5, dd * 0.5, ang, 3.5, { walk: true, extra: { sp: 'silos' } });
+          if (rand() < 0.5) D('extra', ...spot(), ang, 1.6, { walk: true, extra: { sp: 'chicken_coop' } });
           for (let k = 0; k < 3 + Math.floor(rand() * 5); k++) D('hay_bale', ...spot(), 0, 0.9, { walk: true });
           if (rand() < 0.5) D('tractor', ...spot(), rand() * 6, 2.3, { walk: true });
         } else {

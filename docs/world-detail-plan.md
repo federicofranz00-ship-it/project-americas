@@ -751,7 +751,7 @@ at least one place worth exploring.
 - [x] Session 2 — Water edges, beaches, docks and boats (2026-12-13)
 - [x] Session 3 — Shops, apartments, industry, roofs (2026-12-13)
 - [x] Session 4 — Landmark set pieces (2026-12-13)
-- [ ] Session 5 — Farms, marsh, outer map
+- [x] Session 5 — Farms, marsh, outer map (2026-12-13)
 
 Reference file names (filled in by Session 1), in assets/refs/overhaul/ (gitignored):
 villa_pools, condo_pool_deck, beach_culdesac, tower_helipad, downtown_waterfront, waterfront_villa, runway, stadium,
@@ -797,3 +797,12 @@ Notes and leftovers:
   - **blockedBig** in blocks.ts probes every 8 m inside big landmark lots: corner and mid-edge probes had let the depot straddle a side street.
   - **Leftovers:** the airport terminal (300 × 50 m) keeps the generic roof kit (one image can't stretch that far), and there are no parked planes; the stadium plaza and parking were not re-checked; valet lanes are not done; the police HQ is not set apart from the stations, and the helicopter does not use the roof helipads; the cruise terminal has no ship and sits by the port road rather than on a quay; L-shaped banks and clubs keep the procedural roof.
   - **Tooling note:** gen:map sometimes fails to open public/maps/city.json for writing while the dev server has it (EUNKNOWN); write with --out to a temp file and copy it over.
+- 2026-12-13, Session 5 done:
+  - **Art:** pack rural (26, NB2.1, account 1): textures for sugarcane, citrus rows, tomato beds, pasture, fallow, open sawgrass and reef; strips for the irrigation ditch, dirt track, hedgerow and marsh boardwalk; barn roof, grain silos, greenhouse, chicken coop, cattle group, fruit stand, airboat, swamp shack, stilt cabin, RV, RV pad, junk pile, radio tower, rest pavilion, abandoned motel roof. Grades in assets/redo.md.
+  - **Fields (index.ts parcels):** farm and country blocks split into parcels along the block's long axis, each its own crop (crops, sugarcane, citrus, tomatoes, pasture, fallow, a little bare dirt) with its rows turned a few degrees (Lot.rot turns the texture); dirt tracks, ditches and hedgerows on the lines between parcels, cut where a building, yard or pond sits on them. In the huge outer blocks the fields keep to a belt about 420 m (± 160) deep along the roads, so the open marsh fills the middle again.
+  - **Farmsteads:** barns (4-sided farm warehouses) take the red tin roof; silos, a chicken coop and hay bales round the yard; farmhouses get a wood fence round the house yard and sometimes a tractor. Pastures get cattle, tomato fields sometimes a row of greenhouses.
+  - **Marsh:** patches of open sawgrass and hammocks (tree islands of oaks and palms) across the wetland; six boardwalk trails wander west into the open marsh from the edge roads (a dirt path in, a shelter and a bench on the trail); a swamp tour (shack, dock, three airboats) at the marsh edge; two fishing camps of four stilt cabins with docks and skiffs on marsh lakes.
+  - **The edges:** a highway rest stop (pavilion, shop, parking, palms) on the far south road; an RV park (two rows of pads, motorhomes on most, an office); a junkyard (nine heaps of crushed cars behind a chain-link fence, an office); a radio tower on a fenced gravel pad in a big pasture; three fruit stands on country roads; an abandoned motel with a weedy lot and two dead cars.
+  - **East ocean:** reef patches of turquoise shallows off both ocean beaches (each swells in the middle and closes to a point), a sandbar island 600 m offshore (it picks up beach dressing like the main beach), a buoy line past the reef, freighters and a tug at anchor further out.
+  - **check-detail** adds fields with no track, ditch or hedgerow (1 of 1336) and farmyards with no road link (0 of 238).
+  - **Leftovers:** marina slips on the mid-bay islands were not added; the motel and junkyard sit on the north and south country roads, not on a highway; the sandbar's umbrellas and volleyball court come from the generic beach code; open marsh at far zoom is still mostly one tone; one car park (2540,-644) shows as having no way to a street after the reshuffle.
