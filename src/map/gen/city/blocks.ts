@@ -1,6 +1,6 @@
 import type { Building, BuildingType, Edge, Entrance, Lot, MapData, MapNode, Prop, Road, Vec, Wall } from '../../types';
-import { Polyline, add, catmullRom, centroid, convexOverlap, dist, mul, norm, pointInPoly, polyArea, rectPoly, right, rng, segDist, sub } from '../../geom';
-import { capRadius, roadWidth } from '../../build';
+import { Polyline, add, catmullRom, centroid, convexOverlap, dist, hashStr, mul, norm, pointInPoly, polyArea, rectPoly, right, rng, segDist, sub } from '../../geom';
+import { capRadius, parkingLayout, roadWidth } from '../../build';
 import { PolySet, waterTest } from '../../water';
 import type { Net } from './streets';
 import { WORLD, districtAt, naturalShore, type Zone } from './geo';
@@ -201,16 +201,13 @@ export function populate(data: MapData, net: Net, seed: number, areas: Areas): v
   };
   const prop = (type: Prop['type'], p: Vec, rot = 0, extra: Partial<Prop> = {}) =>
     props.push({ id: `p${pid++}`, type, x: Math.round(p[0] * 100) / 100, y: Math.round(p[1] * 100) / 100, rot: Math.round(rot * 1000) / 1000, ...extra });
+  /** Cars in a car park's stalls (the tree islands stay planted: see parkingDressing). */
   const parkCars = (poly: Vec[], chance: number) => {
-    const [p0, p1, , p3] = poly;
-    const along = norm(sub(p1, p0)), across = norm(sub(p3, p0));
-    const Lr = dist(p0, p1), D = dist(p0, p3);
-    if (D < 11) return;
-    for (const [base, inward] of [[p0, across], [p3, mul(across, -1)]] as [Vec, Vec][])
-      for (let s = 2.8; s <= Lr - 1.5; s += 2.6) {
-        const full = rand() < chance;
-        prop('parked_car', add(add(base, mul(along, s)), mul(inward, 2.5)), Math.atan2(inward[1], inward[0]), full ? {} : { vacant: true });
-      }
+    for (const st of parkingLayout(poly).stalls) {
+      if (st.island) continue;
+      const full = rand() < chance;
+      prop('parked_car', st.p, Math.atan2(st.inward[1], st.inward[0]), full ? {} : { vacant: true });
+    }
   };
 
   /** A curb cut: the mouth of a drive or car park paved across the sidewalk at road line L. */
@@ -282,6 +279,9 @@ export function populate(data: MapData, net: Net, seed: number, areas: Areas): v
       for (const [u, v] of [[-6, -2.5], [0, -2.5], [6, -2.5], [-6, 2.5], [0, 2.5], [6, 2.5]] as Vec[]) prop('gas_pump', add(canopy, add(mul(lot.t, u), mul(lot.n, v))), ang);
       const store = clockwise(rectPoly(add(add(lot.center, mul(lot.n, 10.5)), mul(lot.t, 14)), 14, 10, ang));
       addBuilding(store, 'gas_store', 1, lot.facing, { key: true, name: 'Gas station store' });
+      // propane exchange and the ice chest by the store front, an EV pair at the far corner
+      prop('extra', add(add(lot.center, mul(lot.n, 4.4)), mul(lot.t, 9)), ang, { sp: 'propane_cage' });
+      prop('extra', add(add(lot.center, mul(lot.n, 14)), mul(lot.t, -19)), ang, { sp: 'ev_charger' });
       return true;
     });
   const withParking = (type: BuildingType, w: number, d: number, extra: Partial<Building>, ok: (L: L) => boolean) => (target: Vec) =>
@@ -377,6 +377,9 @@ export function populate(data: MapData, net: Net, seed: number, areas: Areas): v
   const CAFE = new Set<Z>(['deco', 'havana', 'midtown', 'downtown', 'resort', 'grove', 'financial']);
   const IND = new Set<Z>(['industrial', 'port', 'mixed']);
   const FARM = new Set<Z>(['rural', 'farm']);
+  /** Shops and eateries with a service side out back. */
+  const SERVICE = new Set<BuildingType>(['store', 'restaurant', 'bar', 'minimarket', 'fastfood', 'pharmacy', 'electronics', 'laundromat', 'barber', 'jewelry', 'gym', 'bank', 'nightclub']);
+  const EATS = new Set<BuildingType>(['restaurant', 'bar', 'fastfood', 'nightclub']);
   /** A house's drive: brick and pavers in the leafy districts, mostly concrete elsewhere. */
   const driveSurf = (z: Z): Lot['surface'] => {
     const k = rand();
@@ -534,11 +537,18 @@ export function populate(data: MapData, net: Net, seed: number, areas: Areas): v
             const ang = Math.atan2(r.t[1], r.t[0]);
             const nT = w > 55 && rand() < 0.6 ? 2 : rand() < 0.75 ? 1 : 0;
             for (let k = 0; k < nT; k++) dress.push({ type: 'extra', p: add(yd.center, add(mul(r.t, (k - (nT - 1) / 2) * 16 + (rand() - 0.5) * 4), mul(r.n, (d.set - 0.3) / 2 - 2.6))), rot: ang, r: 1.4, walk: true, extra: { sp: 'trailer' } });
+            // dock bumpers along the front wall, a box truck backed up to one bay, a guard at the gate
+            edges.push({ kind: 'bumpers', pts: [add(r.center, add(mul(r.t, -w * 0.4), mul(r.n, -dd / 2 - 0.3))), add(r.center, add(mul(r.t, w * 0.4), mul(r.n, -dd / 2 - 0.3)))] });
+            if (rand() < 0.55) dress.push({ type: 'extra', p: add(r.center, add(mul(r.t, (rand() - 0.5) * w * 0.6), mul(r.n, -dd / 2 - 4.4))), rot: Math.atan2(-r.n[1], -r.n[0]), r: 1.4, walk: true, extra: { sp: 'box_truck' } });
+            if (w > 40 && d.set > 12 && rand() < 0.6) {
+              const g = add(L.line.at(s + w * 0.5 + Math.min(7, w * 0.25) + 3).p, mul(right(L.line.at(s + w * 0.5).t), side * (L.half + L.r.sidewalk + 3.2)));
+              dress.push({ type: 'extra', p: g, rot: ang, r: 1.2, walk: true, extra: { sp: 'guard_booth' } });
+            }
             for (let k = 0; k < 3; k++) if (rand() < 0.5) dress.push({ type: 'decal', p: add(yd.center, add(mul(r.t, (rand() - 0.5) * w * 0.8), mul(r.n, (rand() - 0.5) * (d.set - 2)))), rot: rand() * 6, r: 0.1, walk: true, extra: { sp: 'oil', w: 1.4 + rand() } });
           }
           // (back yards, pools included, are planned in dressBuilding)
           if (rand() < (TREES[z] ?? 0.15)) yard.push([rand() < 0.55 ? 'palm' : 'tree', add(add(r.center, mul(r.n, dd / 2 + 6 + rand() * 6)), mul(r.t, (rand() - 0.5) * w))]);
-          if ((t === 'store' || t === 'restaurant' || t === 'office') && rand() < 0.12) {
+          if (((t === 'store' || t === 'restaurant' || t === 'office') && rand() < 0.12) || (t === 'apartment' && !URBAN.has(z) && rand() < 0.5)) {
             // a car park out back, with a drive down the side of the building to the street (on
             // whichever side is free); no way in, no car park
             const back = d.set + dd + 1;
@@ -551,6 +561,23 @@ export function populate(data: MapData, net: Net, seed: number, areas: Areas): v
               addLot(drive.poly, 'generic', 'asphalt');
               apron(L, L.line.at(u0 + 1.9).p, side, 2.7, 'asphalt');
               parkCars(pk.poly, 0.35);
+              if (t === 'apartment') {
+                // covered parking: a solar canopy over the far row (the cars under it are hidden by its roof)
+                const P = pk.poly;
+                let bi = 0, bd = -1;
+                for (let i = 0; i < 4; i++) {
+                  const a = P[i], b2 = P[(i + 1) % 4];
+                  if (dist(a, b2) < 12) continue;
+                  const m = dist(mul(add(a, b2), 0.5), r.center);
+                  if (m > bd) [bd, bi] = [m, i];
+                }
+                const a = P[bi], b2 = P[(bi + 1) % 4];
+                const inw = norm(sub(centroid(P), mul(add(a, b2), 0.5)));
+                const along = norm(sub(b2, a));
+                const p0 = add(add(a, mul(inw, 2.5)), mul(along, 1)), p1 = add(add(b2, mul(inw, 2.5)), mul(along, -1));
+                edges.push({ kind: 'canopy', pts: [p0, p1] });
+                for (let i = props.length - 1; i >= 0; i--) if (props[i].type === 'parked_car' && segDist([props[i].x, props[i].y], p0, p1) < 2.6) props.splice(i, 1);
+              }
               break;
             }
           }
@@ -567,6 +594,7 @@ export function populate(data: MapData, net: Net, seed: number, areas: Areas): v
   infill();
   infill();
   connectLots();
+  parkingDressing();
   fillInteriors();
   yardPlants();
   for (const [type, p] of yard) if (!blocked(rectPoly(p, 2.5, 2.5), 0.3)) prop(type, p);
@@ -719,6 +747,39 @@ export function populate(data: MapData, net: Net, seed: number, areas: Areas): v
    * Every car park gets a way to a street: one that does not already meet the sidewalk or have a
    * paved drive gets a straight asphalt drive to the nearest street it can reach, with a curb cut.
    */
+  /**
+   * Car parks: a planted tree island in every 10th stall (a cart corral in some, by the shops), a light
+   * pole in about half of the islands.
+   */
+  function parkingDressing(): void {
+    const SHOPS = new Set<BuildingType>(['store', 'mall', 'minimarket', 'electronics', 'pharmacy', 'gas_store']);
+    const shops = new Hash<Vec>(64);
+    for (const b of buildings) if (SHOPS.has(b.type)) {
+      const c = centroid(b.poly);
+      shops.add(c, c[0], c[1], c[0], c[1]);
+    }
+    for (const lot of lots) {
+      if (lot.kind !== 'parking') continue;
+      const c = centroid(lot.poly);
+      const byShop = [...shops.query(c[0] - 90, c[1] - 90, c[0] + 90, c[1] + 90)].some((q) => dist(q, c) < 90);
+      const roofs = edges.filter((e) => e.kind === 'canopy' && dist(e.pts[0], c) < 80);
+      for (const st of parkingLayout(lot.poly).stalls) {
+        if (!st.island || roofs.some((e) => segDist(st.p, e.pts[0], e.pts[1]) < 3)) continue;
+        const rot = Math.atan2(st.inward[0], -st.inward[1]);
+        if (rand() < 0.12) {
+          prop('extra', st.p, rot, { sp: 'ev_charger' });
+          continue;
+        }
+        if (byShop && rand() < 0.25) {
+          prop('extra', st.p, rot + Math.PI / 2, { sp: 'cart_corral' });
+          continue;
+        }
+        prop('extra', st.p, rot, { sp: 'tree_island' });
+        if (rand() < 0.5) prop('streetlight', add(st.p, mul(st.inward, 1.6)), Math.atan2(st.inward[1], st.inward[0]));
+      }
+    }
+  }
+
   function connectLots(): void {
     // (everything else is placed by now: a drive may cross the airport's open grounds)
     if (airportGrounds) passable.add(airportGrounds);
@@ -774,6 +835,7 @@ export function populate(data: MapData, net: Net, seed: number, areas: Areas): v
       if (!linked) {
         lot.kind = 'generic';
         lot.surface = 'grass';
+        for (let i = props.length - 1; i >= 0; i--) if (props[i].type === 'parked_car' && pointInPoly([props[i].x, props[i].y], lot.poly)) props.splice(i, 1);
       }
     }
   }
@@ -989,12 +1051,77 @@ export function populate(data: MapData, net: Net, seed: number, areas: Areas): v
     // shops and bars: tables out on the sidewalk, bins behind
     if ((t === 'restaurant' || t === 'bar' || (t === 'hotel' && z === 'deco')) && CAFE.has(z) && L.r.sidewalk >= 3) {
       for (let u = 1.6; u < w - 1.3; u += 2.9) if (rand() < 0.85 && clearOfDoors(u, 2.6)) D('cafe_set', u, -set - 1.45, ang, 1.3, { walk: true });
+      // festoon lights zigzagging over the tables at night spots
+      if ((t === 'bar' || z === 'deco' || z === 'havana' || rand() < 0.35) && w > 7) {
+        const pts: Vec[] = [];
+        for (let u = 0.8, k = 0; u < w - 0.6; u += 3, k++) pts.push(at(u, -set - (k % 2 ? 2.7 : 0.3)));
+        if (pts.length >= 3) edges.push({ kind: 'lights', pts });
+      }
     }
+    // a dining terrace on a deep forecourt
+    if ((t === 'restaurant' || t === 'bar') && set >= 5 && w >= 9 && rand() < 0.7) D('extra', w / 2, -set / 2, ang, 2.6, { walk: true, extra: { sp: 'dining_terrace' } });
     if ((t === 'store' || t === 'office') && URBAN.has(z) && L.r.sidewalk >= 3.5 && rand() < 0.22) {
       const u = w * (0.2 + rand() * 0.6);
       if (clearOfDoors(u, 2.4)) D('bike_rack', u, -set - 0.55, ang, 1.4, { walk: true });
     }
-    if ((t === 'store' || t === 'restaurant' || t === 'bar' || t === 'minimarket') && rand() < 0.55) D('dumpster', w * (0.2 + rand() * 0.6), dd + 1.8, ang, 1.2);
+    // the service side out back: a dumpster enclosure on a pad, a grease bin at the kitchens,
+    // condensers on the wall, now and then the delivery van
+    const backFree = (u0: number, v0: number, u1: number, v1: number) => !blocked([at(u0, v0), at(u1, v0), at(u1, v1), at(u0, v1)], 0.3);
+    /** Rotation that points a sprite's top along local (du, dv). */
+    const faceL = (du: number, dv: number) => {
+      const d = add(mul(fr.t, du), mul(fr.n, dv));
+      return Math.atan2(d[0], -d[1]);
+    };
+    if (SERVICE.has(t) && !FARM.has(z)) {
+      const end = rand() < 0.5 ? 2.6 : w - 2.6;
+      if (w >= 8 && backFree(end - 2.4, dd + 0.7, end + 2.4, dd + 4.1)) {
+        addLot([at(end - 2.6, dd + 0.25), at(end + 2.6, dd + 0.25), at(end + 2.6, dd + 4.3), at(end - 2.6, dd + 4.3)], 'generic', 'concrete', false);
+        D('extra', end, dd + 2.25, faceL(0, 1), 1.8, { walk: true, extra: { sp: 'dumpster_enclosure' } });
+        if (EATS.has(t)) D('extra', end + (end < w / 2 ? 3.6 : -3.6), dd + 1.1, faceL(0, 1), 0.6, { extra: { sp: 'grease_bin' } });
+      } else {
+        // no room for a pad: a dumpster or the wheelie bins wherever they fit, out back or down the side
+        const bin = rand() < 0.6 ? 'dumpster' : 'wheelie_bins';
+        D(bin, w * (0.2 + rand() * 0.6), dd + 1.8, ang, bin === 'dumpster' ? 1.2 : 0.8);
+        D(bin, rand() < 0.5 ? -1.3 : w + 1.3, dd * 0.7, ang + Math.PI / 2, 0.8);
+      }
+      for (let k = 0; k < 1 + Math.floor(w / 12); k++) if (rand() < 0.55) D('ac_unit', 1.2 + rand() * (w - 2.4), dd + 1.1, ang, 0.8);
+      if (w > 14 && rand() < 0.22) {
+        const u = w / 2 + (rand() - 0.5) * (w - 8);
+        if (backFree(u - 3.4, dd + 0.5, u + 3.4, dd + 3.3)) D('extra', u, dd + 1.9, rand() < 0.5 ? ang : ang + Math.PI, 1.6, { walk: true, extra: { sp: 'delivery_van' } });
+      }
+    }
+    // apartments: an amenity court out back (a pool on its deck, a barbecue pavilion, a playground or a
+    // dog run), a mailbox kiosk by the side
+    if (t === 'apartment' && !URBAN.has(z) && w >= 16) {
+      const Y = 13 + rand() * 7;
+      const v0 = dd + 1.2;
+      if (backFree(-0.5, v0, w + 0.5, v0 + Y)) {
+        addLot([at(0, v0), at(w, v0), at(w, v0 + Y), at(0, v0 + Y)], 'generic', 'lawn', false);
+        let u1 = 0.5;
+        if (w >= 24 && rand() < 0.75) {
+          // the pool: deck, water, loungers along the far side
+          const pw = Math.min(14, w * 0.5), dk = 2.4;
+          const ph = Math.min(7, Y - 2 * dk - 2.4);
+          const pu = 1 + dk, pv = v0 + 1;
+          addLot([at(1, pv), at(1 + pw + 2 * dk, pv), at(1 + pw + 2 * dk, pv + ph + 2 * dk), at(1, pv + ph + 2 * dk)], 'generic', 'travertine', false);
+          addLot([at(pu, pv + dk), at(pu + pw, pv + dk), at(pu + pw, pv + dk + ph), at(pu, pv + dk + ph)], 'water', 'water', false);
+          edges.push({ kind: 'coping', pts: [at(pu, pv + dk), at(pu + pw, pv + dk), at(pu + pw, pv + dk + ph), at(pu, pv + dk + ph)], closed: true, w: 0.45 });
+          for (let u = pu + 1; u < pu + pw - 1; u += 2.6) if (rand() < 0.8) D('extra', u, pv + dk + ph + 1.3, faceL(0, -1), 0.9, { walk: true, extra: { sp: 'lounger_pair' } });
+          if (rand() < 0.7) D('umbrella', pu + pw + dk * 0.5, pv + dk * 0.5, 0, 1, { walk: true });
+          u1 = 1 + pw + 2 * dk + 1.2;
+        }
+        // the other amenities in what's left of the court
+        const opts: [string, number, number][] = [['bbq_pavilion', 6.2, 4.2], ['playset', 4, 4], ['dog_run', 6.2, 6.2]];
+        for (let k = 0; k < 2 && u1 < w - 4.5; k++) {
+          const [sp, ow, oh] = opts.splice(Math.floor(rand() * opts.length), 1)[0];
+          if (u1 + ow > w - 0.5 || oh > Y - 1) continue;
+          D('extra', u1 + ow / 2, v0 + 0.8 + oh / 2 + rand() * Math.max(0, Y - oh - 1.6), sp === 'playset' ? rand() * 6 : faceL(0, -1), Math.min(ow, oh) / 2, { walk: true, extra: { sp } });
+          u1 += ow + 1.5;
+        }
+        if (rand() < 0.6) fences.push({ kind: 'fence', style: 'pool', pts: [at(-0.6, dd * 0.6), at(-0.6, v0 + Y + 0.3), at(w + 0.6, v0 + Y + 0.3), at(w + 0.6, dd * 0.6)] });
+      }
+      D('extra', rand() < 0.5 ? -1.8 : w + 1.8, 2, ang, 1.1, { extra: { sp: 'mailbox_kiosk' } });
+    }
     // towers in town: a plaza out front with planters and a fountain
     if ((t === 'office' || t === 'apartment' || t === 'hotel') && set >= 5) {
       addLot([at(0, -set + 0.05), at(w, -set + 0.05), at(w, 0), at(0, 0)], 'plaza', 'plaza', false);
@@ -1019,6 +1146,10 @@ export function populate(data: MapData, net: Net, seed: number, areas: Areas): v
           for (let k = 0; k < Math.floor(rand() * 3); k++) D('crates', ...spot(), ang, 1.3, { walk: true });
           if (rand() < 0.7) D('dumpster', ...spot(), ang, 1.2, { walk: true });
           if (rand() < 0.3) D('forklift', ...spot(), rand() * 6, 1.7, { walk: true });
+          // the yard's plant: propane, a standby generator, the transformer
+          if (rand() < 0.45) D('extra', ...spot(), faceL(0, -1), 0.9, { walk: true, extra: { sp: 'propane_cage' } });
+          if (w > 20 && rand() < 0.5) D('extra', ...spot(), ang, 1.6, { walk: true, extra: { sp: 'generator' } });
+          if (w > 25 && rand() < 0.45) D('extra', ...spot(), ang, 1.3, { walk: true, extra: { sp: 'transformer' } });
         }
       }
     }
@@ -1356,7 +1487,7 @@ export function populate(data: MapData, net: Net, seed: number, areas: Areas): v
       const ang = Math.atan2(t[1], t[0]);
       if (rand() < (URBAN.has(z) || CAFE.has(z) ? 0.7 : 0.4)) {
         const w = Math.min(len * 0.85, 4 + rand() * 4);
-        props.push({ id: `p${pid++}`, type: 'extra', x: Math.round((door[0] + n[0] * 1.1) * 100) / 100, y: Math.round((door[1] + n[1] * 1.1) * 100) / 100, rot: Math.round(Math.atan2(-n[0], n[1]) * 1000) / 1000, sp: 'awning', w: Math.round(w * 10) / 10 });
+        props.push({ id: `p${pid++}`, type: 'extra', x: Math.round((door[0] + n[0] * 1.1) * 100) / 100, y: Math.round((door[1] + n[1] * 1.1) * 100) / 100, rot: Math.round(Math.atan2(-n[0], n[1]) * 1000) / 1000, sp: ['awning_red', 'awning_green', 'awning_blue', 'awning_coral'][hashStr(b.id) % 4], w: Math.round(w * 10) / 10 });
       }
       if (EAT.has(b.type) && CAFE.has(z))
         for (const k of [-1, 1]) {

@@ -42,7 +42,7 @@ export interface Wall {
 
 /** A flat line drawn into the ground along `pts` (pool coping, garden beds, brick edging, curbs). Not solid. */
 export interface Edge {
-  kind: 'coping' | 'bed' | 'edging' | 'curb' | 'seawall' | 'riprap' | 'wrack' | 'parapet' | 'dune_fence' | 'dock' | 'beach_mat';
+  kind: 'coping' | 'bed' | 'edging' | 'curb' | 'seawall' | 'riprap' | 'wrack' | 'parapet' | 'dune_fence' | 'dock' | 'beach_mat' | 'bumpers' | 'lights' | 'canopy';
   pts: Vec[];
   /** Closed loop (back to the first point). */
   closed?: boolean;

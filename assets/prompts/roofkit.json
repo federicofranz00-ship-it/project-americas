@@ -1,0 +1,154 @@
+{
+ "pack": "roofkit",
+ "notes": "World detail Session 3 roof kit (2026-12-13), Nano Banana 2.1. Existing prop_ac_unit, prop_water_tank and prop_dish stay.",
+ "assets": [
+  {
+   "id": "roof_hvac_large",
+   "kind": "sprite",
+   "aspect": "16:9",
+   "prompt": "A large rooftop HVAC package unit seen exactly from directly above: a 3 m by 2 m light grey sheet-metal cabinet with two round black condenser fan grilles on top, louvred side panels, a small electrical box, insulated pipes leaving one end.",
+   "post": {
+    "widthMeters": 3.2
+   }
+  },
+  {
+   "id": "roof_hvac_row",
+   "kind": "sprite",
+   "aspect": "16:9",
+   "prompt": "A row of four rooftop air conditioning condenser units seen exactly from directly above, side by side on steel rails, each a pale grey box with one round black fan grille, copper pipes and a cable tray running along them. 6 m by 1.5 m.",
+   "post": {
+    "widthMeters": 6.2
+   }
+  },
+  {
+   "id": "roof_exhaust_fan",
+   "kind": "sprite",
+   "aspect": "1:1",
+   "prompt": "A rooftop mushroom exhaust fan seen exactly from directly above: a round galvanised steel dome cap 1 m across with radial seams, on a square curb base.",
+   "post": {
+    "widthMeters": 1.1
+   }
+  },
+  {
+   "id": "roof_vent_cluster",
+   "kind": "sprite",
+   "aspect": "1:1",
+   "prompt": "A cluster of rooftop plumbing vent pipes and small round vent caps seen exactly from directly above: five grey pipe stubs of different sizes and two small turbine vents on a patch of flat roof membrane.",
+   "post": {
+    "widthMeters": 1.6
+   }
+  },
+  {
+   "id": "roof_hatch",
+   "kind": "sprite",
+   "aspect": "1:1",
+   "prompt": "A rooftop access hatch seen exactly from directly above: a 1 m square galvanised steel lid with a raised rim, hinges on one side and a yellow safety railing around three sides.",
+   "post": {
+    "widthMeters": 1.6
+   }
+  },
+  {
+   "id": "roof_stair_bulkhead",
+   "kind": "sprite",
+   "aspect": "1:1",
+   "prompt": "A rooftop stair bulkhead seen exactly from directly above: a small 3 m by 4 m box structure with its own flat grey membrane roof, a darker drip edge, a metal door canopy on one side, a vent pipe on top.",
+   "post": {
+    "widthMeters": 4.2
+   }
+  },
+  {
+   "id": "roof_elevator_overrun",
+   "kind": "sprite",
+   "aspect": "1:1",
+   "prompt": "A rooftop elevator machine room seen exactly from directly above: a 4 m by 4 m concrete box with a flat light grey roof, a louvred vent panel, a small exhaust fan and a roof hatch on top.",
+   "post": {
+    "widthMeters": 4.2
+   }
+  },
+  {
+   "id": "roof_solar_block",
+   "kind": "sprite",
+   "aspect": "16:9",
+   "prompt": "A block of rooftop solar panels seen exactly from directly above: 2 rows of 4 dark blue photovoltaic panels with thin silver frames and fine grid lines, on low aluminium racks, 4 m by 2 m.",
+   "post": {
+    "widthMeters": 4.2
+   }
+  },
+  {
+   "id": "roof_cooling_tower",
+   "kind": "sprite",
+   "aspect": "1:1",
+   "prompt": "A rooftop cooling tower seen exactly from directly above: a 4 m square blue-grey fibreglass cell with a large round fan stack and a black fan blade disc in the middle, mesh around it, piping at one side.",
+   "post": {
+    "widthMeters": 4.2
+   }
+  },
+  {
+   "id": "roof_skylight_row",
+   "kind": "sprite",
+   "aspect": "16:9",
+   "prompt": "A row of three rooftop skylights seen exactly from directly above: rectangular frosted glass domes with aluminium frames, pale blue-white reflections, 6 m by 1.5 m.",
+   "post": {
+    "widthMeters": 6.2
+   }
+  },
+  {
+   "id": "roof_garden",
+   "kind": "sprite",
+   "aspect": "1:1",
+   "prompt": "A rooftop garden planter block seen exactly from directly above: a 4 m square raised timber planter filled with lush tropical shrubs, ornamental grasses and small palms, decking around its edge.",
+   "post": {
+    "widthMeters": 4.2
+   }
+  },
+  {
+   "id": "roof_pool_set",
+   "kind": "sprite",
+   "aspect": "16:9",
+   "prompt": "A rooftop pool deck furniture set seen exactly from directly above: four white sun loungers with teal towels in a row, two cream parasols, a small side table and potted plants, on teak decking. 6 m by 3 m.",
+   "post": {
+    "widthMeters": 6.2
+   }
+  },
+  {
+   "id": "roof_antenna",
+   "kind": "sprite",
+   "aspect": "1:1",
+   "prompt": "A rooftop antenna mast seen exactly from directly above: a thin lattice steel tower top with radiating guy wires to anchor points, a few panel antennas and a small dish clipped to it.",
+   "post": {
+    "widthMeters": 3
+   }
+  },
+  {
+   "id": "roof_helipad",
+   "kind": "sprite",
+   "aspect": "1:1",
+   "prompt": "A rooftop helipad seen exactly from directly above: a round dark grey concrete pad with a large white letter-less H marking drawn as two vertical bars and one crossbar, a yellow outer circle, a ring of small edge lights, a safety net around the rim. No text, no letters except the H shape.",
+   "post": {
+    "widthMeters": 16
+   }
+  },
+  {
+   "id": "edge_roof_parapet",
+   "kind": "strip",
+   "aspect": "16:9",
+   "prompt": "a flat roof parapet wall top 0.4 m wide: light grey sheet-metal coping cap with a thin shadow line on the inner side",
+   "stripW": 0.4,
+   "stripLen": 8,
+   "post": {
+    "bandPx": 48
+   }
+  },
+  {
+   "id": "edge_gravel_stop",
+   "kind": "strip",
+   "aspect": "16:9",
+   "prompt": "a roof edge gravel stop 0.3 m wide: a thin light aluminium edge strip with a band of pale roof gravel along its inner side",
+   "stripW": 0.3,
+   "stripLen": 8,
+   "post": {
+    "bandPx": 48
+   }
+  }
+ ]
+}

@@ -1,0 +1,234 @@
+{
+ "pack": "commercial",
+ "notes": "World detail Session 3 commercial and industrial lot pieces (2026-12-13), Nano Banana 2.1. Existing dumpster, planter, bike rack, cafe set, pallets, playset and awning stay.",
+ "assets": [
+  {
+   "id": "prop_awning_red",
+   "kind": "sprite",
+   "aspect": "16:9",
+   "prompt": "A shop awning seen exactly from directly above: a 4 m by 1.5 m striped canvas awning, red and white stripes running across it, a scalloped front valance edge, slight sag in the fabric.",
+   "post": {
+    "widthMeters": 4
+   }
+  },
+  {
+   "id": "prop_awning_green",
+   "kind": "sprite",
+   "aspect": "16:9",
+   "prompt": "A shop awning seen exactly from directly above: a 4 m by 1.5 m striped canvas awning, forest green and cream stripes running across it, a scalloped front valance edge, slight sag in the fabric.",
+   "post": {
+    "widthMeters": 4
+   }
+  },
+  {
+   "id": "prop_awning_blue",
+   "kind": "sprite",
+   "aspect": "16:9",
+   "prompt": "A shop awning seen exactly from directly above: a 4 m by 1.5 m striped canvas awning, navy blue and white stripes running across it, a straight front edge, slight sag in the fabric.",
+   "post": {
+    "widthMeters": 4
+   }
+  },
+  {
+   "id": "prop_awning_coral",
+   "kind": "sprite",
+   "aspect": "16:9",
+   "prompt": "A shop awning seen exactly from directly above: a 4 m by 1.5 m plain coral pink canvas awning with a cream piped edge, slight sag in the fabric.",
+   "post": {
+    "widthMeters": 4
+   }
+  },
+  {
+   "id": "prop_dining_terrace",
+   "kind": "sprite",
+   "aspect": "16:9",
+   "prompt": "An outdoor restaurant dining terrace seen exactly from directly above: six small square tables with chairs, each under a round cream market umbrella, planter boxes along the edge, on terracotta tiles. 6 m by 4 m.",
+   "post": {
+    "widthMeters": 6
+   }
+  },
+  {
+   "id": "prop_dumpster_enclosure",
+   "kind": "sprite",
+   "aspect": "1:1",
+   "prompt": "A dumpster enclosure seen exactly from directly above: three low concrete block walls around two dark green dumpsters with lids, a pair of grey metal gates on the open side, a recycling bin. 4 m by 3 m.",
+   "post": {
+    "widthMeters": 4.2
+   }
+  },
+  {
+   "id": "prop_grease_bin",
+   "kind": "sprite",
+   "aspect": "1:1",
+   "prompt": "A restaurant grease recycling bin seen exactly from directly above: a squat dark grey plastic container with a locked lid and a yellow label patch without text.",
+   "post": {
+    "widthMeters": 1.2
+   }
+  },
+  {
+   "id": "prop_delivery_van",
+   "kind": "sprite",
+   "aspect": "9:16",
+   "prompt": "A white delivery van seen exactly from directly above: a high white roof with a few ribs, a short bonnet, small side mirrors, a rear roof step. The front points straight up to the top of the image.",
+   "post": {
+    "rotate": 90,
+    "lengthMeters": 6
+   }
+  },
+  {
+   "id": "prop_box_truck",
+   "kind": "sprite",
+   "aspect": "9:16",
+   "prompt": "A white box truck seen exactly from directly above: a long white cargo box roof, a separate white cab with a dark windscreen and mirrors, a roll-up rear door edge. The front points straight up to the top of the image.",
+   "post": {
+    "rotate": 90,
+    "lengthMeters": 8
+   }
+  },
+  {
+   "id": "prop_cart_corral",
+   "kind": "sprite",
+   "aspect": "16:9",
+   "prompt": "A shopping cart corral seen exactly from directly above: a galvanised steel rail frame 3 m long and 1.5 m wide holding a nested row of shopping carts, on asphalt.",
+   "post": {
+    "widthMeters": 3.2
+   }
+  },
+  {
+   "id": "prop_ev_charger",
+   "kind": "sprite",
+   "aspect": "1:1",
+   "prompt": "A pair of electric vehicle charging posts seen exactly from directly above: two slim white charger pillars with green light rings and coiled black cables, on a small concrete pad with yellow bollards.",
+   "post": {
+    "widthMeters": 1.8
+   }
+  },
+  {
+   "id": "prop_tree_island",
+   "kind": "sprite",
+   "aspect": "9:16",
+   "prompt": "A parking lot tree island seen exactly from directly above: a 2 m by 5 m raised planter with a white concrete curb, mulch, low shrubs and one palm tree crown in the middle.",
+   "post": {
+    "widthMeters": 2.2
+   }
+  },
+  {
+   "id": "prop_mailbox_kiosk",
+   "kind": "sprite",
+   "aspect": "1:1",
+   "prompt": "An apartment mailbox kiosk seen exactly from directly above: a small square roof 2 m across with a light shingled top over a bank of metal cluster mailboxes, a short concrete pad.",
+   "post": {
+    "widthMeters": 2.2
+   }
+  },
+  {
+   "id": "prop_dog_run",
+   "kind": "sprite",
+   "aspect": "1:1",
+   "prompt": "A fenced dog run seen exactly from directly above: a 6 m square pen with a black metal fence, artificial turf, a small agility ramp, weave poles, a tunnel and a water bowl, a gate on one side.",
+   "post": {
+    "widthMeters": 6.2
+   }
+  },
+  {
+   "id": "prop_bbq_pavilion",
+   "kind": "sprite",
+   "aspect": "16:9",
+   "prompt": "A barbecue pavilion seen exactly from directly above: a 6 m by 4 m hipped metal roof in dark bronze with a central ridge, the corners of two picnic tables and a grill showing at the open sides.",
+   "post": {
+    "widthMeters": 6.2
+   }
+  },
+  {
+   "id": "prop_propane_cage",
+   "kind": "sprite",
+   "aspect": "1:1",
+   "prompt": "A propane tank exchange cage seen exactly from directly above: a white steel mesh cabinet with a red top, rows of grey propane cylinder tops visible through the mesh. 1.8 m by 1 m.",
+   "post": {
+    "widthMeters": 1.8
+   }
+  },
+  {
+   "id": "prop_generator",
+   "kind": "sprite",
+   "aspect": "16:9",
+   "prompt": "An outdoor backup generator seen exactly from directly above: a 3 m by 1.4 m beige steel enclosure with louvred vents, an exhaust stack, on a concrete pad with two yellow bollards.",
+   "post": {
+    "widthMeters": 3.2
+   }
+  },
+  {
+   "id": "prop_transformer",
+   "kind": "sprite",
+   "aspect": "1:1",
+   "prompt": "An electrical transformer pad seen exactly from directly above: a green pad-mounted transformer cabinet on a concrete slab, inside a small chain-link fence with a warning sign plate without text.",
+   "post": {
+    "widthMeters": 2.6
+   }
+  },
+  {
+   "id": "prop_guard_booth",
+   "kind": "sprite",
+   "aspect": "1:1",
+   "prompt": "A gate guard booth seen exactly from directly above: a small 2.2 m square booth with a flat white roof, an overhanging canopy edge, a red-and-white boom barrier arm sticking out to one side.",
+   "post": {
+    "widthMeters": 4
+   }
+  },
+  {
+   "id": "edge_canopy_parking",
+   "kind": "strip",
+   "aspect": "16:9",
+   "prompt": "a covered parking canopy row 5 m wide: a flat light grey metal roof made of long panels with a row of solar panels on top, thin support posts showing at one edge",
+   "stripW": 5,
+   "stripLen": 10,
+   "post": {
+    "bandPx": 160
+   }
+  },
+  {
+   "id": "edge_dock_bumpers",
+   "kind": "strip",
+   "aspect": "16:9",
+   "prompt": "a warehouse loading dock edge 0.6 m wide: black rubber dock bumpers in pairs every 3.5 m along a yellow-and-black striped concrete edge",
+   "stripW": 0.6,
+   "stripLen": 8,
+   "post": {
+    "bandPx": 64
+   }
+  },
+  {
+   "id": "edge_string_lights",
+   "kind": "strip",
+   "aspect": "16:9",
+   "prompt": "a string of warm white festoon light bulbs hanging on a thin black wire, 0.2 m wide, bulbs every 30 cm",
+   "stripW": 0.2,
+   "stripLen": 8,
+   "post": {
+    "bandPx": 32
+   }
+  },
+  {
+   "id": "edge_neon_pink",
+   "kind": "strip",
+   "aspect": "16:9",
+   "prompt": "a glowing hot pink neon tube line 0.15 m wide on a dark mounting rail, soft pink glow around it",
+   "stripW": 0.15,
+   "stripLen": 8,
+   "post": {
+    "bandPx": 32
+   }
+  },
+  {
+   "id": "edge_neon_teal",
+   "kind": "strip",
+   "aspect": "16:9",
+   "prompt": "a glowing teal neon tube line 0.15 m wide on a dark mounting rail, soft teal glow around it",
+   "stripW": 0.15,
+   "stripLen": 8,
+   "post": {
+    "bandPx": 32
+   }
+  }
+ ]
+}

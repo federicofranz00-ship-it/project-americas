@@ -1,8 +1,32 @@
 {
  "frames": {
-  "veg_banyan": {
+  "roof_helipad": {
    "frame": {
     "x": 2,
+    "y": 2,
+    "w": 993,
+    "h": 999
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 993,
+    "h": 999
+   },
+   "sourceSize": {
+    "w": 993,
+    "h": 999
+   },
+   "anchor": {
+    "x": 0.5,
+    "y": 0.5
+   }
+  },
+  "veg_banyan": {
+   "frame": {
+    "x": 999,
     "y": 2,
     "w": 896,
     "h": 884
@@ -27,7 +51,7 @@
   "bld_minimarket_roof": {
    "frame": {
     "x": 2,
-    "y": 890,
+    "y": 1005,
     "w": 1152,
     "h": 796
    },

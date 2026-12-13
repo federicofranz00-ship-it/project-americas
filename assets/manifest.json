@@ -14439,6 +14439,853 @@
       "published": {
         "main": "sprites/veg_sea_oats.png"
       }
+    },
+    "edge_gravel_stop": {
+      "pack": "roofkit",
+      "kind": "strip",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "edge_gravel_stop_2.jpg",
+          "files": {
+            "main": "variants/edge_gravel_stop/v1.png",
+            "tiled": "variants/edge_gravel_stop/v1_tiled.png"
+          },
+          "size": [
+            199,
+            48
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/edge_gravel_stop.png"
+      }
+    },
+    "edge_roof_parapet": {
+      "pack": "roofkit",
+      "kind": "strip",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "edge_roof_parapet_1.jpg",
+          "files": {
+            "main": "variants/edge_roof_parapet/v1.png",
+            "tiled": "variants/edge_roof_parapet/v1_tiled.png"
+          },
+          "size": [
+            330,
+            48
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/edge_roof_parapet.png"
+      }
+    },
+    "roof_antenna": {
+      "pack": "roofkit",
+      "kind": "sprite",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "roof_antenna_1.jpg",
+          "files": {
+            "main": "variants/roof_antenna/v1.png"
+          },
+          "size": [
+            192,
+            192
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/roof_antenna.png"
+      }
+    },
+    "roof_cooling_tower": {
+      "pack": "roofkit",
+      "kind": "sprite",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "roof_cooling_tower_1.jpg",
+          "files": {
+            "main": "variants/roof_cooling_tower/v1.png"
+          },
+          "size": [
+            269,
+            267
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/roof_cooling_tower.png"
+      }
+    },
+    "roof_elevator_overrun": {
+      "pack": "roofkit",
+      "kind": "sprite",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "roof_elevator_overrun_2.jpg",
+          "files": {
+            "main": "variants/roof_elevator_overrun/v1.png"
+          },
+          "size": [
+            269,
+            269
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/roof_elevator_overrun.png"
+      }
+    },
+    "roof_exhaust_fan": {
+      "pack": "roofkit",
+      "kind": "sprite",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "roof_exhaust_fan_1.jpg",
+          "files": {
+            "main": "variants/roof_exhaust_fan/v1.png"
+          },
+          "size": [
+            70,
+            70
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/roof_exhaust_fan.png"
+      }
+    },
+    "roof_garden": {
+      "pack": "roofkit",
+      "kind": "sprite",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "roof_garden_2.jpg",
+          "files": {
+            "main": "variants/roof_garden/v1.png"
+          },
+          "size": [
+            269,
+            269
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/roof_garden.png"
+      }
+    },
+    "roof_hatch": {
+      "pack": "roofkit",
+      "kind": "sprite",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "roof_hatch_1.jpg",
+          "files": {
+            "main": "variants/roof_hatch/v1.png"
+          },
+          "size": [
+            102,
+            92
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/roof_hatch.png"
+      }
+    },
+    "roof_helipad": {
+      "pack": "roofkit",
+      "kind": "sprite",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "roof_helipad_1.jpg",
+          "files": {
+            "main": "variants/roof_helipad/v1.png"
+          },
+          "size": [
+            993,
+            999
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/roof_helipad.png"
+      }
+    },
+    "roof_hvac_large": {
+      "pack": "roofkit",
+      "kind": "sprite",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "roof_hvac_large_1.jpg",
+          "files": {
+            "main": "variants/roof_hvac_large/v1.png"
+          },
+          "size": [
+            205,
+            122
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/roof_hvac_large.png"
+      }
+    },
+    "roof_hvac_row": {
+      "pack": "roofkit",
+      "kind": "sprite",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "roof_hvac_row_1.jpg",
+          "files": {
+            "main": "variants/roof_hvac_row/v1.png"
+          },
+          "size": [
+            397,
+            141
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/roof_hvac_row.png"
+      }
+    },
+    "roof_pool_set": {
+      "pack": "roofkit",
+      "kind": "sprite",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "roof_pool_set_1.jpg",
+          "files": {
+            "main": "variants/roof_pool_set/v1.png"
+          },
+          "size": [
+            397,
+            226
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/roof_pool_set.png"
+      }
+    },
+    "roof_skylight_row": {
+      "pack": "roofkit",
+      "kind": "sprite",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "roof_skylight_row_1.jpg",
+          "files": {
+            "main": "variants/roof_skylight_row/v1.png"
+          },
+          "size": [
+            397,
+            104
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/roof_skylight_row.png"
+      }
+    },
+    "roof_solar_block": {
+      "pack": "roofkit",
+      "kind": "sprite",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "roof_solar_block_1.jpg",
+          "files": {
+            "main": "variants/roof_solar_block/v1.png"
+          },
+          "size": [
+            269,
+            140
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/roof_solar_block.png"
+      }
+    },
+    "roof_stair_bulkhead": {
+      "pack": "roofkit",
+      "kind": "sprite",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "roof_stair_bulkhead_1.jpg",
+          "files": {
+            "main": "variants/roof_stair_bulkhead/v1.png"
+          },
+          "size": [
+            269,
+            194
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/roof_stair_bulkhead.png"
+      }
+    },
+    "roof_vent_cluster": {
+      "pack": "roofkit",
+      "kind": "sprite",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "roof_vent_cluster_1.jpg",
+          "files": {
+            "main": "variants/roof_vent_cluster/v1.png"
+          },
+          "size": [
+            102,
+            101
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/roof_vent_cluster.png"
+      }
+    },
+    "edge_canopy_parking": {
+      "pack": "commercial",
+      "kind": "strip",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "edge_canopy_parking_1.jpg",
+          "files": {
+            "main": "variants/edge_canopy_parking/v1.png",
+            "tiled": "variants/edge_canopy_parking/v1_tiled.png"
+          },
+          "size": [
+            437,
+            160
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/edge_canopy_parking.png"
+      }
+    },
+    "edge_dock_bumpers": {
+      "pack": "commercial",
+      "kind": "strip",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "edge_dock_bumpers_2.jpg",
+          "files": {
+            "main": "variants/edge_dock_bumpers/v1.png",
+            "tiled": "variants/edge_dock_bumpers/v1_tiled.png"
+          },
+          "size": [
+            221,
+            64
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/edge_dock_bumpers.png"
+      }
+    },
+    "edge_neon_pink": {
+      "pack": "commercial",
+      "kind": "strip",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "edge_neon_pink_1.jpg",
+          "files": {
+            "main": "variants/edge_neon_pink/v1.png",
+            "tiled": "variants/edge_neon_pink/v1_tiled.png"
+          },
+          "size": [
+            1214,
+            32
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/edge_neon_pink.png"
+      }
+    },
+    "edge_neon_teal": {
+      "pack": "commercial",
+      "kind": "strip",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "edge_neon_teal_2.jpg",
+          "files": {
+            "main": "variants/edge_neon_teal/v1.png",
+            "tiled": "variants/edge_neon_teal/v1_tiled.png"
+          },
+          "size": [
+            199,
+            32
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/edge_neon_teal.png"
+      }
+    },
+    "edge_string_lights": {
+      "pack": "commercial",
+      "kind": "strip",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "edge_string_lights_2.jpg",
+          "files": {
+            "main": "variants/edge_string_lights/v1.png",
+            "tiled": "variants/edge_string_lights/v1_tiled.png"
+          },
+          "size": [
+            482,
+            32
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/edge_string_lights.png"
+      }
+    },
+    "prop_awning_blue": {
+      "pack": "commercial",
+      "kind": "sprite",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "prop_awning_blue_1.jpg",
+          "files": {
+            "main": "variants/prop_awning_blue/v1.png"
+          },
+          "size": [
+            256,
+            123
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/prop_awning_blue.png"
+      }
+    },
+    "prop_awning_coral": {
+      "pack": "commercial",
+      "kind": "sprite",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "prop_awning_coral_2.jpg",
+          "files": {
+            "main": "variants/prop_awning_coral/v1.png"
+          },
+          "size": [
+            256,
+            106
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/prop_awning_coral.png"
+      }
+    },
+    "prop_awning_green": {
+      "pack": "commercial",
+      "kind": "sprite",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "prop_awning_green_1.jpg",
+          "files": {
+            "main": "variants/prop_awning_green/v1.png"
+          },
+          "size": [
+            256,
+            129
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/prop_awning_green.png"
+      }
+    },
+    "prop_awning_red": {
+      "pack": "commercial",
+      "kind": "sprite",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "prop_awning_red_2.jpg",
+          "files": {
+            "main": "variants/prop_awning_red/v1.png"
+          },
+          "size": [
+            256,
+            112
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/prop_awning_red.png"
+      }
+    },
+    "prop_box_truck": {
+      "pack": "commercial",
+      "kind": "sprite",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "prop_box_truck_1.jpg",
+          "files": {
+            "main": "variants/prop_box_truck/v1.png"
+          },
+          "size": [
+            512,
+            177
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/prop_box_truck.png"
+      }
+    },
+    "prop_delivery_van": {
+      "pack": "commercial",
+      "kind": "sprite",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "prop_delivery_van_1.jpg",
+          "files": {
+            "main": "variants/prop_delivery_van/v1.png"
+          },
+          "size": [
+            384,
+            171
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/prop_delivery_van.png"
+      }
+    },
+    "prop_dog_run": {
+      "pack": "commercial",
+      "kind": "sprite",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "prop_dog_run_2.jpg",
+          "files": {
+            "main": "variants/prop_dog_run/v1.png"
+          },
+          "size": [
+            397,
+            402
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/prop_dog_run.png"
+      }
+    },
+    "prop_ev_charger": {
+      "pack": "commercial",
+      "kind": "sprite",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "prop_ev_charger_1.jpg",
+          "files": {
+            "main": "variants/prop_ev_charger/v1.png"
+          },
+          "size": [
+            115,
+            81
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/prop_ev_charger.png"
+      }
+    },
+    "prop_generator": {
+      "pack": "commercial",
+      "kind": "sprite",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "prop_generator_2.jpg",
+          "files": {
+            "main": "variants/prop_generator/v1.png"
+          },
+          "size": [
+            205,
+            108
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/prop_generator.png"
+      }
+    },
+    "prop_grease_bin": {
+      "pack": "commercial",
+      "kind": "sprite",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "prop_grease_bin_1.jpg",
+          "files": {
+            "main": "variants/prop_grease_bin/v1.png"
+          },
+          "size": [
+            77,
+            83
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/prop_grease_bin.png"
+      }
+    },
+    "prop_guard_booth": {
+      "pack": "commercial",
+      "kind": "sprite",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "prop_guard_booth_1.jpg",
+          "files": {
+            "main": "variants/prop_guard_booth/v1.png"
+          },
+          "size": [
+            256,
+            161
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/prop_guard_booth.png"
+      }
+    },
+    "prop_mailbox_kiosk": {
+      "pack": "commercial",
+      "kind": "sprite",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "prop_mailbox_kiosk_1.jpg",
+          "files": {
+            "main": "variants/prop_mailbox_kiosk/v1.png"
+          },
+          "size": [
+            141,
+            141
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/prop_mailbox_kiosk.png"
+      }
+    },
+    "prop_propane_cage": {
+      "pack": "commercial",
+      "kind": "sprite",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "prop_propane_cage_1.jpg",
+          "files": {
+            "main": "variants/prop_propane_cage/v1.png"
+          },
+          "size": [
+            115,
+            71
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/prop_propane_cage.png"
+      }
+    },
+    "prop_transformer": {
+      "pack": "commercial",
+      "kind": "sprite",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "prop_transformer_1.jpg",
+          "files": {
+            "main": "variants/prop_transformer/v1.png"
+          },
+          "size": [
+            166,
+            166
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/prop_transformer.png"
+      }
+    },
+    "prop_tree_island": {
+      "pack": "commercial",
+      "kind": "sprite",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "prop_tree_island_1.jpg",
+          "files": {
+            "main": "variants/prop_tree_island/v1.png"
+          },
+          "size": [
+            141,
+            264
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/prop_tree_island.png"
+      }
+    },
+    "prop_bbq_pavilion": {
+      "pack": "commercial",
+      "kind": "sprite",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "prop_bbq_pavilion_2.jpg",
+          "files": {
+            "main": "variants/prop_bbq_pavilion/v1.png"
+          },
+          "size": [
+            397,
+            242
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/prop_bbq_pavilion.png"
+      }
+    },
+    "prop_cart_corral": {
+      "pack": "commercial",
+      "kind": "sprite",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "prop_cart_corral_1.jpg",
+          "files": {
+            "main": "variants/prop_cart_corral/v1.png"
+          },
+          "size": [
+            205,
+            119
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/prop_cart_corral.png"
+      }
+    },
+    "prop_dining_terrace": {
+      "pack": "commercial",
+      "kind": "sprite",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "prop_dining_terrace_1.jpg",
+          "files": {
+            "main": "variants/prop_dining_terrace/v1.png"
+          },
+          "size": [
+            384,
+            242
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/prop_dining_terrace.png"
+      }
+    },
+    "prop_dumpster_enclosure": {
+      "pack": "commercial",
+      "kind": "sprite",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "prop_dumpster_enclosure_1.jpg",
+          "files": {
+            "main": "variants/prop_dumpster_enclosure/v1.png"
+          },
+          "size": [
+            269,
+            246
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/prop_dumpster_enclosure.png"
+      }
     }
   }
 }

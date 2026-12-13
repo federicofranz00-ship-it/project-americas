@@ -115,3 +115,53 @@ Raw files in assets/raw/edges/ (16:9 strips 1376x768, caps 1024x1024). Session 1
 | prop_lighthouse | water2 | NB2.1 | A | _1 |  |
 | prop_fuel_dock | water2 | NB2.1 | A | _1 |  |
 | veg_sea_oats | water2 | NB2.1 | A | _1 |  |
+
+## roofkit (Session 3, 2026-12-13)
+
+| id | pack | model | grade | pick | note |
+|---|---|---|---|---|---|
+| edge_gravel_stop | roofkit | NB2.1 | A | _2 | not placed yet |
+| edge_roof_parapet | roofkit | NB2.1 | B | _1 | faint seam at the tile ends |
+| roof_antenna | roofkit | NB2.1 | A | _1 |  |
+| roof_cooling_tower | roofkit | NB2.1 | A | _1 |  |
+| roof_elevator_overrun | roofkit | NB2.1 | A | _2 |  |
+| roof_exhaust_fan | roofkit | NB2.1 | A | _1 |  |
+| roof_garden | roofkit | NB2.1 | A | _2 |  |
+| roof_hatch | roofkit | NB2.1 | A | _1 |  |
+| roof_helipad | roofkit | NB2.1 | B | _1 | pink safety net mostly lost to the key |
+| roof_hvac_large | roofkit | NB2.1 | A | _1 |  |
+| roof_hvac_row | roofkit | NB2.1 | A | _1 |  |
+| roof_pool_set | roofkit | NB2.1 | A | _1 |  |
+| roof_skylight_row | roofkit | NB2.1 | A | _1 | _2 had pink glow patches |
+| roof_solar_block | roofkit | NB2.1 | A | _1 |  |
+| roof_stair_bulkhead | roofkit | NB2.1 | A | _1 |  |
+| roof_vent_cluster | roofkit | NB2.1 | A | _1 |  |
+
+## commercial (Session 3, 2026-12-13)
+
+| id | pack | model | grade | pick | note |
+|---|---|---|---|---|---|
+| edge_canopy_parking | commercial | NB2.1 | A | _1 |  |
+| edge_dock_bumpers | commercial | NB2.1 | A | _2 |  |
+| edge_neon_pink | commercial | NB2.1 | B | _1 | reads as a dark red line in daylight |
+| edge_neon_teal | commercial | NB2.1 | B | _2 | same: needs a night glow |
+| edge_string_lights | commercial | NB2.1 | A | _2 |  |
+| prop_awning_blue | commercial | NB2.1 | A | _1 |  |
+| prop_awning_coral | commercial | NB2.1 | A | _2 |  |
+| prop_awning_green | commercial | NB2.1 | A | _1 |  |
+| prop_awning_red | commercial | NB2.1 | A | _2 |  |
+| prop_bbq_pavilion | commercial | NB2.1 | A | _2 |  |
+| prop_box_truck | commercial | NB2.1 | A | _1 |  |
+| prop_cart_corral | commercial | NB2.1 | A | _1 |  |
+| prop_delivery_van | commercial | NB2.1 | A | _1 |  |
+| prop_dining_terrace | commercial | NB2.1 | A | _1 | not placed yet |
+| prop_dog_run | commercial | NB2.1 | A | _2 |  |
+| prop_dumpster_enclosure | commercial | NB2.1 | A | _1 |  |
+| prop_ev_charger | commercial | NB2.1 | A | _1 |  |
+| prop_generator | commercial | NB2.1 | A | _2 |  |
+| prop_grease_bin | commercial | NB2.1 | A | _1 |  |
+| prop_guard_booth | commercial | NB2.1 | A | _1 |  |
+| prop_mailbox_kiosk | commercial | NB2.1 | A | _1 |  |
+| prop_propane_cage | commercial | NB2.1 | A | _1 |  |
+| prop_transformer | commercial | NB2.1 | A | _1 |  |
+| prop_tree_island | commercial | NB2.1 | A | _1 |  |

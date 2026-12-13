@@ -144,6 +144,30 @@
     "y": 0.5
    }
   },
+  "prop_dog_run": {
+   "frame": {
+    "x": 1554,
+    "y": 529,
+    "w": 397,
+    "h": 402
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 397,
+    "h": 402
+   },
+   "sourceSize": {
+    "w": 397,
+    "h": 402
+   },
+   "anchor": {
+    "x": 0.5,
+    "y": 0.5
+   }
+  },
   "veh_ferry_body": {
    "frame": {
     "x": 2,
@@ -170,34 +194,10 @@
   },
   "prop_fountain": {
    "frame": {
-    "x": 1554,
-    "y": 529,
-    "w": 384,
-    "h": 385
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 384,
-    "h": 385
-   },
-   "sourceSize": {
-    "w": 384,
-    "h": 385
-   },
-   "anchor": {
-    "x": 0.5,
-    "y": 0.5
-   }
-  },
-  "prop_lighthouse": {
-   "frame": {
     "x": 1542,
     "y": 1428,
     "w": 384,
-    "h": 384
+    "h": 385
    },
    "rotated": false,
    "trimmed": false,
@@ -205,11 +205,11 @@
     "x": 0,
     "y": 0,
     "w": 384,
-    "h": 384
+    "h": 385
    },
    "sourceSize": {
     "w": 384,
-    "h": 384
+    "h": 385
    },
    "anchor": {
     "x": 0.5,

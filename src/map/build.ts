@@ -375,6 +375,7 @@ const EDGE: Record<Edge['kind'], [string, number]> = {
   coping: ['e_coping', 0.5], bed: ['e_bed', 1], edging: ['e_edging', 0.14], curb: ['e_curb', 0.6],
   seawall: ['e_seawall', 0.8], riprap: ['e_riprap', 3], wrack: ['e_wrack', 0.9], parapet: ['e_parapet', 0.5],
   dune_fence: ['e_dune_fence', 0.12], dock: ['e_dock', 2], beach_mat: ['e_beach_mat', 1.5],
+  bumpers: ['e_bumpers', 0.6], lights: ['e_lights', 0.25], canopy: ['e_canopy', 5],
 };
 
 function edgeShapes(e: Edge, shapes: Shape[]): void {
@@ -723,22 +724,57 @@ function dashed(line: Polyline, off: number, w: number, s0: number, s1: number, 
   for (let s = s0; s < s1; s += dash + gap) shapes.push({ layer: LAYER.LINES, mat, pts: line.strip(off - w / 2, off + w / 2, s, Math.min(s + dash, s1), 1) });
 }
 
-function parkingStalls(poly: Vec[]): Shape[] {
-  if (poly.length !== 4) return [];
-  const out: Shape[] = [];
-  // stalls along both long sides, 2.6 m wide, 5 m deep
+/** One stall of a car park: its centre, the way a car faces into it, and whether a tree island takes it. */
+export interface Stall {
+  p: Vec;
+  /** from the aisle into the stall */
+  inward: Vec;
+  island: boolean;
+}
+
+/**
+ * The rows of a car park (a 4-sided lot): 2.6 m stalls 5 m deep along both long edges and, in deep lots,
+ * double rows back to back across the middle, with 6.5 m aisles between. Every 10th stall in a row
+ * long enough is a planted tree island. Shared by the stall lines, the parked cars and the islands.
+ */
+export function parkingLayout(poly: Vec[]): { stalls: Stall[]; lines: [Vec, Vec][] } {
+  const stalls: Stall[] = [], lines: [Vec, Vec][] = [];
+  if (poly.length !== 4) return { stalls, lines };
   const e0 = dist(poly[0], poly[1]), e1 = dist(poly[1], poly[2]);
   const [a, b, , d] = e0 >= e1 ? poly : [poly[1], poly[2], poly[3], poly[0]];
   const along = norm(sub(b, a)), across = norm(sub(d, a));
   const L = dist(a, b), D = dist(a, d);
-  if (D < 11) return out;
-  for (const [base, inward] of [[a, across], [d, mul(across, -1)]] as [Vec, Vec][]) {
-    for (let s = 1.5; s <= L - 1.5; s += 2.6) {
-      const p = add(base, mul(along, s));
-      const q = add(p, mul(inward, 5));
-      const n = mul(along, 0.06);
-      out.push({ layer: LAYER.LINES, mat: 'mark_white', pts: [add(p, n), add(q, n), sub(q, n), sub(p, n)] });
+  if (D < 11) return { stalls, lines };
+  // rows: [offset of the row's back line across the lot, direction its stalls run (+1 / -1)]
+  const rows: [number, 1 | -1][] = [[0, 1]];
+  let c = 11.5;
+  while (D - c >= 5 + 5 + 6.5 + 5) {
+    rows.push([c + 5, -1], [c + 5, 1]);
+    c += 10 + 6.5;
+  }
+  rows.push([D, -1]);
+  const n = Math.floor((L - 3) / 2.6);
+  const islands = n >= 12;
+  for (const [o, dir] of rows) {
+    const base = add(a, mul(across, o));
+    const inward = mul(across, -dir);
+    for (let i = 0; i < n; i++) {
+      const s = 1.5 + i * 2.6;
+      const island = islands && i % 10 === 9 && i < n - 2;
+      stalls.push({ p: add(add(base, mul(along, s + 1.3)), mul(across, dir * 2.5)), inward, island });
+      // the line on this stall's near side (and the far side of the last one)
+      for (const ss of i === n - 1 ? [s, s + 2.6] : [s]) lines.push([add(base, mul(along, ss)), add(add(base, mul(along, ss)), mul(across, dir * 5))]);
     }
+  }
+  return { stalls, lines };
+}
+
+function parkingStalls(poly: Vec[]): Shape[] {
+  const out: Shape[] = [];
+  for (const [p, q] of parkingLayout(poly).lines) {
+    const ab = norm(sub(q, p));
+    const n: Vec = [-ab[1] * 0.06, ab[0] * 0.06];
+    out.push({ layer: LAYER.LINES, mat: 'mark_white', pts: [add(p, n), add(q, n), sub(q, n), sub(p, n)] });
   }
   return out;
 }

@@ -3,10 +3,11 @@ import type { MapArt } from './art';
 import type { Building, BuildingType, Prop, RoofMaterial, Vec } from './types';
 import { defaultRoof } from './roof';
 import { roofUnits } from '../interior/plan';
-import { add, centroid, dist, hashStr, mul, norm, pointInPoly, rng, sub } from './geom';
+import { add, dist, hashStr, mul, norm, pointInPoly, rng, sub } from './geom';
 import { paintLamp, signalLamps, type Lamp } from '../traffic/signals';
 import { knocked } from './knocked';
 import { worldParts, type Rect } from './shape';
+import { frame, roofKit, roofMaterial } from './roofkit';
 
 /** Draw order inside the object layer (characters are 20). */
 export const Z = { GROUND_PROP: 5, CAR: 8, BUILDING: 10, CANOPY: 24, POLE: 26, TREE: 30 } as const;
@@ -26,29 +27,9 @@ const PASTEL = [0xf6d6d0, 0xd3eee4, 0xf7e7b9, 0xd9e4f5, 0xf3d9ea, 0xfff4e2, 0xe2
 
 export { defaultRoof };
 
-/** Flat roofs vary from building to building (the map sets only special ones). */
-const FLAT_ROOFS: Partial<Record<BuildingType, [RoofMaterial, number][]>> = {
-  apartment: [['tar', 3], ['gravel', 2], ['membrane', 2]],
-  office: [['gravel', 3], ['membrane', 2], ['tar', 1]],
-  hotel: [['gravel', 2], ['membrane', 2]],
-  warehouse: [['metal', 4], ['membrane', 1], ['tar', 0.6]],
-  workshop: [['metal', 3], ['tar', 1], ['gravel', 0.6]],
-  garage: [['metal', 3], ['tar', 1]],
-};
-const SHOP_ROOFS: [RoofMaterial, number][] = [['membrane', 3], ['tar', 1.2], ['gravel', 1.5], ['metal', 0.5]];
 /** Subtle colour casts for flat and metal roofs: warm, cool, sand, sage, rust, slate. */
 const FLAT_TINT = [0xffffff, 0xffffff, 0xf1e6d4, 0xe2e9ef, 0xece2cc, 0xdbe3d6, 0xefdcd0, 0xd6dce6];
 const METAL_TINT = [0xffffff, 0xcdd9e6, 0xe9c9b8, 0xcfdcc8, 0xe6e0cc, 0xb9c4cf];
-
-function roofOf(b: Building, rand: () => number): RoofMaterial {
-  if (b.roof) return b.roof;
-  const def = defaultRoof(b.type);
-  if (def === 'terracotta') return def;
-  const list = FLAT_ROOFS[b.type] ?? SHOP_ROOFS;
-  let k = rand() * list.reduce((s, [, w]) => s + w, 0);
-  for (const [m, w] of list) if ((k -= w) <= 0) return m;
-  return list[0][0];
-}
 
 const AWNING: Partial<Record<BuildingType, number>> = {
   minimarket: 0xd8363a,
@@ -73,30 +54,6 @@ const AWNING: Partial<Record<BuildingType, number>> = {
 };
 
 /** Rotated frame of a footprint along its longest edge (good for rectangles). */
-function frame(poly: Vec[]): { c: Vec; ax: Vec; ay: Vec; w: number; h: number } {
-  let best = 0, bi = 0;
-  for (let i = 0; i < poly.length; i++) {
-    const d = dist(poly[i], poly[(i + 1) % poly.length]);
-    if (d > best) {
-      best = d;
-      bi = i;
-    }
-  }
-  const ax = norm(sub(poly[(bi + 1) % poly.length], poly[bi]));
-  const ay: Vec = [-ax[1], ax[0]];
-  const c = centroid(poly);
-  let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
-  for (const p of poly) {
-    const d = sub(p, c);
-    const u = d[0] * ax[0] + d[1] * ax[1], v = d[0] * ay[0] + d[1] * ay[1];
-    x0 = Math.min(x0, u);
-    x1 = Math.max(x1, u);
-    y0 = Math.min(y0, v);
-    y1 = Math.max(y1, v);
-  }
-  return { c: add(c, add(mul(ax, (x0 + x1) / 2), mul(ay, (y0 + y1) / 2))), ax, ay, w: x1 - x0, h: y1 - y0 };
-}
-
 export function buildingView(b: Building, art: MapArt): Container {
   const view = new Container();
   view.zIndex = Z.BUILDING;
@@ -104,7 +61,7 @@ export function buildingView(b: Building, art: MapArt): Container {
   const g = new Graphics();
   const flat = b.poly.flat();
   const rand = rng(hashStr(b.id));
-  const mat = roofOf(b, rng(hashStr(b.id) ^ 0x9e3779b9));
+  const mat = roofMaterial(b);
   const shade = 0.9 + rand() * 0.18;
   const cast = mat === 'metal' ? METAL_TINT[Math.floor(rand() * METAL_TINT.length)] : mat === 'glass' ? 0xffffff : FLAT_TINT[Math.floor(rand() * FLAT_TINT.length)];
   const tex = art.texture(`tex_roof_${mat}`);
@@ -132,7 +89,15 @@ export function buildingView(b: Building, art: MapArt): Container {
     } else g.fill(tint(mat === 'pastel' ? base : mulColor(ROOF_COLOR[mat], cast), shade));
     // parapet / roof edge
     const edge = mat === 'tar' ? 0x8a8c92 : mat === 'glass' ? 0xc8ced6 : mat === 'pastel' ? tint(base, 1.06) : 0xf1efe8;
-    g.poly(flat).stroke({ width: mat === 'glass' ? 0.6 : 0.45, color: tint(edge, shade), alignment: 1 });
+    const parapet = mat !== 'terracotta' && mat !== 'glass' ? art.texture('edge_roof_parapet') : undefined;
+    if (parapet) roofEdgeStrip(g, b.poly, parapet, 0.45, tint(edge, shade));
+    else g.poly(flat).stroke({ width: mat === 'glass' ? 0.6 : 0.45, color: tint(edge, shade), alignment: 1 });
+    // neon along the front of the clubs (and some bars on the beach strip)
+    if (b.type === 'nightclub' || (b.type === 'bar' && rand() < 0.3)) {
+      const neon = art.texture(rand() < 0.5 ? 'edge_neon_pink' : 'edge_neon_teal');
+      const fe = b.entrances.find((e) => e.kind === 'front') ?? b.entrances[0];
+      if (neon && fe) roofEdgeStrip(g, [b.poly[fe.edge], b.poly[(fe.edge + 1) % b.poly.length]], neon, 0.7, 0xffffff, 0.95, false);
+    }
     g.poly(flat).stroke({ width: 0.08, color: 0x1d1f24, alpha: 0.55, alignment: 0 });
     roofDetails(g, view, b, mat, rand, art);
   }
@@ -181,7 +146,29 @@ function roofDetails(g: Graphics, view: Container, b: Building, mat: RoofMateria
     return;
   }
   const units = roofUnits(b);
-  flatRoofDetails(g, b, mat, rand, f, units.map((u) => u.p));
+  const kit = roofKit(b, units.map((u) => u.p));
+  if (kit.pool) roofPool(g, f, kit.pool);
+  for (const it of kit.items) {
+    const tex = art.sprite(it.sp);
+    if (!tex) continue;
+    const k = it.size / Math.max(tex.width, tex.height);
+    if (it.shadow) {
+      const sh = new Sprite(tex);
+      sh.anchor.set(0.5);
+      sh.position.set(it.p[0] + it.size * 0.12, it.p[1] + it.size * 0.12);
+      sh.rotation = it.rot;
+      sh.scale.set(k);
+      sh.tint = 0;
+      sh.alpha = 0.28;
+      view.addChild(sh);
+    }
+    const s = new Sprite(tex);
+    s.anchor.set(0.5);
+    s.position.set(it.p[0], it.p[1]);
+    s.rotation = it.rot;
+    s.scale.set(k);
+    view.addChild(s);
+  }
   if (mat === 'metal') {
     for (let k = -0.45; k <= 0.45; k += 0.06) {
       const p = at(k, -0.47), q = at(k, 0.47);
@@ -206,11 +193,6 @@ function roofDetails(g: Graphics, view: Container, b: Building, mat: RoofMateria
       g.poly([...corner(-w / 2, -h / 2), ...corner(w / 2, -h / 2), ...corner(w / 2, h / 2), ...corner(-w / 2, h / 2)]).fill(0xc9ced4);
       g.circle(p[0], p[1], 0.32).fill(0x5d636b);
     }
-  }
-  // small vents, kept off the units
-  for (let i = 0; i < 3; i++) {
-    const q = at(rand() * 0.8 - 0.4, rand() * 0.8 - 0.4);
-    if (pointInPoly(q, b.poly) && units.every((u) => dist(u.p, q) > 1.3)) g.circle(q[0], q[1], 0.18).fill(0x6f747b);
   }
   // an old wooden water tank on mid-rise roofs, satellite dishes here and there
   const put = (id: string, size: number, chance: number, clear: number) => {
@@ -295,56 +277,39 @@ function hipRoofs(g: Graphics, poly: Vec[]): void {
   }
 }
 
-/** Flat roofs: skylights, solar panels, a rooftop pool and terrace, a helipad on the tallest towers. */
-function flatRoofDetails(g: Graphics, b: Building, mat: RoofMaterial, rand: () => number, f: { c: Vec; ax: Vec; ay: Vec; w: number; h: number }, units: Vec[]): void {
+/** A rooftop pool on a teak deck (its loungers and planters come from the roof kit). */
+function roofPool(g: Graphics, f: { c: Vec; ax: Vec; ay: Vec }, pool: { u: number; v: number; w: number; h: number }): void {
   const at = (u: number, v: number): Vec => add(f.c, add(mul(f.ax, u), mul(f.ay, v)));
   const box = (u: number, v: number, w: number, h: number): number[] => [...at(u - w / 2, v - h / 2), ...at(u + w / 2, v - h / 2), ...at(u + w / 2, v + h / 2), ...at(u - w / 2, v + h / 2)];
-  const inside = (u: number, v: number, w: number, h: number) =>
-    [at(u - w / 2, v - h / 2), at(u + w / 2, v - h / 2), at(u + w / 2, v + h / 2), at(u - w / 2, v + h / 2)].every((q) => pointInPoly(q, b.poly)) &&
-    units.every((p) => {
-      const d = sub(p, at(u, v));
-      return Math.abs(d[0] * f.ax[0] + d[1] * f.ax[1]) > w / 2 + 1 || Math.abs(d[0] * f.ay[0] + d[1] * f.ay[1]) > h / 2 + 1;
+  const { u, v, w: pw, h: ph } = pool;
+  g.poly(box(u, v, pw + 3, ph + 3)).fill(0xb08458);
+  for (let x = -pw / 2 - 1.3; x < pw / 2 + 1.4; x += 0.35) g.poly(box(u + x, v, 0.04, ph + 3)).fill({ color: 0x6e4f30, alpha: 0.5 });
+  g.poly(box(u, v, pw, ph)).fill(0x3fc1d8).stroke({ width: 0.2, color: 0xe9f6f8 });
+  g.poly(box(u - pw * 0.15, v - ph * 0.1, pw * 0.4, ph * 0.25)).fill({ color: 0xffffff, alpha: 0.18 });
+}
+
+/**
+ * A strip texture along the inside of a roof's edge (parapet caps, neon): one quad per side, the
+ * texture's height across the strip, repeating along it. `closed`: all the way round.
+ */
+function roofEdgeStrip(g: Graphics, pts: Vec[], tex: Texture, w: number, color: number, alpha = 1, closed = true): void {
+  const n = closed ? pts.length : pts.length - 1;
+  for (let i = 0; i < n; i++) {
+    const a = pts[i], b = pts[(i + 1) % pts.length];
+    const len = dist(a, b);
+    if (len < 0.3) continue;
+    const [tx, ty] = norm(sub(b, a));
+    // inward for clockwise footprints (y down)
+    const nin: Vec = [-ty, tx];
+    const o = add(a, mul(nin, w / 2));
+    const k = w / tex.height, nx = -ty, ny = tx;
+    g.poly([...a, ...b, ...add(b, mul(nin, w)), ...add(a, mul(nin, w))]).fill({
+      texture: tex,
+      color,
+      alpha,
+      textureSpace: 'global',
+      matrix: new Matrix(tx * k, ty * k, nx * k, ny * k, o[0] - nx * (w / 2), o[1] - ny * (w / 2)),
     });
-  const roll = rand();
-  const tall = b.floors >= 20, mid = b.floors >= 6;
-  if (tall && mat === 'glass' && f.w > 18 && f.h > 18 && roll < 0.45 && inside(0, 0, 15, 15)) {
-    // helipad
-    g.circle(...at(0, 0), 7).fill(0x3b3f45).stroke({ width: 0.35, color: 0xf2c230 });
-    g.circle(...at(0, 0), 5.6).stroke({ width: 0.25, color: 0xf4f4f1, alpha: 0.9 });
-    g.poly(box(-1.8, 0, 0.7, 5)).fill(0xf4f4f1).poly(box(1.8, 0, 0.7, 5)).fill(0xf4f4f1).poly(box(0, 0, 3.6, 0.7)).fill(0xf4f4f1);
-    return;
-  }
-  if ((b.type === 'hotel' || (b.type === 'apartment' && mid)) && f.w > 16 && f.h > 12 && roll < 0.55) {
-    // rooftop pool on a wood deck, with loungers
-    const pw = Math.min(10, f.w * 0.45), ph = Math.min(5, f.h * 0.3);
-    const u = (rand() - 0.5) * (f.w - pw - 4) * 0.6, v = (rand() - 0.5) * (f.h - ph - 4) * 0.6;
-    if (inside(u, v, pw + 3, ph + 3)) {
-      g.poly(box(u, v, pw + 3, ph + 3)).fill(0xb08458);
-      for (let x = -pw / 2 - 1.3; x < pw / 2 + 1.4; x += 0.35) g.poly(box(u + x, v, 0.04, ph + 3)).fill({ color: 0x6e4f30, alpha: 0.5 });
-      g.poly(box(u, v, pw, ph)).fill(0x3fc1d8).stroke({ width: 0.2, color: 0xe9f6f8 });
-      g.poly(box(u - pw * 0.15, v - ph * 0.1, pw * 0.4, ph * 0.25)).fill({ color: 0xffffff, alpha: 0.18 });
-      for (let k = 0; k < Math.floor(pw / 1.4); k++) g.poly(box(u - pw / 2 + 0.6 + k * 1.4, v + ph / 2 + 1.0, 0.7, 1.8)).fill(0xf4f1e8).stroke({ width: 0.05, color: 0x8a8f96 });
-      return;
-    }
-  }
-  if ((b.type === 'warehouse' || b.type === 'store' || b.type === 'office' || b.type === 'house') && roll < 0.5) {
-    // solar panels in neat rows
-    const rows = Math.floor((f.h * 0.6) / 2.4), cols = Math.floor((f.w * 0.7) / 1.2);
-    for (let i = 0; i < rows; i++)
-      for (let j = 0; j < cols; j++) {
-        const u = -cols * 0.6 + j * 1.2 + 0.6, v = -rows * 1.2 + i * 2.4 + 1.2;
-        if (!inside(u, v, 1.4, 2.4)) continue;
-        g.poly(box(u, v, 1.05, 2.0)).fill(0x1f2f4a).stroke({ width: 0.05, color: 0xa7b3c2 });
-      }
-    return;
-  }
-  if (mat !== 'glass' && roll < 0.8) {
-    // skylights
-    const n = 1 + Math.floor(rand() * 4);
-    for (let i = 0; i < n; i++) {
-      const u = (rand() - 0.5) * f.w * 0.6, v = (rand() - 0.5) * f.h * 0.6;
-      if (inside(u, v, 2.4, 1.6)) g.poly(box(u, v, 2, 1.3)).fill(0x8fb6c9).stroke({ width: 0.12, color: 0xe8ecef });
-    }
   }
 }
 
@@ -440,6 +405,26 @@ const EXTRA: Record<string, [string, number, number, boolean]> = {
   outdoor_sofa: ['prop_outdoor_sofa', 3.5, Z.GROUND_PROP, true],
   pool_equip: ['prop_pool_equip', 1.5, Z.GROUND_PROP, true],
   playset: ['prop_playset', 4, Z.CANOPY, true],
+  // shops, apartments, car parks and industry (Session 3)
+  awning_red: ['prop_awning_red', 4, Z.CANOPY, true],
+  awning_green: ['prop_awning_green', 4, Z.CANOPY, true],
+  awning_blue: ['prop_awning_blue', 4, Z.CANOPY, true],
+  awning_coral: ['prop_awning_coral', 4, Z.CANOPY, true],
+  dining_terrace: ['prop_dining_terrace', 6, Z.CANOPY, true],
+  dumpster_enclosure: ['prop_dumpster_enclosure', 4.2, Z.GROUND_PROP, true],
+  grease_bin: ['prop_grease_bin', 1.2, Z.GROUND_PROP, true],
+  delivery_van: ['prop_delivery_van', 6, Z.CAR, true],
+  box_truck: ['prop_box_truck', 8, Z.CAR, true],
+  cart_corral: ['prop_cart_corral', 3.2, Z.GROUND_PROP, true],
+  ev_charger: ['prop_ev_charger', 1.8, Z.GROUND_PROP, true],
+  tree_island: ['prop_tree_island', 5, Z.CANOPY, true],
+  mailbox_kiosk: ['prop_mailbox_kiosk', 2.2, Z.CANOPY, true],
+  dog_run: ['prop_dog_run', 6.2, Z.GROUND_PROP, false],
+  bbq_pavilion: ['prop_bbq_pavilion', 6.2, Z.CANOPY, true],
+  propane_cage: ['prop_propane_cage', 1.8, Z.GROUND_PROP, true],
+  generator: ['prop_generator', 3.2, Z.GROUND_PROP, true],
+  transformer: ['prop_transformer', 2.6, Z.GROUND_PROP, true],
+  guard_booth: ['prop_guard_booth', 4, Z.CANOPY, true],
   raised_beds: ['prop_raised_beds', 3, Z.GROUND_PROP, true],
   hammock: ['prop_hammock', 3.5, Z.GROUND_PROP, true],
   kayak_rack: ['prop_kayak_rack', 3.5, Z.GROUND_PROP, true],
@@ -505,7 +490,8 @@ function flatView(p: Prop, c: Container, art: MapArt, rand: () => number): Conta
     return c;
   }
   const e = EXTRA[sp];
-  const tex = e && art.sprite(e[0]);
+  // (the striped awnings fall back on the old one until their art is in)
+  const tex = e && (art.sprite(e[0]) ?? (sp.startsWith('awning_') ? art.sprite('prop_awning') : undefined));
   c.zIndex = e ? e[2] : Z.GROUND_PROP;
   if (!e || !tex) return c;
   const s = new Sprite(tex);

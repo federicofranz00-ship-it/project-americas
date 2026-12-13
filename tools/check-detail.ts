@@ -3,12 +3,15 @@
  *   npx tsx tools/check-detail.ts [map.json] [--list]
  * Rules (Session 1): pools without a deck, car parks with no way to a street, houses with no lot
  * line, bare open ground in home districts, dead ends without a turnaround. Session 2: docks without a
- * boat, shore with no edge kit (seawall, riprap, beach, mangrove, dock), axis-aligned ponds.
+ * boat, shore with no edge kit (seawall, riprap, beach, mangrove, dock), axis-aligned ponds. Session 3:
+ * car parks without stall lines or (in long rows) tree islands, flat roofs with no equipment, shops
+ * and eateries with no service side (dumpster, enclosure or bins out back).
  * Each rule prints a count (and with --list a few places to look at).
  */
 import { readFileSync } from 'node:fs';
 import type { MapData, Vec } from '../src/map/types.ts';
-import { capRadius } from '../src/map/build.ts';
+import { capRadius, parkingLayout } from '../src/map/build.ts';
+import { roofKit, roofMaterial } from '../src/map/roofkit.ts';
 import { centroid, dist, pointInPoly, polyArea } from '../src/map/geom.ts';
 import { districtAt } from '../src/map/gen/city/geo.ts';
 import { PolySet, waterTest } from '../src/map/water.ts';
@@ -207,9 +210,46 @@ for (const l of data.lots) {
   if (straight >= 2 && Math.abs(polyArea(l.poly)) > 0.85 * boxA) flag('axis-aligned pond', centroid(l.poly));
 }
 
+// --- Session 3: car parks, roofs, service sides ------------------------------------------------------------
+const svc = new Grid<string>(24);
+for (const p of data.props) if (p.type === 'extra' || p.type === 'dumpster' || p.type === 'wheelie_bins') svc.add([p.x, p.y], p.type === 'extra' ? p.sp ?? '' : p.type);
+const kitNear = (q: Vec, r: number) => svc.near(q, r);
+const isles = new Grid<Vec>(32);
+for (const p of data.props) if (p.type === 'extra' && /tree_island|cart_corral|ev_charger/.test(p.sp ?? '')) isles.add([p.x, p.y], [p.x, p.y]);
+for (const l of data.lots) {
+  if (l.kind !== 'parking') continue;
+  const lay = parkingLayout(l.poly);
+  if (!lay.stalls.length) {
+    // (the motel courts and small bays are drawn as plain asphalt)
+    if (Math.abs(polyArea(l.poly)) > 250) flag('car park without stall lines', centroid(l.poly));
+    continue;
+  }
+  if (lay.stalls.some((s) => s.island) && !isles.near(centroid(l.poly), 60).some((q) => pointInPoly(q, l.poly))) flag('long car park rows without a tree island', centroid(l.poly));
+}
+let flat = 0;
+for (const b of data.buildings) {
+  if (b.type === 'house' || b.roofSprite) continue;
+  const k = roofKit(b);
+  if (!k.items.length && !k.pool && roofMaterial(b) !== 'terracotta') {
+    const xs = b.poly.map((p) => p[0]), ys = b.poly.map((p) => p[1]);
+    if ((Math.max(...xs) - Math.min(...xs)) * (Math.max(...ys) - Math.min(...ys)) > 150) flag('flat roof with no equipment (over 150 m²)', centroid(b.poly));
+  }
+  flat++;
+}
+const SERVICE = new Set(['store', 'restaurant', 'bar', 'minimarket', 'fastfood', 'pharmacy', 'electronics', 'laundromat', 'barber', 'jewelry', 'gym', 'bank', 'nightclub']);
+let shops = 0;
+for (const b of data.buildings) {
+  if (!SERVICE.has(b.type) || ['rural', 'farm'].includes(zone(centroid(b.poly)))) continue;
+  shops++;
+  const c = centroid(b.poly);
+  const R = Math.max(...b.poly.map((p) => dist(p, c))) + 7;
+  if (!kitNear(c, R).some((s) => /dumpster|wheelie|grease/.test(s))) flag('shop with no service side', c);
+}
+
 console.log(`checked ${docks} docks, ${Math.round(shoreM / 1000)} km of shore`);
 console.log(`checked ${pools} pools, ${houses} houses in the home districts, ${data.lots.filter((l) => l.kind === 'parking').length} car parks`);
-const rules = ['pool without a deck', 'car park with no way to a street', 'house with no hedge, wall or fence', 'bare ground over 600 m² (home districts)', 'dead end without a turnaround', 'dock with no boat (some are fine)', 'shore with no edge kit (10 m pieces)', 'axis-aligned pond'];
+console.log(`checked ${flat} flat roofs, ${shops} shops and eateries`);
+const rules = ['pool without a deck', 'car park with no way to a street', 'house with no hedge, wall or fence', 'bare ground over 600 m² (home districts)', 'dead end without a turnaround', 'dock with no boat (some are fine)', 'shore with no edge kit (10 m pieces)', 'axis-aligned pond', 'car park without stall lines', 'long car park rows without a tree island', 'flat roof with no equipment (over 150 m²)', 'shop with no service side'];
 for (const r of rules) {
   const l = breaks[r] ?? [];
   console.log(`${String(l.length).padStart(6)}  ${r}`);

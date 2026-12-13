@@ -229,6 +229,9 @@ const EXTRA_SOLID: Record<string, [number, number] | number> = {
   // yard pieces: boxes are [image width, image height] before the prop's rotation
   outdoor_kitchen: [2.8, 1.6], fire_pit: 0.7, playset: [3.6, 2.6], raised_beds: [2.8, 2.2], kayak_rack: [3.4, 0.9], cabana: [2.8, 2.8],
   potted_palm: 0.45, pot_cluster: 0.6, birdbath: 0.3, ac_pair: [1.6, 0.8], golf_cart: [1.2, 2.4], pier_stucco: 0.32, pier_coral: 0.32, pool_equip: [1.4, 0.9],
+  // shops, apartments and industry (Session 3)
+  dumpster_enclosure: [3.8, 3], grease_bin: 0.5, delivery_van: [6, 2.2], box_truck: [8, 2.5], cart_corral: [3, 1.4], ev_charger: 0.4,
+  mailbox_kiosk: 0.9, propane_cage: [1.7, 0.9], generator: [3, 1.3], transformer: [1.6, 1.6], guard_booth: [2.2, 2.2], bbq_pavilion: 0.35,
 };
 const hasCollider = (p: Prop) => !!RADIUS[p.type] || BOXED.has(p.type) || (p.type === 'extra' && !!EXTRA_SOLID[p.sp ?? '']);
 
