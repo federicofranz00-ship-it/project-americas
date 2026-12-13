@@ -3,7 +3,7 @@ import { Polyline, add, catmullRom, centroid, convexOverlap, dist, mul, norm, po
 import { capRadius, roadWidth } from '../../build';
 import { PolySet, waterTest } from '../../water';
 import type { Net } from './streets';
-import { WORLD, districtAt, type Zone } from './geo';
+import { WORLD, districtAt, naturalShore, type Zone } from './geo';
 import { footprint, type Footprint } from './shapes';
 
 /**
@@ -16,7 +16,7 @@ export interface Areas {
   airport: Vec[];
   golf: Vec[][];
   parks: Vec[][];
-  islands: { name: string; poly: Vec[] }[];
+  islands: { name: string; poly: Vec[]; natural?: boolean }[];
   stadium?: Vec[];
 }
 
@@ -53,6 +53,8 @@ export function populate(data: MapData, net: Net, seed: number, areas: Areas): v
   const rand = rng(seed * 101 + 3);
   const { lots, buildings, props } = data;
   const walls: Wall[] = (data.walls = []);
+  /** Flat lines in the ground: garden beds, shore edges, docks (pool coping is added when the map is built). */
+  const edges: Edge[] = (data.edges = []);
   let bid = 0, pid = 0, lid = lots.length, wid = 0;
   const byId = new Map(data.nodes.map((n) => [n.id, n]));
   const lv = (n: MapNode) => n.level ?? 0;
@@ -67,7 +69,7 @@ export function populate(data: MapData, net: Net, seed: number, areas: Areas): v
     [island('virginia'), 'park'],
     [island('star'), 'villas'],
     [island('palm'), 'villas'],
-    [island('fisher'), 'villas'],
+    [island('fisher'), 'park'],
     [island('sun'), 'condo'],
     ...[0, 1, 2, 3].map((i) => [island(`venetian${i}`), 'villas'] as [Vec[], Z]),
   ];
@@ -231,7 +233,14 @@ export function populate(data: MapData, net: Net, seed: number, areas: Areas): v
   port();
   harbour();
   beach();
+  shores();
+  marinas();
   park(island('virginia'), 0.0012);
+  // the mangrove key: a thicket of trees inside its mangrove fringe
+  for (let k = 0, isl = island('fisher'), bb = bboxOf(isl); k < 220; k++) {
+    const q: Vec = [bb.x0 + rand() * (bb.x1 - bb.x0), bb.y0 + rand() * (bb.y1 - bb.y0)];
+    if (pointInPoly(q, isl) && !wet(q)) prop(rand() < 0.3 ? 'palm' : rand() < 0.5 ? 'bush' : 'tree', q);
+  }
   if (areas.stadium) stadium(areas.stadium);
   // highways that run off the north edge stop at a barrier
   for (const { p, t } of net.closed) {
@@ -361,8 +370,7 @@ export function populate(data: MapData, net: Net, seed: number, areas: Areas): v
   interface Dress { type: Prop['type']; p: Vec; rot: number; r: number; walk?: boolean; water?: boolean; extra?: Partial<Prop> }
   const dress: Dress[] = [];
   const fences: { kind: Wall['kind']; pts: Vec[]; style?: string }[] = [];
-  /** Flat lines in the ground: garden beds, edging (pool coping is added when the map is built). */
-  const edges: Edge[] = (data.edges = []);
+
   const SUBURB = new Set<Z>(['suburb', 'westside', 'northside', 'tilted', 'uptown']);
   const LUSH = new Set<Z>(['grove', 'gables', 'villas', 'island']);
   const URBAN = new Set<Z>(['downtown', 'financial', 'midtown', 'havana', 'deco']);
@@ -936,13 +944,43 @@ export function populate(data: MapData, net: Net, seed: number, areas: Areas): v
         else X(sp, u, v, sp === 'hot_tub' || sp === 'fire_pit' || sp === 'birdbath' ? rand() * 6 : face(rand() < 0.5 ? 1 : 0, rand() < 0.5 ? 0 : 1), rad);
       }
       if (rand() < 0.25) D('shed', rand() < 0.5 ? 1.9 : w - 1.9, backV - 2.1, ang + (rand() < 0.5 ? 0 : Math.PI / 2), 1.8);
-      // a boat at the bottom of a waterfront garden
-      if (z === 'villas' || z === 'island' || villa)
-        for (let v = dd + 4; v < dd + 40; v += 2)
-          if (wet(at(w / 2, v)) && wet(at(w / 2 - 5, v + 3)) && wet(at(w / 2 + 5, v + 3)) && wet(at(w / 2, v + 5))) {
-            if (rand() < 0.7) D('boat', w / 2, v + 3, ang + (rand() < 0.5 ? 0 : Math.PI), 4.6, { water: true, extra: { variant: rand() < 0.35 ? 'jetski' : 'speedboat' } });
+      // a waterfront garden ends in a private dock: a walk out to a T head, a boat on a lift or alongside
+      if (z === 'villas' || z === 'island' || villa) {
+        const heading = (du: number, dv: number) => {
+          const d = add(mul(fr.t, du), mul(fr.n, dv));
+          return Math.atan2(d[1], d[0]);
+        };
+        const du = w * (0.3 + rand() * 0.4);
+        let v0 = -1;
+        for (let v = dd + 4; v < dd + 60; v += 1)
+          if (wet(at(du, v))) {
+            v0 = v;
             break;
           }
+        const Ld = 6 + rand() * 6;
+        let open = v0 > 0;
+        for (let v = v0 + 1; open && v <= v0 + Ld + 7; v += 2) for (const uu of [du - 6, du, du + 6]) if (!wet(at(uu, v))) open = false;
+        if (open) {
+          const headV = v0 + Ld;
+          lots.push({ id: `l${lid++}`, kind: 'land', surface: 'boardwalk', poly: clockwise(round(rect(du - 0.9, v0 - 2.5, du + 0.9, headV))) });
+          lots.push({ id: `l${lid++}`, kind: 'land', surface: 'boardwalk', poly: clockwise(round(rect(du - 3.5, headV, du + 3.5, headV + 2.6))) });
+          edges.push({ kind: 'dock', pts: [at(du, v0 - 2.5), at(du, headV + 0.2)], w: 1.8 });
+          edges.push({ kind: 'dock', pts: [at(du - 3.5, headV + 1.3), at(du + 3.5, headV + 1.3)], w: 2.6 });
+          for (const uu of [du - 3.4, du + 3.4]) prop('extra', at(uu, headV + 2.5), 0, { sp: 'piling' });
+          const k = rand();
+          const side = rand() < 0.5 ? -1 : 1;
+          if (k < 0.35) {
+            // on a lift beside the walk
+            const lu = du + side * 3.2, lv = headV - 2.6;
+            prop('extra', at(lu, lv), face(0, 1), { sp: 'boat_lift' });
+            prop('extra', at(lu, lv), heading(0, 1), { sp: rand() < 0.6 ? 'boat_console' : 'boat_pontoon' });
+          } else if (k < 0.75) {
+            // alongside the head, one you can take
+            D('boat', du, headV + 2.6 + 1.6, heading(side, 0), 3.6, { water: true, extra: { variant: rand() < 0.3 ? 'jetski' : rand() < 0.15 ? 'yacht' : 'speedboat' } });
+          } else if (k < 0.85) prop('extra', at(du + side * 2.2, headV + 4), heading(side, 0), { sp: rand() < 0.5 ? 'boat_cruiser' : 'boat_sail' });
+          if (rand() < 0.3) prop('extra', at(du - side * 1.6, v0 - 1.2), heading(0, 1) + 0.3, { sp: 'kayak_single' });
+        }
+      }
       return;
     }
     // the doors' places along the front (tables, racks and planters keep clear of them)
@@ -1122,6 +1160,8 @@ export function populate(data: MapData, net: Net, seed: number, areas: Areas): v
       const z = blk.zone as Z | null;
       const homes = !!z && (SUBURB.has(z) || LUSH.has(z) || z === 'westside');
       if (!z || blk.reserved || !(CORE.has(z) || TOWN.has(z) || IND.has(z) || homes)) continue;
+      // (the park islands stay green)
+      if (zoneAt(centroid(blk.pts)) === 'park') continue;
       // (behind houses, leave the back yards alone: only well clear of any building)
       const keepOff = homes ? 7 : 1.4;
       const P = blk.pts;
@@ -1435,6 +1475,47 @@ export function populate(data: MapData, net: Net, seed: number, areas: Areas): v
 
   function port(): void {
     const isl = island('port');
+    {
+      // the east end: a boatyard by the basin, its car park, and a park round a lighthouse on the point
+      const pb0 = lines.find((L) => L.r.name === 'Port Boulevard');
+      const end = pb0 ? pb0.line.at(pb0.line.length).p : centroid(isl);
+      const ax: Vec = [Math.cos(-3 * (Math.PI / 180)), Math.sin(-3 * (Math.PI / 180))];
+      const nx = right(ax);
+      const L2 = (u: number, v: number): Vec => add(add(end, mul(ax, u)), mul(nx, v));
+      const R = (u0: number, v0: number, u1: number, v1: number) => clockwise([L2(u0, v0), L2(u1, v0), L2(u1, v1), L2(u0, v1)]);
+      const onIsle = (poly: Vec[]) => poly.every((q) => pointInPoly(q, isl) && !wet(q));
+      // marina car park beside the turnaround, the boatyard beyond it
+      const park1 = R(16, -26, 60, 2);
+      if (onIsle(park1) && !blocked(park1, 0.5)) {
+        addLot(park1, 'parking', 'parking');
+        parkCars(park1, 0.55);
+      }
+      const yard = R(62, -40, 118, 4);
+      if (onIsle(yard) && !blocked(yard, 0.5)) {
+        addLot(yard, 'generic', 'concrete');
+        // boats up on stands in rows, a shed, a boat ramp into the basin
+        for (let u = 68; u < 112; u += 9) for (const v of [-30, -18, -6]) if (rand() < 0.75) prop('extra', L2(u, v), Math.atan2(nx[1], nx[0]) + (rand() - 0.5) * 0.1, { sp: rand() < 0.5 ? 'boat_console' : rand() < 0.5 ? 'boat_sail' : 'boat_cruiser' });
+        prop('shed', L2(114, 0), Math.atan2(ax[1], ax[0]));
+      }
+      // the rest of the point: palms and sea grape over the lawn, clear of the yard and the car park
+      for (let k = 0; k < 140; k++) {
+        const q = L2(120 + rand() * 230, -150 + rand() * 300);
+        if (!pointInPoly(q, isl) || wet(q) || blocked(rectPoly(q, 3, 3), 1)) continue;
+        prop(rand() < 0.55 ? 'palm' : rand() < 0.5 ? 'tree' : 'bush', q, 0, rand() < 0.3 ? { sp: 'seagrape' } : {});
+      }
+      // the lighthouse on the far point, in a little park
+      let tip = end;
+      for (const q of isl) if (q[0] > tip[0]) tip = q;
+      const lc = add(tip, [-28, 0]);
+      const lp = clockwise(rectPoly(lc, 60, 46, Math.atan2(ax[1], ax[0])));
+      {
+        const fits = lp.every((q) => pointInPoly(q, isl));
+        addLot(fits ? lp : clockwise(rectPoly(lc, 40, 30, 0)), 'park', 'grass');
+        prop('extra', lc, 0, { sp: 'lighthouse' });
+        for (let k = 0; k < 6; k++) prop('palm', add(lc, [Math.cos(k * 1.05) * 16, Math.sin(k * 1.05) * 14]));
+        for (let k = 0; k < 4; k++) prop('bench', add(lc, [Math.cos(k * 1.57 + 0.4) * 9, Math.sin(k * 1.57 + 0.4) * 8]), k * 1.57 + 0.4);
+      }
+    }
     const pb = lines.filter((L) => L.r.name === 'Port Boulevard' && L.line.pts.some((p) => pointInPoly(p, isl)));
     for (const L of pb)
       for (const side of [1, -1] as const)
@@ -1469,7 +1550,7 @@ export function populate(data: MapData, net: Net, seed: number, areas: Areas): v
       return true;
     };
     for (const lot of data.lots) {
-      if (lot.kind !== 'land') continue;
+      if (lot.kind !== 'land' || lot.surface === 'boardwalk') continue;
       const P = lot.poly;
       for (let i = 0; i < P.length; i++) {
         const a = P[i], b = P[(i + 1) % P.length];
@@ -1484,6 +1565,8 @@ export function populate(data: MapData, net: Net, seed: number, areas: Areas): v
             if (!wet(add(p, mul(n, 4)))) continue;
           }
           const z = zoneAt(add(p, mul(n, -6)));
+          // (nothing ties up to an open beach)
+          if (beaches.contains(add(p, mul(n, -6))) || beaches.contains(p)) continue;
           let pick: [string, number, number][];
           if (z === 'port' && rand() < 0.3 && cranes.every((q) => dist(q, p) > 70)) {
             cranes.push(p);
@@ -1515,12 +1598,167 @@ export function populate(data: MapData, net: Net, seed: number, areas: Areas): v
     for (const pier of piers) lots.push({ id: `l${lid++}`, kind: 'land', surface: 'boardwalk', poly: round(pier) });
   }
 
+  /** A few boats at anchor round a point, each with its mooring buoy. They all swing the same way, into the breeze. */
+  function anchored(c: Vec, n: number, spread: number): void {
+    const WIND = 0.35;
+    for (let k = 0; k < n; k++) {
+      const p: Vec = [c[0] + (rand() - 0.5) * 2 * spread, c[1] + (rand() - 0.5) * 2 * spread];
+      const [sp, len] = [['boat_sail', 9], ['boat_cruiser', 11], ['boat_console', 7], ['boat_sail', 9]][Math.floor(rand() * 4)] as [string, number];
+      const h = WIND + (rand() - 0.5) * 0.3;
+      const fwd: Vec = [Math.cos(h), Math.sin(h)];
+      let ok = true;
+      for (const a of [-0.7, 0, 0.7]) for (const b of [-4, 0, 4]) if (!wet(add(add(p, mul(fwd, (a * len) / 2 + b)), mul(right(fwd), b)))) ok = false;
+      if (!ok) continue;
+      prop('extra', p, h, { sp });
+      prop('extra', add(p, mul(fwd, len / 2 + 4)), 0, { sp: 'buoy' });
+    }
+  }
+
+  /**
+   * Marinas off the town and island waterfronts: a main walk out from the seawall, finger piers every
+   * 5 m, boats in about 60% of the slips, a fuel dock at two of them, boats at anchor beyond.
+   */
+  function marinas(): void {
+    const MAR = new Set<Z>(['downtown', 'financial', 'midtown', 'resort', 'condo', 'port', 'villas', 'grove', 'uptown', 'island', 'deco']);
+    const basin = centroid(island('port'));
+    const cands: { p: Vec; t: Vec; n: Vec; port: boolean }[] = [];
+    for (const e of edges) {
+      if (e.kind !== 'seawall' && e.kind !== 'riprap') continue;
+      for (let i = 0; i + 1 < e.pts.length; i += 6) {
+        const p = e.pts[i], t = norm(sub(e.pts[Math.min(e.pts.length - 1, i + 2)], p));
+        let n = right(t);
+        if (!wet(add(p, mul(n, 8)))) n = mul(n, -1);
+        if (!wet(add(p, mul(n, 8)))) continue;
+        const z = zoneAt(sub(p, mul(n, 10)));
+        if (!MAR.has(z)) continue;
+        if (z === 'port' && !(Math.abs(p[0] - (basin[0] + 230)) < 85 && p[1] < basin[1] - 50 && n[1] < -0.5)) continue;
+        cands.push({ p, t, n, port: z === 'port' });
+      }
+    }
+    // (the port's own: deepest into the basin first; the rest in any order)
+    const order = new Map(cands.map((c) => [c, rand()]));
+    cands.sort((a, b) => (a.port && b.port ? b.p[1] - a.p[1] : a.port !== b.port ? (a.port ? -1 : 1) : order.get(a)! - order.get(b)!));
+    const made: Vec[] = [];
+    let fuel = 2;
+    for (const { p, t, n, port: inPort } of cands) {
+      if (made.length >= 9) break;
+      if (made.some((m) => dist(m, p) < 650)) continue;
+      const Lm = inPort ? 60 : 40 + Math.floor(rand() * 4) * 5;
+      const L2 = (u: number, v: number): Vec => add(add(p, mul(t, u)), mul(n, v));
+      const R = (u0: number, v0: number, u1: number, v1: number) => clockwise([L2(u0, v0), L2(u1, v0), L2(u1, v1), L2(u0, v1)]);
+      // open water over the whole marina, and no road (a bridge) over it
+      let ok = true;
+      for (let u = -Lm / 2 - 4; ok && u <= Lm / 2 + 4; u += 4) for (let v = 1.5; ok && v <= 24; v += 3) if (!wet(L2(u, v))) ok = false;
+      if (!ok) continue;
+      const bb = R(-Lm / 2 - 6, -4, Lm / 2 + 6, 26);
+      const xs = bb.map((q) => q[0]), ys = bb.map((q) => q[1]);
+      if ([...segs.query(Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys))].some((sg) => !!sg.L)) continue;
+      made.push(p);
+      const walk = (poly: Vec[]) => lots.push({ id: `l${lid++}`, kind: 'land', surface: 'boardwalk', poly: round(poly) });
+      // the gangway, the main walk along the shore, the fingers
+      walk(R(-0.8, -1, 0.8, 6.2));
+      edges.push({ kind: 'dock', pts: [L2(0, -1), L2(0, 6.3)], w: 1.6 });
+      walk(R(-Lm / 2, 6.2, Lm / 2, 8.6));
+      edges.push({ kind: 'dock', pts: [L2(-Lm / 2, 7.4), L2(Lm / 2, 7.4)], w: 2.4 });
+      for (let u = -Lm / 2 + 0.5; u <= Lm / 2 - 0.5; u += 5) {
+        walk(R(u - 0.5, 8.6, u + 0.5, 17.6));
+        edges.push({ kind: 'dock', pts: [L2(u, 8.6), L2(u, 17.6)], w: 1 });
+        prop('extra', L2(u, 17.8), 0, { sp: 'piling' });
+        if (u + 5 > Lm / 2 - 0.5 || rand() > 0.6) continue;
+        // a boat in the slip, bow in or stern in
+        const c = L2(u + 2.5, 13.2);
+        const h = Math.atan2(n[1], n[0]) + (rand() < 0.5 ? 0 : Math.PI);
+        const k = rand();
+        if (k < 0.25) prop('boat', c, h, { variant: rand() < 0.3 ? 'jetski' : 'speedboat' });
+        else prop('extra', c, h, { sp: k < 0.5 ? 'boat_console' : k < 0.72 ? 'boat_pontoon' : k < 0.92 ? 'boat_sail' : 'kayak_single' });
+      }
+      // a big boat tied up across the ends of the fingers
+      if (rand() < 0.7) prop('extra', L2((rand() - 0.5) * (Lm - 14), 21.5), Math.atan2(t[1], t[0]) + (rand() < 0.5 ? 0 : Math.PI), { sp: 'boat_cruiser' });
+      if (fuel > 0 && (inPort || rand() < 0.4)) {
+        fuel--;
+        walk(R(Lm / 2, 5.8, Lm / 2 + 2.4, 9));
+        prop('extra', L2(Lm / 2 + 1.2, 7.4), Math.atan2(n[1], n[0]) + Math.PI / 2, { sp: 'fuel_dock' });
+      }
+      prop('extra', L2(Lm / 2 + 12, 30), 0, { sp: 'channel_marker' });
+      // the landing: a little paved square at the top of the gangway
+      const land = R(-3, -6, 3, -0.6);
+      if (!blocked(land, 0.2)) addLot(land, 'plaza', 'pavers');
+      anchored(L2((rand() - 0.5) * 60, 70 + rand() * 40), 2 + Math.floor(rand() * 4), 45);
+    }
+  }
+
+  /**
+   * The edge of the land at the water: a concrete seawall cap along walled shores, rock riprap along the
+   * causeway fills, round the port and where a road leaves the land. (Beaches and mangroves have their own.)
+   */
+  function shores(): void {
+    const land = data.lots.filter((l) => l.kind === 'land' && l.surface === 'grass');
+    const big = (p: Vec[]) => {
+      const b = bboxOf(p);
+      return (b.x1 - b.x0) * (b.y1 - b.y0);
+    };
+    const mainland = land.reduce((m, l) => (big(l.poly) > big(m.poly) ? l : m), land[0]).poly;
+    const portPoly = island('port');
+    const rings: { pts: Vec[]; rocks: boolean; natural: boolean; main: boolean }[] = [
+      { pts: mainland, rocks: false, natural: false, main: true },
+      ...areas.islands.map((i) => ({ pts: i.poly, rocks: i.poly === portPoly, natural: !!i.natural, main: false })),
+      ...net.fills.map((f) => ({ pts: f, rocks: true, natural: false, main: false })),
+    ];
+    /** A road crossing the shore here (a causeway or bridge leaving the land). */
+    const crossing = (p: Vec, t: Vec) =>
+      [...segs.query(p[0] - 18, p[1] - 18, p[0] + 18, p[1] + 18)].some((sg) => {
+        if (!sg.L || segDist(p, sg.a, sg.b) > 16) return false;
+        const d = norm(sub(sg.b, sg.a));
+        return Math.abs(d[0] * t[0] + d[1] * t[1]) < 0.6;
+      });
+    for (const ring of rings) {
+      const P = ring.pts;
+      let run: Vec[] = [];
+      let runKind: Edge['kind'] | null = null;
+      const flush = () => {
+        if (runKind && run.length > 1) edges.push({ kind: runKind, pts: run });
+        run = [];
+        runKind = null;
+      };
+      for (let i = 0; i < P.length; i++) {
+        const a = P[i], b = P[(i + 1) % P.length];
+        const len = dist(a, b);
+        if (len < 0.5) continue;
+        const t = norm(sub(b, a));
+        const n = right(t);
+        for (let s = 0; s < len; s += 5) {
+          const p = add(a, mul(t, s));
+          const wa = wet(add(p, mul(n, 4))), wb = wet(sub(p, mul(n, 4)));
+          let kind: Edge['kind'] | null = null;
+          let toWater = n;
+          if (wa !== wb) {
+            toWater = wa ? n : mul(n, -1);
+            const inland = sub(p, mul(toWater, 4));
+            const natural = ring.natural || (ring.main && naturalShore(p));
+            if (!natural && !beaches.contains(inland) && !beaches.contains(p)) kind = ring.rocks || crossing(p, t) ? 'riprap' : 'seawall';
+          }
+          if (kind !== runKind) {
+            // carry the last point over so the runs join up
+            const last = run[run.length - 1];
+            flush();
+            if (kind && last) run.push(last);
+            runKind = kind;
+          }
+          if (kind) run.push(sub(p, mul(toWater, kind === 'riprap' ? 1.1 : 0.4)));
+        }
+      }
+      flush();
+    }
+  }
+
   function beach(): void {
+    const dunes = new PolySet(data.lots.filter((x) => x.kind === 'beach' && x.surface === 'dune').map((x) => x.poly));
     for (const l of data.lots.filter((x) => x.kind === 'beach' && x.surface === 'sand')) {
       const b = bboxOf(l.poly);
       // the waterline: damp sand, then a line of foam on the water
       const wetL: Vec[] = [], wetR: Vec[] = [], foamR: Vec[] = [];
       const flushBands = () => {
+        if (wetL.length > 6) edges.push({ kind: 'wrack', w: 1.6, pts: wetL.map(([x, y]) => [x - 2.6 - Math.abs(Math.sin(y / 37)) * 1.5, y] as Vec) });
         if (wetL.length > 2) {
           lots.push({ id: `l${lid++}`, kind: 'beach', surface: 'wetsand', poly: clockwise(round([...wetL, ...wetR.reverse()])) });
           lots.push({ id: `l${lid++}`, kind: 'sea', surface: 'foam', poly: clockwise(round([...wetR.slice().reverse().map(([x, y]) => [x + 0.2, y] as Vec), ...foamR.reverse()])) });
@@ -1544,42 +1782,113 @@ export function populate(data: MapData, net: Net, seed: number, areas: Areas): v
         wasEdge = xb;
       }
       flushBands();
-      // dune grass along the back of the sand; showers and snack kiosks at the walkways; volleyball
-      for (let y = b.y0 + 20; y < b.y1 - 20; y += 6 + rand() * 10) {
-        let xa = b.x1;
-        for (let x = b.x0; x <= b.x1; x += 2) if (pointInPoly([x, y], l.poly)) {
-          xa = x;
-          break;
-        }
-        if (xa >= b.x1) continue;
-        if (rand() < 0.6) prop('bush', [xa + 2 + rand() * 4, y], 0, { sp: 'dune_grass' });
-      }
-      for (let y = b.y0 + 90; y < b.y1 - 60; y += 160 + rand() * 80) {
+      // the sand's extent at a given height (west edge, waterline)
+      const span = (y: number, step = 2): [number, number] => {
         let xa = b.x1, xb = b.x0;
-        for (let x = b.x0; x <= b.x1; x += 2) if (pointInPoly([x, y], l.poly)) (xa = Math.min(xa, x)), (xb = Math.max(xb, x));
-        if (xb - xa < 40) continue;
-        prop('extra', [xa + 8, y], 0, { sp: 'beach_shower' });
-        if (rand() < 0.6) prop('extra', [xa + 9, y + 9], 0, { sp: 'beach_kiosk' });
-        if (rand() < 0.5 && xb - xa > 55) prop('extra', [xa + (xb - xa) * 0.42, y + 30], Math.PI / 2, { sp: 'volleyball' });
-      }
-      for (let y = b.y0 + 60; y < b.y1 - 60; y += 4 + rand() * 8) {
-        // the beach strip at this height
-        let xa = b.x1, xb = b.x0;
-        for (let x = b.x0; x <= b.x1; x += 4) if (pointInPoly([x, y], l.poly)) (xa = Math.min(xa, x)), (xb = Math.max(xb, x));
-        if (xb - xa < 30) continue;
-        // a little group of umbrellas in the dry half of the sand
-        const x = xa + 8 + rand() * (xb - xa) * 0.55;
-        for (let k = 0; k < 1 + Math.floor(rand() * 3); k++) {
-          const q: Vec = [x + (rand() - 0.5) * 8, y + (rand() - 0.5) * 6];
-          prop('umbrella', q, rand() * 6);
-          if (rand() < 0.6) prop('extra', [q[0] + 1.6, q[1] + (rand() - 0.5) * 1.5], Math.PI / 2 + (rand() - 0.5) * 0.4, { sp: 'towel' });
+        for (let x = b.x0; x <= b.x1; x += step) if (pointInPoly([x, y], l.poly)) (xa = Math.min(xa, x)), (xb = Math.max(xb, x));
+        return [xa, xb];
+      };
+      /** The back of the dunes behind the sand at this height. */
+      const duneBack = (y: number, xa: number) => {
+        let x = xa - 1;
+        while (x > xa - 60 && dunes.contains([x, y])) x -= 1;
+        return x + 1;
+      };
+      // access points: a boardwalk over the dune, a mat across the soft sand, a shower
+      const access: number[] = [];
+      for (let y = b.y0 + 70 + rand() * 60; y < b.y1 - 60; y += 150 + rand() * 100) {
+        const [xa, xb] = span(y);
+        if (xb - xa < 35) continue;
+        const x0 = duneBack(y, xa);
+        access.push(y);
+        if (xa - x0 > 2) {
+          lots.push({ id: `l${lid++}`, kind: 'plaza', surface: 'boardwalk', poly: clockwise(round([[x0 - 1, y - 1.3], [xa + 1, y - 1.3], [xa + 1, y + 1.3], [x0 - 1, y + 1.3]])) });
+          edges.push({ kind: 'dock', pts: [[x0 - 1, y], [xa + 1.5, y]], w: 2.5 });
         }
+        edges.push({ kind: 'beach_mat', pts: [[xa + 1.5, y], [xa + Math.min(28, (xb - xa) * 0.45), y]], w: 1.5 });
+        prop('extra', [xa + 4, y + 3.5], 0, { sp: 'beach_shower' });
+        if (rand() < 0.5) prop('extra', [xa + 6, y + 10], 0, { sp: 'beach_kiosk' });
       }
-      for (let y = b.y0 + 200; y < b.y1 - 100; y += 380) {
-        // tower near the water's edge
-        let x = b.x1;
-        while (x > b.x0 && !pointInPoly([x, y], l.poly)) x -= 3;
-        if (x > b.x0) prop('lifeguard_tower', [x - 14, y], 0);
+      const nearAccess = (y: number, d: number) => access.some((ya) => Math.abs(ya - y) < d);
+      // a sand fence along the foot of the dunes (open at the crossovers), sea oats and dune grass on them
+      {
+        let run: Vec[] = [];
+        for (let y = b.y0 + 30; y <= b.y1 - 30; y += 4) {
+          const [xa, xb] = span(y, 2);
+          const gap = nearAccess(y, 3) || xb - xa < 20;
+          if (gap) {
+            if (run.length > 2) edges.push({ kind: 'dune_fence', pts: run });
+            run = [];
+          } else run.push([xa - 0.6, y]);
+          if (xb - xa < 20) continue;
+          const x0 = duneBack(y, xa);
+          for (let k = 0; k < Math.round((xa - x0) / 5); k++) if (rand() < 0.75) prop('bush', [x0 + 1 + rand() * (xa - x0 - 2), y + (rand() - 0.5) * 3], 0, { sp: rand() < 0.55 ? 'sea_oats' : 'dune_grass' });
+        }
+        if (run.length > 2) edges.push({ kind: 'dune_fence', pts: run });
+      }
+      // two or three fishing piers, a few rock groins
+      const piers: number[] = [];
+      const len = b.y1 - b.y0;
+      for (const f of len > 3000 ? [0.3, 0.72] : len > 2000 ? [0.5] : []) {
+        const y = b.y0 + len * f + (rand() - 0.5) * 80;
+        const [xa, xb] = span(y);
+        if (xb - xa < 35) continue;
+        const L = 110 + rand() * 40;
+        let open = true;
+        for (let x = xb + 4; x <= xb + L + 10; x += 6) for (const dy of [-6, 0, 6]) if (!wet([x, y + dy])) open = false;
+        if (!open) continue;
+        piers.push(y);
+        lots.push({ id: `l${lid++}`, kind: 'plaza', surface: 'boardwalk', poly: clockwise(round([[xa + 4, y - 1.6], [xb + L, y - 1.6], [xb + L, y + 1.6], [xa + 4, y + 1.6]])) });
+        edges.push({ kind: 'dock', pts: [[xa + 4, y], [xb + L + 0.5, y]], w: 3.2 });
+        lots.push({ id: `l${lid++}`, kind: 'plaza', surface: 'boardwalk', poly: clockwise(round([[xb + L, y - 5], [xb + L + 8, y - 5], [xb + L + 8, y + 5], [xb + L, y + 5]])) });
+        prop('extra', [xb + L + 4.5, y], Math.PI / 2, { sp: 'pier_end' });
+        for (let x = xb + 10; x < xb + L; x += 9) for (const k of [-1, 1]) prop('extra', [x, y + k * 1.75], 0, { sp: 'piling' });
+      }
+      for (let k = 0, y = b.y0 + 300 + rand() * 200; k < 3 && y < b.y1 - 250; y += 500 + rand() * 400) {
+        if (piers.some((py) => Math.abs(py - y) < 120) || nearAccess(y, 30)) continue;
+        const [xa, xb] = span(y);
+        if (xb - xa < 35) continue;
+        edges.push({ kind: 'riprap', pts: [[xb - 22, y], [xb + 28 + rand() * 12, y + (rand() - 0.5) * 3]], w: 3.4 });
+        k++;
+      }
+      // umbrellas, towels and rental chairs in loose clusters round the access points, thinning out away from them
+      const resort = (y: number) => {
+        const z = zoneAt([b.x0 - 60, y]);
+        return z === 'resort' || z === 'deco' || z === 'condo';
+      };
+      for (const ya of access) {
+        const groups = 8 + Math.floor(rand() * 10);
+        for (let g = 0; g < groups; g++) {
+          // distance from the access falls off: most groups close by, a few further along
+          const dy = (rand() < 0.5 ? -1 : 1) * -Math.log(1 - rand() * 0.95) * 32;
+          const y = ya + dy;
+          if (piers.some((py) => Math.abs(py - y) < 8)) continue;
+          const [xa, xb] = span(y, 4);
+          if (xb - xa < 30) continue;
+          const x = xa + 6 + rand() * (xb - xa) * 0.5;
+          if (Math.abs(dy) < 4 && x < xa + 30) continue;
+          const roll = rand();
+          if (roll < 0.12 && resort(y)) prop('extra', [x, y], (rand() - 0.5) * 0.3, { sp: 'beach_cabana' });
+          else if (roll < 0.3) prop('extra', [x, y], Math.PI / 2 + (rand() - 0.5) * 0.5, { sp: 'beach_chairs' });
+          else
+            for (let k = 0; k < 1 + Math.floor(rand() * 3); k++) {
+              const q: Vec = [x + (rand() - 0.5) * 8, y + (rand() - 0.5) * 6];
+              prop('umbrella', q, rand() * 6);
+              if (rand() < 0.6) prop('extra', [q[0] + 1.6, q[1] + (rand() - 0.5) * 1.5], Math.PI / 2 + (rand() - 0.5) * 0.6, { sp: 'towel' });
+            }
+        }
+        if (rand() < 0.35 && span(ya + 40)[1] - span(ya + 40)[0] > 55) prop('extra', [span(ya + 40)[0] + (span(ya + 40)[1] - span(ya + 40)[0]) * 0.42, ya + 40], Math.PI / 2, { sp: 'volleyball' });
+      }
+      // lifeguard towers about every 250 m, near the water's edge
+      for (let y = b.y0 + 140; y < b.y1 - 100; y += 230 + rand() * 50) {
+        const [xa, xb] = span(y, 3);
+        if (xb - xa < 30 || piers.some((py) => Math.abs(py - y) < 20)) continue;
+        prop('lifeguard_tower', [xb - 14, y], 0);
+      }
+      // boats at anchor off the beach
+      for (let y = b.y0 + 200; y < b.y1 - 200; y += 260 + rand() * 260) {
+        const [, xb] = span(y, 4);
+        if (rand() < 0.7) anchored([xb + 110 + rand() * 120, y], 1 + Math.floor(rand() * 3), 50);
       }
     }
     // palms behind the beach

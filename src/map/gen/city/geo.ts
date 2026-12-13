@@ -124,6 +124,8 @@ export interface Geography {
   beaches: Vec[][];
   /** The inner (landward) edge of each beach, running from the sea back out to the sea. */
   beachLines: Vec[][];
+  /** The dune band at the back of each beach (between the sand and the street). */
+  dunes: Vec[][];
   /** The park between Ocean Drive and the beach, and the park on the island's south tip. */
   promenade: Vec[];
   tipPark: Vec[];
@@ -148,6 +150,65 @@ const smooth01 = (x: number) => {
 };
 
 /** A rounded rectangle centred on c (half sizes hx, hy, corner radius r), turned by a degrees: a man-made island. */
+/** How a man-made island departs from a plain rounded rectangle (all in its own axes, x along it). */
+export type IsleForm = {
+  /** the ends swing sideways by this fraction of the half-width (a banana) */
+  bend?: number;
+  /** one end fatter than the other: half-width × (1 + taper · x/hx) */
+  taper?: number;
+  /** bumps round the outline: count and depth (fraction of the size) */
+  lobes?: number;
+  lobeAmp?: number;
+  /** a bay cut into one long side: centre along the island (-1..1), side (1 = +y), width and depth in m */
+  notch?: { u: number; side: 1 | -1; w: number; d: number };
+};
+
+/**
+ * A man-made island: a rounded rectangle bent, tapered, lobed or notched by `form`, then its outline
+ * roughened with noise (pushed mostly outward, so the roads laid across it stay on land).
+ */
+export function isleShape(c: Vec, hx: number, hy: number, a: number, r: number, form: IsleForm, seed: number): Vec[] {
+  const base = rrect([0, 0], hx, hy, 0, r);
+  // even spacing first (the straight sides of a rounded rectangle are a single edge)
+  const pts: Vec[] = [];
+  for (let i = 0; i < base.length; i++) {
+    const p = base[i], q = base[(i + 1) % base.length];
+    const n = Math.max(1, Math.ceil(dist(p, q) / 6));
+    for (let k = 0; k < n; k++) pts.push([p[0] + ((q[0] - p[0]) * k) / n, p[1] + ((q[1] - p[1]) * k) / n]);
+  }
+  const shaped = pts.map(([x, y]): Vec => {
+    const u = x / hx;
+    if (form.taper) y *= 1 + form.taper * u;
+    if (form.lobes) {
+      const th = Math.atan2(y / hy, u);
+      const k = 1 + (form.lobeAmp ?? 0.08) * Math.cos(form.lobes * th + seed);
+      x *= k;
+      y *= k;
+    }
+    if (form.notch) {
+      const { u: nu, side, w, d } = form.notch;
+      const s = (x - nu * hx) / w;
+      if (Math.abs(s) < 1 && Math.sign(y) === side) y -= side * d * Math.cos((s * Math.PI) / 2) ** 2;
+    }
+    if (form.bend) y += form.bend * hy * u * u;
+    return [x, y];
+  });
+  // noise along the outward normal, 2 octaves, scaled to the island
+  const amp = Math.min(hx, hy) * 0.07 + 2.5;
+  const out = shaped.map((p, i): Vec => {
+    const prev = shaped[(i - 1 + shaped.length) % shaped.length], next = shaped[(i + 1) % shaped.length];
+    const tn = norm(sub(next, prev));
+    const nrm: Vec = [tn[1], -tn[0]];
+    const off = amp * (0.45 + fbm(p[0] / 70, p[1] / 70, seed, 2) + 0.35 * noise(p[0] / 18, p[1] / 18, seed + 3));
+    return add(p, mul(nrm, off));
+  });
+  const k = Math.cos(a * deg), s = Math.sin(a * deg);
+  const world = out.map(([x, y]): Vec => [c[0] + x * k - y * s, c[1] + x * s + y * k]);
+  // (clockwise or not, the callers only need a simple ring: the outward normal above assumes the
+  // rounded rectangle's own winding, so check the result grew rather than shrank)
+  return world;
+}
+
 export function rrect(c: Vec, hx: number, hy: number, a: number, r: number): Vec[] {
   const k = Math.cos(a * deg), s = Math.sin(a * deg);
   r = Math.min(r, hx - 1, hy - 1);
@@ -291,12 +352,12 @@ export function geography(seed: number): Geography {
   const eastNN = wobbly([[5700, -3100], [5690, -2400], [5660, -1740]], 12, 500, seed + 7);
   islands.push({ name: 'beachNN', poly: box([...westNN, ...tip(westNN[westNN.length - 1], [5190, -1700], eastNN[eastNN.length - 1]), ...eastNN.slice().reverse()]) });
   const westN = wobbly([[4740, -1450], [4800, -900], [4870, -40], [4900, 400], [4820, 800], [4880, 1150], [4960, 1330]], 8, 250, seed + 2);
-  const eastN = wobbly([[5660, -1470], [5650, -800], [5640, -40], [5620, 400], [5600, 900], [5570, 1360]], 12, 500, seed + 3);
+  const eastN = wobbly([[5660, -1470], [5650, -800], [5640, -40], [5620, 400], [5600, 900], [5570, 1360]], 22, 480, seed + 3);
   const northN = tip(westN[0], [5200, -1520], eastN[0]);
   const tipN = tip(westN[westN.length - 1], [5250, 1395], eastN[eastN.length - 1]);
   islands.push({ name: 'beachN', poly: box([...westN, ...tipN, ...eastN.slice().reverse(), ...northN.slice().reverse()]) });
   const westS = wobbly([[4990, 1480], [4900, 1800], [4860, 2300], [4930, 2800], [4860, 3400], [4900, 4000], [4990, 4480]], 8, 250, seed + 5);
-  const eastS = wobbly([[5565, 1475], [5560, 2200], [5520, 3000], [5450, 3800], [5330, 4400], [5190, 4640]], 12, 500, seed + 4);
+  const eastS = wobbly([[5565, 1475], [5560, 2200], [5520, 3000], [5450, 3800], [5330, 4400], [5190, 4640]], 22, 480, seed + 4);
   const northS = tip(westS[0], [5280, 1450], eastS[0]);
   const tipS = tip(eastS[eastS.length - 1], [5070, 4640], westS[westS.length - 1]);
   const beachS = box([...westS.slice().reverse(), ...northS, ...eastS, ...tipS]);
@@ -304,18 +365,28 @@ export function geography(seed: number): Geography {
 
   // man-made islands: clean rounded shapes behind seawalls, lined up with their causeways
   const isle = (name: string, poly: Vec[], natural = false) => islands.push({ name, poly, natural });
-  isle('golf', rrect([4250, 715], 235, 150, -2, 70));
-  // the causeway chain: four equal islands, evenly spaced along the Venetian Causeway
-  for (let i = 0; i < 4; i++) {
+  // (each its own silhouette: bent, tapered, lobed or notched; see isleShape)
+  isle('golf', isleShape([4250, 715], 235, 150, -2, 70, { lobes: 3, lobeAmp: 0.07 }, seed + 50));
+  // the causeway chain: four islands along the Venetian Causeway, no two alike
+  const chain: [number, number, number, IsleForm][] = [
+    [100, 50, -4, { bend: 0.3 }],
+    [112, 48, -8, { taper: 0.3, lobes: 2, lobeAmp: 0.06 }],
+    [96, 56, -5, { notch: { u: 0.25, side: 1, w: 34, d: 22 } }],
+    [108, 50, -7, { bend: -0.25, taper: -0.25 }],
+  ];
+  chain.forEach(([hx, hy, a, form], i) => {
     const t = i / 3;
-    isle(`venetian${i}`, rrect([3860 + t * 780, 1885 - t * 85], 105, 52, -6, 30));
-  }
-  isle('sun', rrect([4170, 3070], 250, 80, -12, 40));
-  isle('star', rrect([4560, 2860], 160, 44, -3, 30));
-  isle('palm', rrect([4600, 3105], 130, 44, -2, 30));
-  isle('port', rrect([4335, 3505], 385, 140, -3, 45));
-  isle('virginia', rrect([4125, 4230], 200, 110, -5, 55));
-  isle('fisher', rrect([5330, 4990], 175, 120, 18, 70));
+    isle(`venetian${i}`, isleShape([3860 + t * 780, 1885 - t * 85], hx, hy, a, 30, form, seed + 51 + i));
+  });
+  // the middle causeway's long island: long and bent
+  isle('sun', isleShape([4170, 3070], 255, 80, -12, 40, { bend: 0.35, taper: 0.15 }, seed + 56));
+  isle('star', isleShape([4560, 2860], 160, 44, -3, 30, { lobes: 3, lobeAmp: 0.08 }, seed + 57));
+  isle('palm', isleShape([4600, 3105], 130, 46, -2, 30, { taper: -0.3 }, seed + 58));
+  // the port: a harbour basin cut into the north side of its east end (the marina and the boatyard)
+  isle('port', isleShape([4335, 3505], 385, 140, -3, 45, { notch: { u: 0.6, side: -1, w: 80, d: 78 } }, seed + 59));
+  isle('virginia', isleShape([4125, 4230], 200, 110, -5, 55, { lobes: 2, lobeAmp: 0.1, taper: 0.2 }, seed + 60));
+  // a little mangrove key off Fisher Point
+  isle('fisher', roundPoly([[5200, 4930], [5330, 4880], [5480, 4950], [5470, 5060], [5340, 5110], [5230, 5060]], seed + 61, 16), true);
   // the one natural island in the bay: mangroves on the shore
   isle('key', roundPoly([[4120, 4700], [4560, 4640], [4800, 4900], [4740, 5500], [4460, 5950], [4160, 5850], [4020, 5300]], seed + 35, 14), true);
 
@@ -340,14 +411,16 @@ export function geography(seed: number): Geography {
     lakes.push(blob([x, y], rx, ry, seed + 300 + x, 0.3, 32, rand()));
 
   // the ocean beaches: sand along the barrier islands' east shores, tapering out at the inlets
-  const beaches: Vec[][] = [], beachLines: Vec[][] = [];
+  // (the back of each beach is a band of dunes, deeper in some places than others)
+  const beaches: Vec[][] = [], beachLines: Vec[][] = [], dunes: Vec[][] = [];
   const beach = (e: Vec[], y0: number, y1: number, open0 = false) => {
     const pts = e.filter((p) => p[1] >= y0 && p[1] <= y1);
-    const inner = pts.map(([x, y]) => {
-      const k = (open0 ? 1 : smooth01((y - y0) / 160)) * smooth01((y1 - y) / 160);
-      return [x - (BEACH_W + noise(y / 300, 0, seed) * 8) * k, y] as Vec;
-    });
-    beaches.push(box([...pts, ...inner.slice().reverse()]));
+    const kAt = (y: number) => (open0 ? 1 : smooth01((y - y0) / 160)) * smooth01((y1 - y) / 160);
+    const inner = pts.map(([x, y]) => [x - (BEACH_W + noise(y / 300, 0, seed) * 8) * kAt(y), y] as Vec);
+    const duneW = (y: number) => Math.max(6, Math.min(34, 16 + 11 * Math.sin(y / 190 + seed) + 7 * noise(y / 80, 3, seed + 9)));
+    const sandEdge = pts.map(([, y], i) => [inner[i][0] + duneW(y) * kAt(y), y] as Vec);
+    beaches.push(box([...pts, ...sandEdge.slice().reverse()]));
+    dunes.push(box([...sandEdge, ...inner.slice().reverse()]));
     const out = (p: Vec): Vec => [p[0] + 25, p[1]];
     beachLines.push([open0 ? [inner[0][0], inner[0][1] - 80] : out(pts[0]), ...inner, out(pts[pts.length - 1])]);
   };
@@ -359,7 +432,7 @@ export function geography(seed: number): Geography {
   const prom = eastS.filter((p) => p[1] >= OCEAN_DRIVE.y0 && p[1] <= OCEAN_DRIVE.y1);
   const promenade = [...prom.map(([x, y]) => [x - BEACH_W + 2, y] as Vec), ...prom.map(([x, y]) => [x - oceanOffset(y) + 9, y] as Vec).reverse()];
   const tipPark = clipRect(beachS, 0, OCEAN_DRIVE.y1 + 20, WORLD.x1, WORLD.y1);
-  return { mainland, coast, islands, river, riverWidth, canals, lakes, beaches, beachLines, promenade, tipPark, wetland, barrier: { westN: [...westNN, ...westN], eastN: [...eastNN, ...eastN], westS, eastS } };
+  return { mainland, coast, islands, river, riverWidth, canals, lakes, beaches, beachLines, dunes, promenade, tipPark, wetland, barrier: { westN: [...westNN, ...westN], eastN: [...eastNN, ...eastN], westS, eastS } };
 }
 
 // --- street grids ---------------------------------------------------------------------------------------

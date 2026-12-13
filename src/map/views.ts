@@ -409,7 +409,7 @@ const SPECIES: Partial<Record<Prop['type'], [string, number, number][]>> = {
   bush: [['veg_bush', 2.2, 4], ['veg_seagrape', 3.2, 1.5], ['veg_bougainvillea', 2.6, 1.3], ['veg_hibiscus', 2.2, 1.3], ['veg_croton', 1.6, 1.3], ['veg_bird_paradise', 1.9, 1], ['veg_agave', 1.3, 0.6], ['veg_fern', 1.3, 0.9], ['veg_saw_palmetto', 2.6, 0.8], ['veg_ornamental_grass', 1.3, 0.7]],
 };
 const NAMED: Record<string, number> = {
-  royal_palm: 7, coconut_palm: 7, sabal_palm: 4.5, banyan: 13, oak: 10, seagrape: 3.2, bougainvillea: 2.6, hibiscus: 2.2, croton: 1.6, dune_grass: 1.8,
+  royal_palm: 7, coconut_palm: 7, sabal_palm: 4.5, banyan: 13, oak: 10, seagrape: 3.2, bougainvillea: 2.6, hibiscus: 2.2, croton: 1.6, dune_grass: 1.8, sea_oats: 1.6,
 };
 /** Decals: [width m]. Extras: [sprite, width m, z, shadow]. */
 const DECAL_W: Record<string, number> = { oil: 1.6, crack: 2.4, manhole: 0.9, drain: 1.0, puddle: 2.2, leaves: 1.6, skid: 4, patch: 2.6 };
@@ -457,6 +457,24 @@ const EXTRA: Record<string, [string, number, number, boolean]> = {
   hedge_end: ['cap_hedge_end', 1.2, Z.GROUND_PROP, false],
   gate_drive: ['cap_gate_drive', 4, Z.GROUND_PROP, true],
   gate_walk: ['cap_gate_walk', 1.2, Z.GROUND_PROP, true],
+  // water edges, docks and boats (world detail Session 2); boats point along +x, width = length
+  dock_t: ['prop_dock_t', 6, Z.GROUND_PROP - 1, false],
+  dock_finger: ['prop_dock_finger', 8, Z.GROUND_PROP - 1, false],
+  piling: ['prop_piling', 0.4, Z.GROUND_PROP, true],
+  boat_lift: ['prop_boat_lift', 4, Z.GROUND_PROP - 1, true],
+  boat_console: ['prop_boat_console', 7, Z.CAR, true],
+  boat_cruiser: ['prop_boat_cruiser', 11, Z.CAR, true],
+  boat_sail: ['prop_boat_sail', 9, Z.CAR, true],
+  boat_pontoon: ['prop_boat_pontoon', 7, Z.CAR, true],
+  kayak_single: ['prop_kayak_single', 3, Z.GROUND_PROP, true],
+  buoy: ['prop_buoy', 0.8, Z.GROUND_PROP, true],
+  channel_marker: ['prop_channel_marker', 2, Z.GROUND_PROP, true],
+  pier_end: ['prop_pier_end', 10, Z.GROUND_PROP - 1, true],
+  dune_crossover: ['prop_dune_crossover', 5.3, Z.GROUND_PROP - 1, true],
+  beach_chairs: ['prop_beach_chairs', 3, Z.GROUND_PROP, true],
+  beach_cabana: ['prop_beach_cabana', 3, Z.CANOPY, true],
+  lighthouse: ['prop_lighthouse', 6, Z.CANOPY + 1, true],
+  fuel_dock: ['prop_fuel_dock', 2.2, Z.GROUND_PROP, true],
 };
 function pickSpecies(p: Prop, art: MapArt, rand: () => number): [Texture, number] | undefined {
   if (p.sp) {

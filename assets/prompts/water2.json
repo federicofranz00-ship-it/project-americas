@@ -1,0 +1,280 @@
+{
+ "pack": "water2",
+ "notes": "World detail Session 2 water edges, beaches, docks and boats (2026-12-13), Nano Banana 2.1. Yacht, jet ski and fishing boat reuse the veh_* boat bodies.",
+ "assets": [
+  {
+   "id": "tex_riprap",
+   "kind": "texture",
+   "photo": true,
+   "aspect": "1:1",
+   "prompt": "A 6 m by 6 m area of a rock revetment: tightly packed angular granite boulders 0.5 to 1.2 m across, grey and tan, dark gaps between them, a few barnacle-stained wet patches.",
+   "post": {
+    "tileMeters": 6
+   }
+  },
+  {
+   "id": "tex_boat_ramp",
+   "kind": "texture",
+   "photo": true,
+   "aspect": "1:1",
+   "prompt": "A 4 m by 4 m area of a concrete boat ramp: grooved concrete with parallel shallow grooves running one way, faint green algae lines and wet dark patches, small cracks.",
+   "post": {
+    "tileMeters": 4
+   }
+  },
+  {
+   "id": "tex_dune",
+   "kind": "texture",
+   "photo": true,
+   "aspect": "1:1",
+   "prompt": "A 6 m by 6 m area of a coastal sand dune: pale warm sand with wind ripples, sparse clumps of dune grass and sea oats tufts, a few small creeping vines.",
+   "post": {
+    "tileMeters": 6
+   }
+  },
+  {
+   "id": "edge_seawall",
+   "kind": "strip",
+   "aspect": "16:9",
+   "prompt": "a concrete seawall cap 0.6 m wide, pale grey poured concrete with a slightly rounded edge, dark water staining and green algae along one long side",
+   "stripW": 0.6,
+   "stripLen": 8,
+   "post": {
+    "bandPx": 64
+   }
+  },
+  {
+   "id": "edge_riprap",
+   "kind": "strip",
+   "aspect": "16:9",
+   "prompt": "a rock revetment band 3 m wide: piled angular grey and tan granite boulders, dry and pale along the top side, dark wet and barnacled along the bottom side where the water meets it",
+   "stripW": 3,
+   "stripLen": 10,
+   "post": {
+    "bandPx": 128
+   }
+  },
+  {
+   "id": "edge_wrack",
+   "kind": "strip",
+   "aspect": "16:9",
+   "prompt": "a beach wrack line 0.8 m wide: a loose wavy band of dark brown sargassum seaweed, bits of dry sea grass and small white shells scattered on pale sand",
+   "stripW": 0.8,
+   "stripLen": 8,
+   "post": {
+    "bandPx": 64
+   }
+  },
+  {
+   "id": "edge_parapet",
+   "kind": "strip",
+   "aspect": "16:9",
+   "prompt": "a concrete bridge parapet top 0.5 m wide, smooth light grey concrete with small rectangular drain slots every 2 m and a thin dark joint line",
+   "stripW": 0.5,
+   "stripLen": 8,
+   "post": {
+    "bandPx": 64
+   }
+  },
+  {
+   "id": "edge_dune_fence",
+   "kind": "strip",
+   "aspect": "16:9",
+   "prompt": "a slatted wooden sand fence 0.1 m wide, weathered grey-brown thin vertical slats bound with twisted wire",
+   "stripW": 0.1,
+   "stripLen": 8,
+   "post": {
+    "bandPx": 32
+   }
+  },
+  {
+   "id": "edge_dock_plank",
+   "kind": "strip",
+   "aspect": "16:9",
+   "prompt": "a timber dock walkway 2 m wide: weathered grey-brown wooden boards laid across the walk with small gaps between them, round wooden pilings poking up at both edges every 3 m",
+   "stripW": 2,
+   "stripLen": 9,
+   "post": {
+    "bandPx": 128
+   }
+  },
+  {
+   "id": "edge_beach_mat",
+   "kind": "strip",
+   "aspect": "16:9",
+   "prompt": "a roll-out beach access mat 1.5 m wide: a woven sandy-beige polyester mesh grid with small square holes, lying on sand",
+   "stripW": 1.5,
+   "stripLen": 8,
+   "post": {
+    "bandPx": 96
+   }
+  },
+  {
+   "id": "prop_dock_t",
+   "kind": "sprite",
+   "aspect": "16:9",
+   "prompt": "The T-shaped head of a private wooden dock seen exactly from directly above: weathered grey-brown boards, a 6 m by 3 m platform, round wooden pilings at the corners, two metal mooring cleats, a short stub where the walkway joins in the middle of one long side.",
+   "post": {
+    "widthMeters": 6
+   }
+  },
+  {
+   "id": "prop_dock_finger",
+   "kind": "sprite",
+   "aspect": "16:9",
+   "prompt": "A narrow wooden finger pier seen exactly from directly above: 8 m long and 1 m wide, weathered boards across it, metal mooring cleats every 2 m on both edges, a piling at the far end.",
+   "post": {
+    "widthMeters": 8
+   }
+  },
+  {
+   "id": "prop_piling",
+   "kind": "sprite",
+   "aspect": "1:1",
+   "prompt": "A single round wooden dock piling seen exactly from directly above: a weathered timber post top 0.3 m across with growth rings, a loop of rope around it.",
+   "post": {
+    "widthMeters": 0.4
+   }
+  },
+  {
+   "id": "prop_boat_lift",
+   "kind": "sprite",
+   "aspect": "1:1",
+   "prompt": "A boat lift seen exactly from directly above: an aluminium frame of two long beams and four corner posts 4 m by 3 m standing in the water, a canvas canopy over half of it, cables to the cradle.",
+   "post": {
+    "widthMeters": 4
+   }
+  },
+  {
+   "id": "prop_boat_console",
+   "kind": "sprite",
+   "aspect": "9:16",
+   "prompt": "A white centre-console fishing boat seen exactly from directly above: a pointed white fibreglass hull, a centre console with a small windscreen and a T-top canopy, a twin outboard motor at the stern, cooler seats. The bow points straight up to the top of the image.",
+   "post": {
+    "rotate": 90,
+    "lengthMeters": 7
+   }
+  },
+  {
+   "id": "prop_boat_cruiser",
+   "kind": "sprite",
+   "aspect": "9:16",
+   "prompt": "A white cabin cruiser motor boat seen exactly from directly above: a sleek white fibreglass hull, a tinted cabin roof with a small radar, a teak swim platform at the stern, cushioned seating in the cockpit. The bow points straight up to the top of the image.",
+   "post": {
+    "rotate": 90,
+    "lengthMeters": 11
+   }
+  },
+  {
+   "id": "prop_boat_sail",
+   "kind": "sprite",
+   "aspect": "9:16",
+   "prompt": "A white sailboat at its mooring seen exactly from directly above: a slim white hull, the mast lying along the middle with the mainsail furled in a navy cover on the boom, a teak cockpit near the stern, a small tiller. The bow points straight up to the top of the image.",
+   "post": {
+    "rotate": 90,
+    "lengthMeters": 9
+   }
+  },
+  {
+   "id": "prop_boat_pontoon",
+   "kind": "sprite",
+   "aspect": "9:16",
+   "prompt": "A pontoon party boat seen exactly from directly above: a flat rectangular deck on two silver aluminium pontoons, a navy bimini canopy over cream bench seats along both sides, a small console near the bow. The bow points straight up to the top of the image.",
+   "post": {
+    "rotate": 90,
+    "lengthMeters": 7
+   }
+  },
+  {
+   "id": "prop_kayak_single",
+   "kind": "sprite",
+   "aspect": "9:16",
+   "prompt": "A single bright orange sit-on-top kayak seen exactly from directly above, a black seat in the middle and a paddle lying across it. The bow points straight up to the top of the image.",
+   "post": {
+    "rotate": 90,
+    "lengthMeters": 3
+   }
+  },
+  {
+   "id": "prop_buoy",
+   "kind": "sprite",
+   "aspect": "1:1",
+   "prompt": "A round white mooring buoy with a blue band seen exactly from directly above, floating, a short rope trailing from it.",
+   "post": {
+    "widthMeters": 0.8
+   }
+  },
+  {
+   "id": "prop_channel_marker",
+   "kind": "sprite",
+   "aspect": "1:1",
+   "prompt": "Two channel marker posts seen exactly from directly above: a red square day-board sign on a wooden post and a green square day-board sign on a wooden post, each with a few pilings bundled around it, standing in water.",
+   "post": {
+    "widthMeters": 2
+   }
+  },
+  {
+   "id": "prop_pier_end",
+   "kind": "sprite",
+   "aspect": "1:1",
+   "prompt": "The square end platform of a long concrete-and-timber fishing pier seen exactly from directly above: 10 m by 8 m, weathered wooden deck boards, wooden benches along the railings, a few fishing rod holders and a small roofed shelter in the middle, the start of the narrow pier walkway at the bottom centre.",
+   "post": {
+    "widthMeters": 10
+   }
+  },
+  {
+   "id": "prop_dune_crossover",
+   "kind": "sprite",
+   "aspect": "9:16",
+   "prompt": "A wooden dune crossover boardwalk seen exactly from directly above: a straight 3 m wide walkway of weathered grey boards with handrails on both sides, steps down at each end onto the sand, sea oats and dune grass along both sides of it.",
+   "post": {
+    "widthMeters": 3
+   }
+  },
+  {
+   "id": "prop_beach_chairs",
+   "kind": "sprite",
+   "aspect": "1:1",
+   "prompt": "A beach rental stand seen exactly from directly above: two blue folding lounge chairs side by side with a closed white umbrella lying between them and a small stack of folded towels.",
+   "post": {
+    "widthMeters": 3
+   }
+  },
+  {
+   "id": "prop_beach_cabana",
+   "kind": "sprite",
+   "aspect": "1:1",
+   "prompt": "A white beach cabana seen exactly from directly above: a square white canvas roof with scalloped edges, open at the front showing a white cushioned daybed with two navy pillows, on sand.",
+   "post": {
+    "widthMeters": 3
+   }
+  },
+  {
+   "id": "prop_lighthouse",
+   "kind": "sprite",
+   "aspect": "1:1",
+   "prompt": "The top of a white and red striped lighthouse seen exactly from directly above: a round red lantern roof with a ball vent in the middle, a circular gallery walkway with a black iron railing around it, the white tower showing at the rim.",
+   "post": {
+    "widthMeters": 6
+   }
+  },
+  {
+   "id": "prop_fuel_dock",
+   "kind": "sprite",
+   "aspect": "1:1",
+   "prompt": "A marina fuel dock seen exactly from directly above: a small 2 m by 2 m wooden pier section with two marine fuel pumps (one red, one yellow) with coiled hoses, a life ring, and bollards.",
+   "post": {
+    "widthMeters": 2.2
+   }
+  },
+  {
+   "id": "veg_sea_oats",
+   "kind": "sprite",
+   "aspect": "1:1",
+   "prompt": "A clump of sea oats and dune grass seen exactly from directly above: thin arching pale-green grass blades radiating from the centre with golden seed heads at the tips.",
+   "post": {
+    "widthMeters": 1.6
+   }
+  }
+ ]
+}

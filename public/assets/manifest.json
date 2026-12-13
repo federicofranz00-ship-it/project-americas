@@ -13841,6 +13841,604 @@
       "published": {
         "main": "sprites/veg_ornamental_grass.png"
       }
+    },
+    "tex_riprap": {
+      "pack": "water2",
+      "kind": "texture",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "tex_riprap_1.jpg",
+          "files": {
+            "main": "variants/tex_riprap/v1.png",
+            "tiled": "variants/tex_riprap/v1_tiled.png"
+          },
+          "size": [
+            384,
+            384
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/tex_riprap.png"
+      }
+    },
+    "tex_boat_ramp": {
+      "pack": "water2",
+      "kind": "texture",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "tex_boat_ramp_2.jpg",
+          "files": {
+            "main": "variants/tex_boat_ramp/v1.png",
+            "tiled": "variants/tex_boat_ramp/v1_tiled.png"
+          },
+          "size": [
+            256,
+            256
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/tex_boat_ramp.png"
+      }
+    },
+    "tex_dune": {
+      "pack": "water2",
+      "kind": "texture",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "tex_dune_1.jpg",
+          "files": {
+            "main": "variants/tex_dune/v1.png",
+            "tiled": "variants/tex_dune/v1_tiled.png"
+          },
+          "size": [
+            384,
+            384
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/tex_dune.png"
+      }
+    },
+    "edge_seawall": {
+      "pack": "water2",
+      "kind": "strip",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "edge_seawall_2.jpg",
+          "files": {
+            "main": "variants/edge_seawall/v1.png",
+            "tiled": "variants/edge_seawall/v1_tiled.png"
+          },
+          "size": [
+            457,
+            64
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/edge_seawall.png"
+      }
+    },
+    "edge_riprap": {
+      "pack": "water2",
+      "kind": "strip",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "edge_riprap_1.jpg",
+          "files": {
+            "main": "variants/edge_riprap/v1.png",
+            "tiled": "variants/edge_riprap/v1_tiled.png"
+          },
+          "size": [
+            213,
+            128
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/edge_riprap.png"
+      }
+    },
+    "edge_wrack": {
+      "pack": "water2",
+      "kind": "strip",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "edge_wrack_2.jpg",
+          "files": {
+            "main": "variants/edge_wrack/v1.png",
+            "tiled": "variants/edge_wrack/v1_tiled.png"
+          },
+          "size": [
+            246,
+            64
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/edge_wrack.png"
+      }
+    },
+    "edge_parapet": {
+      "pack": "water2",
+      "kind": "strip",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "edge_parapet_2.jpg",
+          "files": {
+            "main": "variants/edge_parapet/v1.png",
+            "tiled": "variants/edge_parapet/v1_tiled.png"
+          },
+          "size": [
+            602,
+            64
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/edge_parapet.png"
+      }
+    },
+    "edge_dune_fence": {
+      "pack": "water2",
+      "kind": "strip",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "edge_dune_fence_1.jpg",
+          "files": {
+            "main": "variants/edge_dune_fence/v1.png",
+            "tiled": "variants/edge_dune_fence/v1_tiled.png"
+          },
+          "size": [
+            76,
+            32
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/edge_dune_fence.png"
+      }
+    },
+    "edge_dock_plank": {
+      "pack": "water2",
+      "kind": "strip",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "edge_dock_plank_1.jpg",
+          "files": {
+            "main": "variants/edge_dock_plank/v1.png",
+            "tiled": "variants/edge_dock_plank/v1_tiled.png"
+          },
+          "size": [
+            218,
+            128
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/edge_dock_plank.png"
+      }
+    },
+    "edge_beach_mat": {
+      "pack": "water2",
+      "kind": "strip",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "edge_beach_mat_2.jpg",
+          "files": {
+            "main": "variants/edge_beach_mat/v1.png",
+            "tiled": "variants/edge_beach_mat/v1_tiled.png"
+          },
+          "size": [
+            175,
+            96
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/edge_beach_mat.png"
+      }
+    },
+    "prop_dock_t": {
+      "pack": "water2",
+      "kind": "sprite",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "prop_dock_t_2.jpg",
+          "files": {
+            "main": "variants/prop_dock_t/v1.png"
+          },
+          "size": [
+            384,
+            203
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/prop_dock_t.png"
+      }
+    },
+    "prop_dock_finger": {
+      "pack": "water2",
+      "kind": "sprite",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "prop_dock_finger_1.jpg",
+          "files": {
+            "main": "variants/prop_dock_finger/v1.png"
+          },
+          "size": [
+            512,
+            84
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/prop_dock_finger.png"
+      }
+    },
+    "prop_piling": {
+      "pack": "water2",
+      "kind": "sprite",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "prop_piling_2.jpg",
+          "files": {
+            "main": "variants/prop_piling/v1.png"
+          },
+          "size": [
+            26,
+            26
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/prop_piling.png"
+      }
+    },
+    "prop_boat_lift": {
+      "pack": "water2",
+      "kind": "sprite",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "prop_boat_lift_1.jpg",
+          "files": {
+            "main": "variants/prop_boat_lift/v1.png"
+          },
+          "size": [
+            256,
+            233
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/prop_boat_lift.png"
+      }
+    },
+    "prop_boat_console": {
+      "pack": "water2",
+      "kind": "sprite",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "prop_boat_console_1.jpg",
+          "files": {
+            "main": "variants/prop_boat_console/v1.png"
+          },
+          "size": [
+            448,
+            162
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/prop_boat_console.png"
+      }
+    },
+    "prop_boat_cruiser": {
+      "pack": "water2",
+      "kind": "sprite",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "prop_boat_cruiser_1.jpg",
+          "files": {
+            "main": "variants/prop_boat_cruiser/v1.png"
+          },
+          "size": [
+            704,
+            236
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/prop_boat_cruiser.png"
+      }
+    },
+    "prop_boat_sail": {
+      "pack": "water2",
+      "kind": "sprite",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "prop_boat_sail_2.jpg",
+          "files": {
+            "main": "variants/prop_boat_sail/v1.png"
+          },
+          "size": [
+            576,
+            188
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/prop_boat_sail.png"
+      }
+    },
+    "prop_boat_pontoon": {
+      "pack": "water2",
+      "kind": "sprite",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "prop_boat_pontoon_1.jpg",
+          "files": {
+            "main": "variants/prop_boat_pontoon/v1.png"
+          },
+          "size": [
+            448,
+            195
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/prop_boat_pontoon.png"
+      }
+    },
+    "prop_kayak_single": {
+      "pack": "water2",
+      "kind": "sprite",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "prop_kayak_single_1.jpg",
+          "files": {
+            "main": "variants/prop_kayak_single/v1.png"
+          },
+          "size": [
+            192,
+            108
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/prop_kayak_single.png"
+      }
+    },
+    "prop_buoy": {
+      "pack": "water2",
+      "kind": "sprite",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "prop_buoy_1.jpg",
+          "files": {
+            "main": "variants/prop_buoy/v1.png"
+          },
+          "size": [
+            51,
+            48
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/prop_buoy.png"
+      }
+    },
+    "prop_channel_marker": {
+      "pack": "water2",
+      "kind": "sprite",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "prop_channel_marker_2.jpg",
+          "files": {
+            "main": "variants/prop_channel_marker/v1.png"
+          },
+          "size": [
+            128,
+            128
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/prop_channel_marker.png"
+      }
+    },
+    "prop_pier_end": {
+      "pack": "water2",
+      "kind": "sprite",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "prop_pier_end_1.jpg",
+          "files": {
+            "main": "variants/prop_pier_end/v1.png"
+          },
+          "size": [
+            640,
+            685
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/prop_pier_end.png"
+      }
+    },
+    "prop_dune_crossover": {
+      "pack": "water2",
+      "kind": "sprite",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "prop_dune_crossover_1.jpg",
+          "files": {
+            "main": "variants/prop_dune_crossover/v1.png"
+          },
+          "size": [
+            192,
+            424
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/prop_dune_crossover.png"
+      }
+    },
+    "prop_beach_chairs": {
+      "pack": "water2",
+      "kind": "sprite",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "prop_beach_chairs_1.jpg",
+          "files": {
+            "main": "variants/prop_beach_chairs/v1.png"
+          },
+          "size": [
+            192,
+            178
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/prop_beach_chairs.png"
+      }
+    },
+    "prop_beach_cabana": {
+      "pack": "water2",
+      "kind": "sprite",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "prop_beach_cabana_1.jpg",
+          "files": {
+            "main": "variants/prop_beach_cabana/v1.png"
+          },
+          "size": [
+            192,
+            294
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/prop_beach_cabana.png"
+      }
+    },
+    "prop_lighthouse": {
+      "pack": "water2",
+      "kind": "sprite",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "prop_lighthouse_1.jpg",
+          "files": {
+            "main": "variants/prop_lighthouse/v1.png"
+          },
+          "size": [
+            384,
+            384
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/prop_lighthouse.png"
+      }
+    },
+    "prop_fuel_dock": {
+      "pack": "water2",
+      "kind": "sprite",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "prop_fuel_dock_1.jpg",
+          "files": {
+            "main": "variants/prop_fuel_dock/v1.png"
+          },
+          "size": [
+            141,
+            140
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/prop_fuel_dock.png"
+      }
+    },
+    "veg_sea_oats": {
+      "pack": "water2",
+      "kind": "sprite",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "veg_sea_oats_1.jpg",
+          "files": {
+            "main": "variants/veg_sea_oats/v1.png"
+          },
+          "size": [
+            102,
+            103
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/veg_sea_oats.png"
+      }
     }
   }
 }

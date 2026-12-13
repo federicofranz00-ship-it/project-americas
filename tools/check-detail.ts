@@ -2,7 +2,8 @@
  * World-detail rules (docs/world-detail-plan.md): counts the places that still look unfinished.
  *   npx tsx tools/check-detail.ts [map.json] [--list]
  * Rules (Session 1): pools without a deck, car parks with no way to a street, houses with no lot
- * line, bare open ground in home districts, dead ends without a turnaround. Later sessions add more.
+ * line, bare open ground in home districts, dead ends without a turnaround. Session 2: docks without a
+ * boat, shore with no edge kit (seawall, riprap, beach, mangrove, dock), axis-aligned ponds.
  * Each rule prints a count (and with --list a few places to look at).
  */
 import { readFileSync } from 'node:fs';
@@ -10,6 +11,7 @@ import type { MapData, Vec } from '../src/map/types.ts';
 import { capRadius } from '../src/map/build.ts';
 import { centroid, dist, pointInPoly, polyArea } from '../src/map/geom.ts';
 import { districtAt } from '../src/map/gen/city/geo.ts';
+import { PolySet, waterTest } from '../src/map/water.ts';
 
 const args = process.argv.slice(2);
 const list = args.includes('--list');
@@ -144,10 +146,77 @@ for (const r of data.roads) {
   }
 }
 
+// --- Session 2: docks have boats ------------------------------------------------------------------------
+const boats = new Grid<Vec>(32);
+for (const p of data.props) if (p.type === 'boat' || (p.type === 'extra' && /^boat_|^kayak/.test(p.sp ?? ''))) boats.add([p.x, p.y], [p.x, p.y]);
+let docks = 0;
+for (const e of data.edges ?? []) {
+  // a private dock's T head (2.6 m) or a marina's main walk (2.4 m)
+  if (e.kind !== 'dock' || (e.w !== 2.6 && e.w !== 2.4)) continue;
+  docks++;
+  const c: Vec = [(e.pts[0][0] + e.pts[e.pts.length - 1][0]) / 2, (e.pts[0][1] + e.pts[e.pts.length - 1][1]) / 2];
+  const r = e.w === 2.4 ? 30 : 10;
+  if (!boats.near(c, r).some((p) => dist(p, c) < r)) flag('dock with no boat (some are fine)', c);
+}
+
+// --- Session 2: every shore has a kit ---------------------------------------------------------------------
+const wet = waterTest(data);
+const kit = new Grid<Vec>(16);
+for (const e of data.edges ?? []) if (['seawall', 'riprap', 'dock', 'wrack'].includes(e.kind)) for (let i = 0; i + 1 < e.pts.length; i++) {
+  const a = e.pts[i], b = e.pts[i + 1];
+  const n = Math.max(1, Math.ceil(dist(a, b) / 2));
+  for (let k = 0; k <= n; k++) kit.add([a[0] + ((b[0] - a[0]) * k) / n, a[1] + ((b[1] - a[1]) * k) / n], [a[0] + ((b[0] - a[0]) * k) / n, a[1] + ((b[1] - a[1]) * k) / n]);
+}
+const soft = new PolySet(data.lots.filter((l) => l.kind === 'beach' || l.surface === 'mangrove' || l.surface === 'boardwalk' || l.surface === 'marsh').map((l) => l.poly));
+const softAt = (q: Vec) => soft.contains(q);
+let shoreM = 0;
+const bareShore: Vec[] = [];
+for (const l of data.lots) {
+  if (l.kind !== 'land' || l.surface !== 'grass' || Math.abs(polyArea(l.poly)) < 2000) continue;
+  const P = l.poly;
+  for (let i = 0; i < P.length; i++) {
+    const a = P[i], b = P[(i + 1) % P.length];
+    const len = dist(a, b);
+    for (let s = 0; s < len; s += 10) {
+      const p: Vec = [a[0] + ((b[0] - a[0]) * s) / len, a[1] + ((b[1] - a[1]) * s) / len];
+      const n: Vec = [(b[1] - a[1]) / len, -(b[0] - a[0]) / len];
+      const wa = wet([p[0] + n[0] * 4, p[1] + n[1] * 4]), wb = wet([p[0] - n[0] * 4, p[1] - n[1] * 4]);
+      if (wa === wb) continue;
+      // (the world's own edge is not a shore)
+      if (p[0] < B.x0 + 30 || p[1] < B.y0 + 30 || p[0] > B.x1 - 30 || p[1] > B.y1 - 30) continue;
+      shoreM += 10;
+      const inland: Vec = wa ? [p[0] - n[0] * 5, p[1] - n[1] * 5] : [p[0] + n[0] * 5, p[1] + n[1] * 5];
+      if (kit.near(p, 8).some((q) => dist(q, p) < 6) || softAt(inland) || softAt(p)) continue;
+      bareShore.push(p);
+    }
+  }
+}
+for (const p of bareShore) flag('shore with no edge kit (10 m pieces)', p);
+
+// --- Session 2: no axis-aligned ponds ---------------------------------------------------------------------
+for (const l of data.lots) {
+  if (l.kind !== 'water' || Math.abs(polyArea(l.poly)) < 400) continue;
+  let straight = 0;
+  for (let i = 0; i < l.poly.length; i++) {
+    const a = l.poly[i], b = l.poly[(i + 1) % l.poly.length];
+    if (dist(a, b) > 15 && (Math.abs(a[0] - b[0]) < 0.5 || Math.abs(a[1] - b[1]) < 0.5)) straight++;
+  }
+  // (and boxy: it fills most of its bounding box)
+  const xs = l.poly.map((p) => p[0]), ys = l.poly.map((p) => p[1]);
+  const boxA = (Math.max(...xs) - Math.min(...xs)) * (Math.max(...ys) - Math.min(...ys));
+  if (straight >= 2 && Math.abs(polyArea(l.poly)) > 0.85 * boxA) flag('axis-aligned pond', centroid(l.poly));
+}
+
+console.log(`checked ${docks} docks, ${Math.round(shoreM / 1000)} km of shore`);
 console.log(`checked ${pools} pools, ${houses} houses in the home districts, ${data.lots.filter((l) => l.kind === 'parking').length} car parks`);
-const rules = ['pool without a deck', 'car park with no way to a street', 'house with no hedge, wall or fence', 'bare ground over 600 m² (home districts)', 'dead end without a turnaround'];
+const rules = ['pool without a deck', 'car park with no way to a street', 'house with no hedge, wall or fence', 'bare ground over 600 m² (home districts)', 'dead end without a turnaround', 'dock with no boat (some are fine)', 'shore with no edge kit (10 m pieces)', 'axis-aligned pond'];
 for (const r of rules) {
   const l = breaks[r] ?? [];
   console.log(`${String(l.length).padStart(6)}  ${r}`);
-  if (list && l.length) console.log('          ' + l.slice(0, 8).map(at).join(' '));
+  if (list && l.length) {
+    // one place per 150 m cell, so long runs show as one
+    const cells = new Map<string, Vec>();
+    for (const p of l) cells.set(`${Math.floor(p[0] / 150)},${Math.floor(p[1] / 150)}`, p);
+    console.log('          ' + [...cells.values()].slice(0, 30).map(at).join(' '));
+  }
 }

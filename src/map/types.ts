@@ -42,7 +42,7 @@ export interface Wall {
 
 /** A flat line drawn into the ground along `pts` (pool coping, garden beds, brick edging, curbs). Not solid. */
 export interface Edge {
-  kind: 'coping' | 'bed' | 'edging' | 'curb';
+  kind: 'coping' | 'bed' | 'edging' | 'curb' | 'seawall' | 'riprap' | 'wrack' | 'parapet' | 'dune_fence' | 'dock' | 'beach_mat';
   pts: Vec[];
   /** Closed loop (back to the first point). */
   closed?: boolean;
@@ -122,6 +122,9 @@ export type Surface =
   | 'foam'
   // garden and yard surfaces (world detail, 2026-12)
   | 'travertine'
+  | 'dune'
+  | 'riprap'
+  | 'boat_ramp'
   | 'brick'
   | 'paver_drive'
   | 'cobble'

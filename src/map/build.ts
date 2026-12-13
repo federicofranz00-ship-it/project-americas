@@ -351,7 +351,7 @@ function deckEdges(rg: RoadGeom, sa: number, sb: number, shapes: Shape[]): void 
  * A strip texture along a polyline: one quad per segment, each carrying its texture frame so the
  * pattern runs on round corners without a jump. Segments overlap by half the width at the joints.
  */
-export function stripShapes(pts: Vec[], mat: string, w: number, layer: number, shapes: Shape[]): void {
+export function stripShapes(pts: Vec[], mat: string, w: number, layer: number, shapes: { push: (...l: Shape[]) => void }): void {
   let s = 0;
   for (let i = 0; i + 1 < pts.length; i++) {
     const a = pts[i], b = pts[i + 1];
@@ -371,7 +371,11 @@ export function stripShapes(pts: Vec[], mat: string, w: number, layer: number, s
   }
 }
 
-const EDGE: Record<Edge['kind'], [string, number]> = { coping: ['e_coping', 0.5], bed: ['e_bed', 1], edging: ['e_edging', 0.14], curb: ['e_curb', 0.6] };
+const EDGE: Record<Edge['kind'], [string, number]> = {
+  coping: ['e_coping', 0.5], bed: ['e_bed', 1], edging: ['e_edging', 0.14], curb: ['e_curb', 0.6],
+  seawall: ['e_seawall', 0.8], riprap: ['e_riprap', 3], wrack: ['e_wrack', 0.9], parapet: ['e_parapet', 0.5],
+  dune_fence: ['e_dune_fence', 0.12], dock: ['e_dock', 2], beach_mat: ['e_beach_mat', 1.5],
+};
 
 function edgeShapes(e: Edge, shapes: Shape[]): void {
   const [mat, w] = EDGE[e.kind];
@@ -633,6 +637,18 @@ function roadShapes(rg: RoadGeom, nodes: Map<string, NodeGeom>, sink: (s: Shape)
   for (const u of runs) {
     if (!u.wet || u.b - u.a < 2) continue;
     shapes.push({ layer: LAYER.LOT, mat: 'shadow', pts: line.strip(-hw - sw, hw + sw, u.a, u.b).map((p) => [p[0] + 1.8, p[1] + 1.8] as Vec) });
+    // the deck's edges: a concrete parapet along each side
+    if (r.kind !== 'alley')
+      for (const side of [-1, 1]) {
+        const pts: Vec[] = [];
+        for (let s = u.a; s < u.b; s += 4) {
+          const q = line.at(s);
+          pts.push(add(q.p, mul(right(q.t), side * (hw + sw - 0.25))));
+        }
+        const q = line.at(u.b);
+        pts.push(add(q.p, mul(right(q.t), side * (hw + sw - 0.25))));
+        stripShapes(pts, 'e_parapet', 0.5, LAYER.CURB, shapes);
+      }
   }
   if (med > 0 && s1 - s0 > 10) {
     for (const u of runs) {

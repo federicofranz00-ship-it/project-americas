@@ -1,5 +1,5 @@
 import type { Lot, MapData, Vec } from '../../types';
-import { add, cross, dist, mul, norm, pointInPoly, polyArea, rectPoly, right, sub } from '../../geom';
+import { add, centroid, cross, dist, mul, norm, pointInPoly, polyArea, rectPoly, right, sub } from '../../geom';
 import { WORLD, BEACH_W, OCEAN_DRIVE, fbm, geography, naturalShore, simplifyRing } from './geo';
 import { buildNet, type Net } from './streets';
 import { populate } from './blocks';
@@ -109,7 +109,9 @@ export function generateCity(seed = 11, opts: CityOptions = {}): MapData & { net
   }
   // the dense districts are paved from street to street (the suburbs keep their lawns)
   const PAVED: Record<string, Lot['surface']> = { downtown: 'concrete', financial: 'concrete', midtown: 'concrete', havana: 'concrete', deco: 'concrete', mixed: 'concrete', industrial: 'concrete' };
-  for (const b of net.blocks) if (b.zone && PAVED[b.zone] && !b.reserved && b.tags.some((t) => t.k === 'road')) lot('generic', PAVED[b.zone], b.pts);
+  // (not on the bay islands: their villas keep their gardens)
+  const onIsle = (p: Vec) => g.islands.some((i) => i.name !== 'port' && pointInPoly(p, i.poly));
+  for (const b of net.blocks) if (b.zone && PAVED[b.zone] && !b.reserved && b.tags.some((t) => t.k === 'road') && !onIsle(centroid(b.pts))) lot('generic', PAVED[b.zone], b.pts);
   // the shore's edge: a concrete seawall in town, mangroves where the shore is left natural
   const mangroveW = (p: Vec) => 22 + (fbm(p[0] / 120, p[1] / 120, 9) + 1) * 14;
   for (const q of band(g.mainland, () => 3.5, false, (m) => !naturalShore(m))) lot('field', 'concrete', q);
@@ -122,6 +124,7 @@ export function generateCity(seed = 11, opts: CityOptions = {}): MapData & { net
   lot('park', 'grass', g.tipPark);
   const prom = g.barrier.eastS.filter((p) => p[1] >= OCEAN_DRIVE.y0 && p[1] <= OCEAN_DRIVE.y1);
   lot('plaza', 'boardwalk', [...prom.map(([x, y]) => [x - BEACH_W + 3, y] as Vec), ...prom.map(([x, y]) => [x - BEACH_W - 7, y] as Vec).reverse()]);
+  for (const d of g.dunes) lot('beach', 'dune', d);
   for (const b of g.beaches) lot('beach', 'sand', b);
   lot('plaza', 'concrete', STADIUM);
   if (opts.streetsOnly) lot('runway', 'asphalt', AIRPORT);

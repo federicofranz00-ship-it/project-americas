@@ -82,3 +82,36 @@ Raw files in assets/raw/edges/ (16:9 strips 1376x768, caps 1024x1024). Session 1
 | veg_fern | yard | NB2.1 | A | _1 |  |
 | veg_saw_palmetto | yard | NB2.1 | A | _2 |  |
 | veg_ornamental_grass | yard | NB2.1 | A | _1 |  |
+
+## water2 (Session 2, 2026-12-13)
+
+| id | pack | model | grade | pick | note |
+|---|---|---|---|---|---|
+| tex_riprap | water2 | NB2.1 | A | _1 |  |
+| tex_boat_ramp | water2 | NB2.1 | B | _2 | mottled more than grooved; not placed yet |
+| tex_dune | water2 | NB2.1 | A | _1 |  |
+| edge_seawall | water2 | NB2.1 | A | _2 |  |
+| edge_riprap | water2 | NB2.1 | A | _1 |  |
+| edge_wrack | water2 | NB2.1 | B | _2 | thin, reads like a dark line from far out |
+| edge_parapet | water2 | NB2.1 | A | _2 |  |
+| edge_dune_fence | water2 | NB2.1 | B | _1 | very thin |
+| edge_dock_plank | water2 | NB2.1 | A | _1 |  |
+| edge_beach_mat | water2 | NB2.1 | A | _2 |  |
+| prop_dock_t | water2 | NB2.1 | A | _2 | not placed yet |
+| prop_dock_finger | water2 | NB2.1 | B | _1 | not placed yet |
+| prop_piling | water2 | NB2.1 | A | _2 |  |
+| prop_boat_lift | water2 | NB2.1 | A | _1 |  |
+| prop_boat_console | water2 | NB2.1 | A | _1 |  |
+| prop_boat_cruiser | water2 | NB2.1 | A | _1 |  |
+| prop_boat_sail | water2 | NB2.1 | A | _2 |  |
+| prop_boat_pontoon | water2 | NB2.1 | A | _1 |  |
+| prop_kayak_single | water2 | NB2.1 | A | _1 |  |
+| prop_buoy | water2 | NB2.1 | A | _1 |  |
+| prop_channel_marker | water2 | NB2.1 | A | _2 |  |
+| prop_pier_end | water2 | NB2.1 | A | _1 |  |
+| prop_dune_crossover | water2 | NB2.1 | A | _1 | not placed yet |
+| prop_beach_chairs | water2 | NB2.1 | A | _1 |  |
+| prop_beach_cabana | water2 | NB2.1 | A | _1 |  |
+| prop_lighthouse | water2 | NB2.1 | A | _1 |  |
+| prop_fuel_dock | water2 | NB2.1 | A | _1 |  |
+| veg_sea_oats | water2 | NB2.1 | A | _1 |  |

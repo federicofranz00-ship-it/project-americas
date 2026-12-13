@@ -24,9 +24,33 @@
     "y": 0.5
    }
   },
-  "prop_tank": {
+  "prop_pier_end": {
    "frame": {
     "x": 2,
+    "y": 722,
+    "w": 640,
+    "h": 685
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 640,
+    "h": 685
+   },
+   "sourceSize": {
+    "w": 640,
+    "h": 685
+   },
+   "anchor": {
+    "x": 0.5,
+    "y": 0.5
+   }
+  },
+  "prop_tank": {
+   "frame": {
+    "x": 646,
     "y": 722,
     "w": 640,
     "h": 640
@@ -50,7 +74,7 @@
   },
   "veg_oak": {
    "frame": {
-    "x": 646,
+    "x": 1290,
     "y": 722,
     "w": 640,
     "h": 612
@@ -75,7 +99,7 @@
   "prop_volleyball": {
    "frame": {
     "x": 2,
-    "y": 1366,
+    "y": 1411,
     "w": 1024,
     "h": 560
    },
