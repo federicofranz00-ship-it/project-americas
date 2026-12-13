@@ -2046,21 +2046,48 @@ export function populate(data: MapData, net: Net, seed: number, areas: Areas): v
           scatter(Math.max(2, Math.round(area / 55)), (p) => D(LUSH.has(z) && rand() < 0.45 ? 'palm' : 'tree', p, 0, 1.4), 2.5);
           scatter(Math.round(area / 35), (p) => D('bush', p, 0, 0.8), 1.2);
         } else if (use === 'common') {
-          // the neighbours' green: a path across it, trees along the path, benches, a play area
-          addLot(soft(0), 'park', 'grass');
-          const along = Wm >= Hm, span = along ? Wm : Hm;
-          const pth = along ? [L2(-Wm / 2 + 0.5, -0.9), L2(Wm / 2 - 0.5, -0.9), L2(Wm / 2 - 0.5, 0.9), L2(-Wm / 2 + 0.5, 0.9)] : [L2(-0.9, -Hm / 2 + 0.5), L2(0.9, -Hm / 2 + 0.5), L2(0.9, Hm / 2 - 0.5), L2(-0.9, Hm / 2 - 0.5)];
-          addLot(pth, 'generic', 'concrete', false);
-          const P2 = (a: number, b: number) => (along ? L2(a, b) : L2(b, a));
-          for (let a = -span / 2 + 4; a < span / 2 - 3; a += 9 + rand() * 4) for (const b of [-4, 4]) if (rand() < 0.75) D(LUSH.has(z) && rand() < 0.5 ? 'palm' : 'tree', P2(a + (rand() - 0.5) * 2, b + (rand() - 0.5)), 0, 1.3);
-          for (let a = -span / 2 + 8; a < span / 2 - 6; a += 18) if (rand() < 0.6) D('bench', P2(a, -1.9), along ? ang : ang + Math.PI / 2, 1);
-          if (Wm > 12 && Hm > 12) {
-            const pa = P2((rand() - 0.5) * span * 0.5, (rand() < 0.5 ? -1 : 1) * 7.5);
-            D('extra', pa, ang, 2.4, { sp: 'playset' });
-            if (rand() < 0.6) D('extra', add(pa, mul(u, 4.5)), ang, 1, { sp: 'sandbox' });
+          // the neighbours' green: an edged lawn with a path round it, trees and benches by the path, a
+          // play area in the middle (Dec 2026: a straight path edge to edge over a green the colour of
+          // the lawns round it read as a stray strip)
+          const sp = soft(0);
+          addLot(sp, 'park', 'grass');
+          edges.push({ kind: 'edging', pts: sp, closed: true });
+          const ringAt = (k: number): Vec[] =>
+            Array.from({ length: 32 }, (_, i) => {
+              const a = (i / 32) * Math.PI * 2, ca = Math.cos(a), sa = Math.sin(a);
+              return L2(Math.sign(ca) * Math.abs(ca) ** 0.6 * (Wm / 2 - k), Math.sign(sa) * Math.abs(sa) ** 0.6 * (Hm / 2 - k));
+            });
+          const tree = () => (LUSH.has(z) && rand() < 0.5 ? 'palm' : 'tree');
+          if (Math.min(Wm, Hm) >= 18) {
+            const out = ringAt(3.4), inn = ringAt(5);
+            for (let i = 0; i < 32; i++) addLot(clockwise([out[i], out[(i + 1) % 32], inn[(i + 1) % 32], inn[i]]), 'generic', 'concrete', false);
+            // trees outside the loop, benches on its inner side facing out over it
+            const mid = ringAt(4.2);
+            let run = 0;
+            for (let i = 0; i < 32; i++) {
+              const p0 = mid[i], p1 = mid[(i + 1) % 32];
+              const t = norm(sub(p1, p0)), inw = norm(sub(cen, p0));
+              run += dist(p0, p1);
+              if (run > 9 && rand() < 0.8) {
+                run = 0;
+                D(tree(), add(p0, mul(inw, -2.4)), 0, 1.3);
+              }
+              if (i % 8 === 4 && rand() < 0.75) D('bench', add(p0, mul(inw, 1.9)), Math.atan2(t[1], t[0]), 1);
+            }
+            if (Math.min(Wm, Hm) >= 24) {
+              D('extra', L2(-2.5, 0), ang, 2.4, { sp: 'playset' });
+              if (rand() < 0.6) D('extra', L2(3.5, 0), ang, 1, { sp: 'sandbox' });
+            } else for (let k = 0; k < 2; k++) D(tree(), L2((rand() - 0.5) * (Wm - 14), (rand() - 0.5) * (Hm - 14)), 0, 1.3);
+          } else {
+            // too narrow for a loop: trees along it, a bench at each end
+            const along = Wm >= Hm, span = along ? Wm : Hm;
+            const P2 = (a: number, b: number) => (along ? L2(a, b) : L2(b, a));
+            for (let a = -span / 2 + 4; a < span / 2 - 3; a += 8 + rand() * 4) if (rand() < 0.8) D(tree(), P2(a, (rand() - 0.5) * 2), 0, 1.3);
+            for (const k of [-1, 1]) if (rand() < 0.7) D('bench', P2(k * (span / 2 - 2.5), 0), along ? ang + Math.PI / 2 : ang, 1);
           }
-          scatter(Math.round(area / 90), (p) => D('bush', p, 0, 0.8), 2);
-          if (rand() < 0.5) scatter(1, (p) => D('patio_set', p, rand() * 6, 1.3), 4);
+          // shrubs along the edge
+          for (const q of ringAt(1.3)) if (rand() < 0.3) D('bush', q, 0, 0.8);
+          if (rand() < 0.4 && Math.min(Wm, Hm) >= 18) D('patio_set', L2((rand() < 0.5 ? -1 : 1) * (Wm / 2 - 9), (rand() < 0.5 ? -1 : 1) * (Hm / 2 - 9)), rand() * 6, 1.3);
         } else if (use === 'garden') {
           // a community garden: rows of raised beds on mulch, a shed, a fence round it
           addLot(poly, 'generic', 'mulch');

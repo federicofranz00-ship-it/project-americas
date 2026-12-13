@@ -950,3 +950,9 @@ Notes and leftovers:
   - **Havana courtyards:** cut, planted corners, paved paths across, benches by the paths, planters at the path mouths.
   - **Map generation:** 2.5 to 5.5 minutes (it varies with machine load).
   - **Left as is:** a pontoon boat at a dry spot and one playset at a pool edge (check-overlaps), docks with no boat 10.
+- 2026-12-13, neighbourhood greens: the straight path edge to edge across a green the colour of the lawns round it read as a stray grey strip. Greens now have:
+  - an edging line round them;
+  - a path loop 3.4 to 5 m in from the edge;
+  - trees just outside the loop and benches on its inner side;
+  - a playground in the middle of the bigger ones, shrubs along the edge.
+  Greens under 18 m wide get no path, only a row of trees and a bench at each end. Checks unchanged.
