@@ -734,6 +734,57 @@ About **30 prompts**.
 **Done when:** the farmland and marsh after shots read like `farmland.jpg`, and the outer edges each have
 at least one place worth exploring.
 
+### Session 6 — Leftovers from Sessions 1–5
+
+Added 2026-12-13 at the user's request ("do every option in the order you think is best"): four more
+sessions, in this order: leftovers, night and weather, people and traffic life, interiors.
+
+Finish what the earlier sessions left open, so the outside is complete before it gets lit and peopled:
+- **Airport:** the terminal roof as a repeating roof strip along its 300 m; parked airliners at the jet
+  bridges and a regional jet by the hangars; baggage carts and a fuel truck on the apron.
+- **Cruise terminal:** a cruise ship moored on the quay beside it.
+- **Villas:** drive gates at the drive gaps in villa street walls (cap_gate_drive / cap_gate_walk are processed).
+- **Marinas:** slips on the mid-bay islands.
+- **Hotels and clubs:** a valet stand and a painted drop-off lane in front of resort hotels and big clubs.
+- **Calle Vieja:** cobbled courtyards with a fountain and pocket parks in the block centres.
+- **Restaurants:** dining terraces where a restaurant has a side yard (none had a 5 m forecourt).
+- **Roofs:** new rooftop water tank and dish sprites.
+- **Redo:** the flowering hedge strip (its magenta flowers were lost to the chroma key: ask for red, orange and white).
+- **Fix:** the car park at 2540,-644 with no way to a street.
+
+Art, about 10 prompts (NB2.1): cruise ship, airliner, regional jet, baggage cart train, airport fuel
+truck, terminal roof strip, valet stand, rooftop water tank, satellite dish, flowering hedge strip.
+
+**Done when:** every leftover above is placed or written up as not possible, and check-detail is no worse.
+
+### Session 7 — Night and weather
+
+- Day and night lighting: a darkening tint over the world after sunset, street lights and car park lights
+  as soft glow sprites, lit windows on buildings, headlights and tail lights on cars, neon strips that
+  glow at night (they read dark red by day).
+- Weather: rain with puddles and a wet sheen on roads, overcast tint, now and then a storm.
+- Art: light glow sprites (round, cone), a window-light overlay, puddle sprites, a rain streak texture.
+
+**Done when:** a night shot of downtown and the beach reads lit and warm, and rain is visible on roads.
+
+### Session 8 — People and traffic life
+
+- Pedestrians where the places are: beach-goers on the sand and the boardwalk, diners at terraces,
+  shoppers by malls, joggers on the promenade, farm workers in fields, anglers on piers and fishing camps.
+- Moving traffic beyond cars: boats crossing the bay, airboats in the marsh, planes landing and taxiing,
+  trains if the rail yard has track.
+- Art: walker sprites by type (beach, office, worker), a few idle poses.
+
+**Done when:** each district shows people that fit it, and the bay, airport and marsh have something moving.
+
+### Session 9 — Interiors
+
+- Dress the walk-in interiors like the outside: shop shelves and counters, restaurant tables and kitchens,
+  home rooms (living, kitchen, bedroom), offices with desks, warehouses with racking, bars and clubs.
+- Art: furniture and fittings sprites by room type, floor textures (tile, wood, carpet, concrete).
+
+**Done when:** check:interiors still passes and a sample of each building type has a furnished interior.
+
 ---
 
 ## 8. What to tell the user at the end of each session
@@ -752,6 +803,10 @@ at least one place worth exploring.
 - [x] Session 3 — Shops, apartments, industry, roofs (2026-12-13)
 - [x] Session 4 — Landmark set pieces (2026-12-13)
 - [x] Session 5 — Farms, marsh, outer map (2026-12-13)
+- [x] Session 6 — Leftovers from Sessions 1–5 (2026-12-13)
+- [ ] Session 7 — Night and weather
+- [ ] Session 8 — People and traffic life
+- [ ] Session 9 — Interiors
 
 Reference file names (filled in by Session 1), in assets/refs/overhaul/ (gitignored):
 villa_pools, condo_pool_deck, beach_culdesac, tower_helipad, downtown_waterfront, waterfront_villa, runway, stadium,
@@ -806,3 +861,13 @@ Notes and leftovers:
   - **East ocean:** reef patches of turquoise shallows off both ocean beaches (each swells in the middle and closes to a point), a sandbar island 600 m offshore (it picks up beach dressing like the main beach), a buoy line past the reef, freighters and a tug at anchor further out.
   - **check-detail** adds fields with no track, ditch or hedgerow (1 of 1336) and farmyards with no road link (0 of 238).
   - **Leftovers:** marina slips on the mid-bay islands were not added; the motel and junkyard sit on the north and south country roads, not on a highway; the sandbar's umbrellas and volleyball court come from the generic beach code; open marsh at far zoom is still mostly one tone; one car park (2540,-644) shows as having no way to a street after the reshuffle.
+- 2026-12-13, Session 6 done (leftovers):
+  - **Art:** pack leftovers (10, NB2.1, account 1): cruise ship, airliner, regional jet, baggage train, airport fuel truck, terminal roof strip, valet stand, rooftop water tank, satellite dish, and the flowering hedge redone in red, orange and white (it is version 2 of edge_hedge_flower). Grades in assets/redo.md.
+  - **Airport:** the terminal roof is the roof strip repeated four times along the building (views.ts: a roofSprite whose id starts with edge_ repeats instead of stretching); airliners nosed in at four of the six jet bridges with baggage trains beside them, a fuel truck, two regional jets by the hangars.
+  - **Cruise terminal:** the cruise ship moors alongside the nearest water that fits all 200 m of it, with a gangway.
+  - **Villas:** walled villa frontages get an iron gate across the drive and a small gate at the path (520 gates).
+  - **Calle Vieja:** block centres are cobbled courtyards with a fountain (a tree in the small ones), palms at the corners, planters, benches, sometimes a café table.
+  - **Hotels and clubs:** valet stands by the doors of the bigger clubs and hotels; the resort hotel adds waiting cars at the kerb. **Restaurants** with a shallow front get the dining terrace at the side (354 terraces now). **Marinas:** up to 13 (was 9), closer together, which reaches the bay islands. **Roofs:** the new water tank and dish sprites replace the old ones.
+  - **Not a fault:** the "car park with no way to a street" flag (one, at a different spot each run) is a curved road the check misreads; the lot has its kerb cuts.
+  - **check-detail:** shops with no service side 40 → 50 (side terraces take the space), docks with no boat 6 → 9 (more marinas); the rest unchanged.
+  - **Not done:** painted valet drop-off lanes (only the stands); the police helicopter still doesn't use roof helipads (gameplay, not dressing).

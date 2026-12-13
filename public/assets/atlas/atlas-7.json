@@ -1,59 +1,59 @@
 {
  "frames": {
-  "prop_barn_roof": {
+  "bld_gas_canopy": {
    "frame": {
     "x": 2,
     "y": 2,
-    "w": 1084,
-    "h": 665
+    "w": 1408,
+    "h": 716
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 1084,
-    "h": 665
+    "w": 1408,
+    "h": 716
    },
    "sourceSize": {
-    "w": 1084,
-    "h": 665
+    "w": 1408,
+    "h": 716
    },
    "anchor": {
     "x": 0.5,
     "y": 0.5
    }
   },
-  "hero_nightclub_1": {
+  "hero_hospital": {
    "frame": {
     "x": 2,
-    "y": 671,
-    "w": 996,
-    "h": 656
+    "y": 722,
+    "w": 1306,
+    "h": 706
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 996,
-    "h": 656
+    "w": 1306,
+    "h": 706
    },
    "sourceSize": {
-    "w": 996,
-    "h": 656
+    "w": 1306,
+    "h": 706
    },
    "anchor": {
     "x": 0.5,
     "y": 0.5
    }
   },
-  "prop_tank": {
+  "prop_pier_end": {
    "frame": {
-    "x": 1090,
-    "y": 2,
+    "x": 1312,
+    "y": 722,
     "w": 640,
-    "h": 640
+    "h": 685
    },
    "rotated": false,
    "trimmed": false,
@@ -61,59 +61,11 @@
     "x": 0,
     "y": 0,
     "w": 640,
-    "h": 640
+    "h": 685
    },
    "sourceSize": {
     "w": 640,
-    "h": 640
-   },
-   "anchor": {
-    "x": 0.5,
-    "y": 0.5
-   }
-  },
-  "veg_oak": {
-   "frame": {
-    "x": 1002,
-    "y": 671,
-    "w": 640,
-    "h": 612
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 640,
-    "h": 612
-   },
-   "sourceSize": {
-    "w": 640,
-    "h": 612
-   },
-   "anchor": {
-    "x": 0.5,
-    "y": 0.5
-   }
-  },
-  "hero_cruise_terminal": {
-   "frame": {
-    "x": 2,
-    "y": 1331,
-    "w": 1244,
-    "h": 598
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 1244,
-    "h": 598
-   },
-   "sourceSize": {
-    "w": 1244,
-    "h": 598
+    "h": 685
    },
    "anchor": {
     "x": 0.5,

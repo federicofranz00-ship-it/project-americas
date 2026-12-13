@@ -1,191 +1,119 @@
 {
  "frames": {
-  "prop_stilt_cabin": {
+  "prop_volleyball": {
    "frame": {
     "x": 2,
     "y": 2,
-    "w": 448,
-    "h": 456
+    "w": 1024,
+    "h": 560
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 448,
-    "h": 456
+    "w": 1024,
+    "h": 560
    },
    "sourceSize": {
-    "w": 448,
-    "h": 456
+    "w": 1024,
+    "h": 560
    },
    "anchor": {
     "x": 0.5,
     "y": 0.5
    }
   },
-  "prop_jet_bridge": {
+  "prop_motel_roof": {
    "frame": {
-    "x": 454,
+    "x": 2,
+    "y": 566,
+    "w": 1297,
+    "h": 546
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 1297,
+    "h": 546
+   },
+   "sourceSize": {
+    "w": 1297,
+    "h": 546
+   },
+   "anchor": {
+    "x": 0.5,
+    "y": 0.5
+   }
+  },
+  "prop_crane": {
+   "frame": {
+    "x": 2,
+    "y": 1116,
+    "w": 2000,
+    "h": 523
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 2000,
+    "h": 523
+   },
+   "sourceSize": {
+    "w": 2000,
+    "h": 523
+   },
+   "anchor": {
+    "x": 0.5,
+    "y": 0.5
+   }
+  },
+  "prop_rest_pavilion": {
+   "frame": {
+    "x": 1030,
     "y": 2,
-    "w": 1311,
-    "h": 453
+    "w": 896,
+    "h": 521
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 1311,
-    "h": 453
+    "w": 896,
+    "h": 521
    },
    "sourceSize": {
-    "w": 1311,
-    "h": 453
+    "w": 896,
+    "h": 521
    },
    "anchor": {
     "x": 0.5,
     "y": 0.5
    }
   },
-  "veg_royal_palm": {
+  "prop_swamp_shack": {
    "frame": {
-    "x": 2,
-    "y": 462,
-    "w": 448,
-    "h": 453
+    "x": 1303,
+    "y": 566,
+    "w": 512,
+    "h": 491
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 448,
-    "h": 453
+    "w": 512,
+    "h": 491
    },
    "sourceSize": {
-    "w": 448,
-    "h": 453
-   },
-   "anchor": {
-    "x": 0.5,
-    "y": 0.5
-   }
-  },
-  "veg_tree": {
-   "frame": {
-    "x": 454,
-    "y": 462,
-    "w": 448,
-    "h": 451
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 448,
-    "h": 451
-   },
-   "sourceSize": {
-    "w": 448,
-    "h": 451
-   },
-   "anchor": {
-    "x": 0.5,
-    "y": 0.5
-   }
-  },
-  "prop_greenhouse": {
-   "frame": {
-    "x": 906,
-    "y": 462,
-    "w": 1024,
-    "h": 450
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 1024,
-    "h": 450
-   },
-   "sourceSize": {
-    "w": 1024,
-    "h": 450
-   },
-   "anchor": {
-    "x": 0.5,
-    "y": 0.5
-   }
-  },
-  "prop_ambulance_canopy": {
-   "frame": {
-    "x": 2,
-    "y": 919,
-    "w": 768,
-    "h": 450
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 768,
-    "h": 450
-   },
-   "sourceSize": {
-    "w": 768,
-    "h": 450
-   },
-   "anchor": {
-    "x": 0.5,
-    "y": 0.5
-   }
-  },
-  "prop_cattle_group": {
-   "frame": {
-    "x": 774,
-    "y": 919,
-    "w": 768,
-    "h": 439
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 768,
-    "h": 439
-   },
-   "sourceSize": {
-    "w": 768,
-    "h": 439
-   },
-   "anchor": {
-    "x": 0.5,
-    "y": 0.5
-   }
-  },
-  "prop_junk_pile": {
-   "frame": {
-    "x": 2,
-    "y": 1373,
-    "w": 768,
-    "h": 439
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 768,
-    "h": 439
-   },
-   "sourceSize": {
-    "w": 768,
-    "h": 439
+    "w": 512,
+    "h": 491
    },
    "anchor": {
     "x": 0.5,

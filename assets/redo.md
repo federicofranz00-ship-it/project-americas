@@ -223,3 +223,18 @@ Raw files in assets/raw/edges/ (16:9 strips 1376x768, caps 1024x1024). Session 1
 | tex_reef | rural | NB2.1 | B | _2 | busy at close range, hard patch edges |
 | tex_sugarcane | rural | NB2.1 | A | _1 |  |
 | tex_tomato_rows | rural | NB2.1 | A | _1 |  |
+
+## leftovers (Session 6, 2026-12-13)
+
+| id | pack | model | grade | pick | note |
+|---|---|---|---|---|---|
+| edge_hedge_flower | leftovers | NB2.1 | A | _1 | redo of the edges pack strip: red, orange, white flowers (v2) |
+| edge_terminal_roof | leftovers | NB2.1 | A | _2 | repeats 4× along the terminal |
+| prop_airliner | leftovers | NB2.1 | A | _2 |  |
+| prop_airport_fuel_truck | leftovers | NB2.1 | A | _1 |  |
+| prop_baggage_train | leftovers | NB2.1 | A | _2 |  |
+| prop_cruise_ship | leftovers | NB2.1 | A | _1 |  |
+| prop_regional_jet | leftovers | NB2.1 | A | _2 |  |
+| prop_roof_dish | leftovers | NB2.1 | A | _2 |  |
+| prop_roof_water_tank | leftovers | NB2.1 | B | _1 | fills its frame, reads big next to HVAC units |
+| prop_valet_stand | leftovers | NB2.1 | A | _1 |  |

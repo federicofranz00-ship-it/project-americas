@@ -1,371 +1,155 @@
 {
  "frames": {
-  "prop_beach_kiosk": {
+  "veh_cargo_body": {
    "frame": {
     "x": 2,
     "y": 2,
-    "w": 288,
-    "h": 288
+    "w": 1920,
+    "h": 438
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 288,
-    "h": 288
+    "w": 1920,
+    "h": 438
    },
    "sourceSize": {
-    "w": 288,
-    "h": 288
+    "w": 1920,
+    "h": 438
    },
    "anchor": {
     "x": 0.5,
     "y": 0.5
    }
   },
-  "prop_fruit_stand": {
-   "frame": {
-    "x": 294,
-    "y": 2,
-    "w": 320,
-    "h": 274
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 320,
-    "h": 274
-   },
-   "sourceSize": {
-    "w": 320,
-    "h": 274
-   },
-   "anchor": {
-    "x": 0.5,
-    "y": 0.5
-   }
-  },
-  "veh_tug_body": {
-   "frame": {
-    "x": 618,
-    "y": 2,
-    "w": 704,
-    "h": 271
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 704,
-    "h": 271
-   },
-   "sourceSize": {
-    "w": 704,
-    "h": 271
-   },
-   "anchor": {
-    "x": 0.5,
-    "y": 0.5
-   }
-  },
-  "roof_elevator_overrun": {
-   "frame": {
-    "x": 1326,
-    "y": 2,
-    "w": 269,
-    "h": 269
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 269,
-    "h": 269
-   },
-   "sourceSize": {
-    "w": 269,
-    "h": 269
-   },
-   "anchor": {
-    "x": 0.5,
-    "y": 0.5
-   }
-  },
-  "roof_garden": {
-   "frame": {
-    "x": 1599,
-    "y": 2,
-    "w": 269,
-    "h": 269
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 269,
-    "h": 269
-   },
-   "sourceSize": {
-    "w": 269,
-    "h": 269
-   },
-   "anchor": {
-    "x": 0.5,
-    "y": 0.5
-   }
-  },
-  "roof_cooling_tower": {
+  "veg_coconut_palm": {
    "frame": {
     "x": 2,
-    "y": 294,
-    "w": 269,
-    "h": 267
+    "y": 444,
+    "w": 448,
+    "h": 436
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 269,
-    "h": 267
+    "w": 448,
+    "h": 436
    },
    "sourceSize": {
-    "w": 269,
-    "h": 267
+    "w": 448,
+    "h": 436
    },
    "anchor": {
     "x": 0.5,
     "y": 0.5
    }
   },
-  "prop_drive_canopy": {
+  "prop_dune_crossover": {
    "frame": {
-    "x": 275,
-    "y": 294,
-    "w": 640,
-    "h": 265
+    "x": 454,
+    "y": 444,
+    "w": 192,
+    "h": 424
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 640,
-    "h": 265
+    "w": 192,
+    "h": 424
    },
    "sourceSize": {
-    "w": 640,
-    "h": 265
+    "w": 192,
+    "h": 424
    },
    "anchor": {
     "x": 0.5,
     "y": 0.5
    }
   },
-  "prop_tree_island": {
+  "prop_dog_run": {
    "frame": {
-    "x": 1872,
-    "y": 2,
-    "w": 141,
-    "h": 264
+    "x": 650,
+    "y": 444,
+    "w": 397,
+    "h": 402
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 141,
-    "h": 264
+    "w": 397,
+    "h": 402
    },
    "sourceSize": {
-    "w": 141,
-    "h": 264
+    "w": 397,
+    "h": 402
    },
    "anchor": {
     "x": 0.5,
     "y": 0.5
    }
   },
-  "prop_playset": {
+  "veh_ferry_body": {
    "frame": {
-    "x": 919,
-    "y": 294,
-    "w": 256,
-    "h": 262
+    "x": 2,
+    "y": 884,
+    "w": 1536,
+    "h": 392
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 256,
-    "h": 262
+    "w": 1536,
+    "h": 392
    },
    "sourceSize": {
-    "w": 256,
-    "h": 262
+    "w": 1536,
+    "h": 392
    },
    "anchor": {
     "x": 0.5,
     "y": 0.5
    }
   },
-  "prop_fire_pit": {
+  "prop_fountain": {
    "frame": {
-    "x": 1179,
-    "y": 294,
-    "w": 256,
-    "h": 257
+    "x": 1051,
+    "y": 444,
+    "w": 384,
+    "h": 385
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 256,
-    "h": 257
+    "w": 384,
+    "h": 385
    },
    "sourceSize": {
-    "w": 256,
-    "h": 257
+    "w": 384,
+    "h": 385
    },
    "anchor": {
     "x": 0.5,
     "y": 0.5
    }
   },
-  "veg_foxtail_palm": {
+  "prop_lighthouse": {
    "frame": {
     "x": 1439,
-    "y": 294,
-    "w": 256,
-    "h": 255
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 256,
-    "h": 255
-   },
-   "sourceSize": {
-    "w": 256,
-    "h": 255
-   },
-   "anchor": {
-    "x": 0.5,
-    "y": 0.5
-   }
-  },
-  "veg_frangipani": {
-   "frame": {
-    "x": 1699,
-    "y": 294,
-    "w": 256,
-    "h": 248
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 256,
-    "h": 248
-   },
-   "sourceSize": {
-    "w": 256,
-    "h": 248
-   },
-   "anchor": {
-    "x": 0.5,
-    "y": 0.5
-   }
-  },
-  "prop_dumpster_enclosure": {
-   "frame": {
-    "x": 2,
-    "y": 565,
-    "w": 269,
-    "h": 246
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 269,
-    "h": 246
-   },
-   "sourceSize": {
-    "w": 269,
-    "h": 246
-   },
-   "anchor": {
-    "x": 0.5,
-    "y": 0.5
-   }
-  },
-  "prop_pergola": {
-   "frame": {
-    "x": 275,
-    "y": 565,
-    "w": 256,
-    "h": 244
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 256,
-    "h": 244
-   },
-   "sourceSize": {
-    "w": 256,
-    "h": 244
-   },
-   "anchor": {
-    "x": 0.5,
-    "y": 0.5
-   }
-  },
-  "prop_bbq_pavilion": {
-   "frame": {
-    "x": 535,
-    "y": 565,
-    "w": 397,
-    "h": 242
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 397,
-    "h": 242
-   },
-   "sourceSize": {
-    "w": 397,
-    "h": 242
-   },
-   "anchor": {
-    "x": 0.5,
-    "y": 0.5
-   }
-  },
-  "prop_dining_terrace": {
-   "frame": {
-    "x": 936,
-    "y": 565,
+    "y": 444,
     "w": 384,
-    "h": 242
+    "h": 384
    },
    "rotated": false,
    "trimmed": false,
@@ -373,311 +157,23 @@
     "x": 0,
     "y": 0,
     "w": 384,
-    "h": 242
+    "h": 384
    },
    "sourceSize": {
     "w": 384,
-    "h": 242
+    "h": 384
    },
    "anchor": {
     "x": 0.5,
     "y": 0.5
    }
   },
-  "prop_container": {
+  "veg_mangrove": {
    "frame": {
-    "x": 2,
-    "y": 815,
-    "w": 781,
-    "h": 236
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 781,
-    "h": 236
-   },
-   "sourceSize": {
-    "w": 781,
-    "h": 236
-   },
-   "anchor": {
-    "x": 0.5,
-    "y": 0.5
-   }
-  },
-  "prop_boat_cruiser": {
-   "frame": {
-    "x": 1324,
-    "y": 565,
-    "w": 704,
-    "h": 236
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 704,
-    "h": 236
-   },
-   "sourceSize": {
-    "w": 704,
-    "h": 236
-   },
-   "anchor": {
-    "x": 0.5,
-    "y": 0.5
-   }
-  },
-  "prop_boat_lift": {
-   "frame": {
-    "x": 787,
-    "y": 815,
-    "w": 256,
-    "h": 233
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 256,
-    "h": 233
-   },
-   "sourceSize": {
-    "w": 256,
-    "h": 233
-   },
-   "anchor": {
-    "x": 0.5,
-    "y": 0.5
-   }
-  },
-  "roof_pool_set": {
-   "frame": {
-    "x": 1047,
-    "y": 815,
-    "w": 397,
-    "h": 226
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 397,
-    "h": 226
-   },
-   "sourceSize": {
-    "w": 397,
-    "h": 226
-   },
-   "anchor": {
-    "x": 0.5,
-    "y": 0.5
-   }
-  },
-  "prop_tanker_truck": {
-   "frame": {
-    "x": 2,
-    "y": 1055,
-    "w": 896,
-    "h": 217
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 896,
-    "h": 217
-   },
-   "sourceSize": {
-    "w": 896,
-    "h": 217
-   },
-   "anchor": {
-    "x": 0.5,
-    "y": 0.5
-   }
-  },
-  "veh_bus_body": {
-   "frame": {
-    "x": 902,
-    "y": 1055,
-    "w": 768,
-    "h": 217
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 768,
-    "h": 217
-   },
-   "sourceSize": {
-    "w": 768,
-    "h": 217
-   },
-   "anchor": {
-    "x": 0.5,
-    "y": 0.5
-   }
-  },
-  "veh_bus_interior": {
-   "frame": {
-    "x": 2,
-    "y": 1276,
-    "w": 768,
-    "h": 217
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 768,
-    "h": 217
-   },
-   "sourceSize": {
-    "w": 768,
-    "h": 217
-   },
-   "anchor": {
-    "x": 0.5,
-    "y": 0.5
-   }
-  },
-  "prop_outdoor_sofa": {
-   "frame": {
-    "x": 1448,
-    "y": 815,
-    "w": 224,
-    "h": 217
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 224,
-    "h": 217
-   },
-   "sourceSize": {
-    "w": 224,
-    "h": 217
-   },
-   "anchor": {
-    "x": 0.5,
-    "y": 0.5
-   }
-  },
-  "veh_fishing_body": {
-   "frame": {
-    "x": 774,
-    "y": 1276,
-    "w": 768,
-    "h": 216
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 768,
-    "h": 216
-   },
-   "sourceSize": {
-    "w": 768,
-    "h": 216
-   },
-   "anchor": {
-    "x": 0.5,
-    "y": 0.5
-   }
-  },
-  "veg_seagrape": {
-   "frame": {
-    "x": 1676,
-    "y": 815,
-    "w": 224,
-    "h": 215
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 224,
-    "h": 215
-   },
-   "sourceSize": {
-    "w": 224,
-    "h": 215
-   },
-   "anchor": {
-    "x": 0.5,
-    "y": 0.5
-   }
-  },
-  "prop_rv": {
-   "frame": {
-    "x": 2,
-    "y": 1497,
-    "w": 640,
-    "h": 208
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 640,
-    "h": 208
-   },
-   "sourceSize": {
-    "w": 640,
-    "h": 208
-   },
-   "anchor": {
-    "x": 0.5,
-    "y": 0.5
-   }
-  },
-  "veh_heli_body": {
-   "frame": {
-    "x": 646,
-    "y": 1497,
-    "w": 736,
-    "h": 203
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 736,
-    "h": 203
-   },
-   "sourceSize": {
-    "w": 736,
-    "h": 203
-   },
-   "anchor": {
-    "x": 0.5,
-    "y": 0.5
-   }
-  },
-  "prop_dock_t": {
-   "frame": {
-    "x": 1546,
-    "y": 1276,
+    "x": 1542,
+    "y": 884,
     "w": 384,
-    "h": 203
+    "h": 383
    },
    "rotated": false,
    "trimmed": false,
@@ -685,227 +181,155 @@
     "x": 0,
     "y": 0,
     "w": 384,
-    "h": 203
+    "h": 383
    },
    "sourceSize": {
     "w": 384,
-    "h": 203
+    "h": 383
    },
    "anchor": {
     "x": 0.5,
     "y": 0.5
    }
   },
-  "prop_trailer": {
+  "veg_palm": {
    "frame": {
     "x": 2,
-    "y": 1709,
-    "w": 870,
-    "h": 201
+    "y": 1280,
+    "w": 384,
+    "h": 374
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 870,
-    "h": 201
+    "w": 384,
+    "h": 374
    },
    "sourceSize": {
-    "w": 870,
-    "h": 201
+    "w": 384,
+    "h": 374
    },
    "anchor": {
     "x": 0.5,
     "y": 0.5
    }
   },
-  "prop_armored_van": {
+  "veg_mango": {
    "frame": {
-    "x": 1386,
-    "y": 1497,
-    "w": 416,
-    "h": 201
+    "x": 390,
+    "y": 1280,
+    "w": 384,
+    "h": 369
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 416,
-    "h": 201
+    "w": 384,
+    "h": 369
    },
    "sourceSize": {
-    "w": 416,
-    "h": 201
+    "w": 384,
+    "h": 369
    },
    "anchor": {
     "x": 0.5,
     "y": 0.5
    }
   },
-  "dec_crack": {
+  "int_car_lift": {
    "frame": {
-    "x": 1674,
-    "y": 1055,
-    "w": 154,
-    "h": 196
+    "x": 1827,
+    "y": 444,
+    "w": 192,
+    "h": 335
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 154,
-    "h": 196
+    "w": 192,
+    "h": 335
    },
    "sourceSize": {
-    "w": 154,
-    "h": 196
+    "w": 192,
+    "h": 335
    },
    "anchor": {
     "x": 0.5,
     "y": 0.5
    }
   },
-  "prop_boat_pontoon": {
+  "prop_lifeguard_tower": {
    "frame": {
-    "x": 876,
-    "y": 1709,
-    "w": 448,
-    "h": 195
+    "x": 778,
+    "y": 1280,
+    "w": 230,
+    "h": 333
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 448,
-    "h": 195
+    "w": 230,
+    "h": 333
    },
    "sourceSize": {
-    "w": 448,
-    "h": 195
+    "w": 230,
+    "h": 333
    },
    "anchor": {
     "x": 0.5,
     "y": 0.5
    }
   },
-  "roof_stair_bulkhead": {
+  "veh_yacht_body": {
    "frame": {
-    "x": 1328,
-    "y": 1709,
-    "w": 269,
-    "h": 194
+    "x": 2,
+    "y": 1658,
+    "w": 1152,
+    "h": 323
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 269,
-    "h": 194
+    "w": 1152,
+    "h": 323
    },
    "sourceSize": {
-    "w": 269,
-    "h": 194
+    "w": 1152,
+    "h": 323
    },
    "anchor": {
     "x": 0.5,
     "y": 0.5
    }
   },
-  "prop_cabana": {
+  "prop_shade_sail": {
    "frame": {
-    "x": 1832,
-    "y": 1055,
-    "w": 192,
-    "h": 192
+    "x": 1012,
+    "y": 1280,
+    "w": 320,
+    "h": 321
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 192,
-    "h": 192
+    "w": 320,
+    "h": 321
    },
    "sourceSize": {
-    "w": 192,
-    "h": 192
-   },
-   "anchor": {
-    "x": 0.5,
-    "y": 0.5
-   }
-  },
-  "prop_water_tank": {
-   "frame": {
-    "x": 1806,
-    "y": 1497,
-    "w": 192,
-    "h": 192
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 192,
-    "h": 192
-   },
-   "sourceSize": {
-    "w": 192,
-    "h": 192
-   },
-   "anchor": {
-    "x": 0.5,
-    "y": 0.5
-   }
-  },
-  "roof_antenna": {
-   "frame": {
-    "x": 1601,
-    "y": 1709,
-    "w": 192,
-    "h": 192
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 192,
-    "h": 192
-   },
-   "sourceSize": {
-    "w": 192,
-    "h": 192
-   },
-   "anchor": {
-    "x": 0.5,
-    "y": 0.5
-   }
-  },
-  "prop_golf_cart": {
-   "frame": {
-    "x": 1959,
-    "y": 294,
-    "w": 77,
-    "h": 191
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 77,
-    "h": 191
-   },
-   "sourceSize": {
-    "w": 77,
-    "h": 191
+    "w": 320,
+    "h": 321
    },
    "anchor": {
     "x": 0.5,

@@ -415,6 +415,9 @@ export function populate(data: MapData, net: Net, seed: number, areas: Areas): v
       const deck = frontRect(L, s, side, 64, 40, 6 + 22 + 0.8);
       if (blockedBig(b.poly, 0.5) || blockedBig(deck.poly, 0.3) || deck.poly.some((q) => wet(q))) return false;
       addBuilding(b.poly, 'hotel', 14, b.facing, { name: 'Resort hotel' });
+      // the porte-cochère: a valet stand at the door, cars waiting at the kerb
+      prop('extra', F(b, 0, -14), Math.atan2(b.t[1], b.t[0]), { sp: 'valet_stand' });
+      for (const u of [-9, 9]) prop('parked_car', F(b, u, -14.5), Math.atan2(b.t[1], b.t[0]));
       addLot(deck.poly, 'generic', 'travertine');
       // a kidney pool: an ellipse pinched in the middle
       const pool: Vec[] = [];
@@ -1097,6 +1100,27 @@ export function populate(data: MapData, net: Net, seed: number, areas: Areas): v
         return true;
       })) break;
     }
+    // the cruise ship moored alongside the water nearest the cruise terminal, a gangway to the quay (Session 6)
+    const ct = buildings.find((b) => b.name === 'Cruise terminal');
+    if (ct) {
+      const c = centroid(ct.poly);
+      let bestShip: { p: Vec; ax: Vec; d: number; edge: Vec } | null = null;
+      for (let k = 0; k < 32; k++) {
+        const a = (k / 32) * Math.PI * 2, dir: Vec = [Math.cos(a), Math.sin(a)];
+        let d = 0;
+        while (d < 220 && !wet(add(c, mul(dir, d)))) d += 4;
+        if (d >= 220) continue;
+        const ax: Vec = [-dir[1], dir[0]];
+        const p = add(c, mul(dir, d + 27));
+        let ok = true;
+        for (let s = -100; s <= 100 && ok; s += 10) for (const q of [-21, 0, 21]) if (!wet(add(add(p, mul(ax, s)), mul(dir, q)))) ok = false;
+        if (ok && (!bestShip || d < bestShip.d)) bestShip = { p, ax, d, edge: add(c, mul(dir, d)) };
+      }
+      if (bestShip) {
+        prop('extra', bestShip.p, Math.atan2(bestShip.ax[1], bestShip.ax[0]), { sp: 'cruise_ship' });
+        edges.push({ kind: 'dock', pts: [add(bestShip.edge, mul(norm(sub(bestShip.p, bestShip.edge)), -3)), add(bestShip.edge, mul(norm(sub(bestShip.p, bestShip.edge)), 6))], w: 3 });
+      }
+    }
     // offshore: freighters riding at anchor, a buoy line along the swimming zone
     for (const [x, y] of [[7200, 600], [7600, 2100], [7000, 3600], [7500, 5200], [6900, 6600]] as Vec[]) prop('boat', [x, y], 1.2 + rand() * 0.6, { variant: rand() < 0.75 ? 'cargo' : 'tug' });
     for (let y = 300; y < 5600; y += 70) {
@@ -1292,10 +1316,10 @@ export function populate(data: MapData, net: Net, seed: number, areas: Areas): v
       if (lush && rand() < 0.5) X(rand() < 0.5 ? 'potted_palm' : 'pot_cluster', du + (rand() < 0.5 ? -1.6 : 1.6), frontV - 0.9, rand() * 6, 0.6, true);
       if (villa && (LUSH.has(z) || z === 'villas')) {
         // along the street: a hedge or a low wall, open at the path and the drive, piers at the openings
-        const gaps: [number, number][] = [];
-        gaps.push([du - 1.6, du + 1.6]);
-        if (fp.garage) gaps.push([Math.min(fp.garage[0][0], fp.garage[1][0]) - 0.6, Math.max(fp.garage[0][0], fp.garage[1][0]) + 0.6]);
-        if (driveU !== undefined) gaps.push([driveU - 2, driveU + 2]);
+        const gaps: [number, number, string?][] = [];
+        gaps.push([du - 1.6, du + 1.6, 'gate_walk']);
+        if (fp.garage) gaps.push([Math.min(fp.garage[0][0], fp.garage[1][0]) - 0.6, Math.max(fp.garage[0][0], fp.garage[1][0]) + 0.6, 'gate_drive']);
+        if (driveU !== undefined) gaps.push([driveU - 2, driveU + 2, 'gate_drive']);
         if (fountain) gaps.push([w / 2 - 2.5, w / 2 + 2.5]);
         const walled = rand() < 0.45;
         const fk: Wall['kind'] = walled ? 'wall' : 'hedge';
@@ -1303,9 +1327,11 @@ export function populate(data: MapData, net: Net, seed: number, areas: Areas): v
         const pier = walled ? (fs === 'coral' ? 'cap_pier_coral' : 'cap_pier_stucco') : null;
         const fv = -set + 0.7;
         let u0 = -1.4;
-        for (const [a, b2] of gaps.sort((x, y) => x[0] - y[0])) {
+        for (const [a, b2, gate] of gaps.sort((x, y) => x[0] - y[0])) {
           if (a - u0 > 1) fences.push({ kind: fk, style: fs, pts: [at(u0, fv), at(a, fv)] });
           if (pier) for (const pu of [a, b2]) X(pier.replace('cap_', ''), pu, fv, face(0, 1), 0.35);
+          // walled villas: an iron gate across the drive and a small one at the path (Session 6)
+          if (walled && gate && b2 > u0) D('extra', (a + b2) / 2, fv, face(0, 1), 0.3, { walk: true, extra: { sp: gate, w: b2 - a - 0.5 } });
           u0 = Math.max(u0, b2);
         }
         if (w + 1.4 - u0 > 1) fences.push({ kind: fk, style: fs, pts: [at(u0, fv), at(w + 1.4, fv)] });
@@ -1423,6 +1449,7 @@ export function populate(data: MapData, net: Net, seed: number, areas: Areas): v
     }
     // a dining terrace on a deep forecourt
     if ((t === 'restaurant' || t === 'bar') && set >= 5 && w >= 9 && rand() < 0.7) D('extra', w / 2, -set / 2, ang, 2.6, { walk: true, extra: { sp: 'dining_terrace' } });
+    else if (t === 'restaurant' && dd >= 7 && rand() < 0.6) D('extra', rand() < 0.5 ? -3.6 : w + 3.6, Math.min(dd * 0.35, 4), ang + Math.PI / 2, 2.6, { walk: true, extra: { sp: 'dining_terrace' } });
     if ((t === 'store' || t === 'office') && URBAN.has(z) && L.r.sidewalk >= 3.5 && rand() < 0.22) {
       const u = w * (0.2 + rand() * 0.6);
       if (clearOfDoors(u, 2.4)) D('bike_rack', u, -set - 0.55, ang, 1.4, { walk: true });
@@ -1466,6 +1493,8 @@ export function populate(data: MapData, net: Net, seed: number, areas: Areas): v
     }
     // nightclubs: one of the two rooftop-lounge roofs
     if (t === 'nightclub' && b.poly.length === 4) b.roofSprite = hashStr(b.id) % 2 ? 'hero_nightclub_1' : 'hero_nightclub_2';
+    // a valet stand by the door of the bigger clubs and the hotels (Session 6)
+    if (((t === 'nightclub' && w >= 22) || (t === 'hotel' && w >= 26)) && rand() < 0.6) D('extra', dot2(sub(door, at(0, 0)), fr.t) + 3, -Math.min(set, 4) * 0.5, ang, 1, { walk: true, extra: { sp: 'valet_stand' } });
     // apartments: an amenity court out back (a pool on its deck, a barbecue pavilion, a playground or a
     // dog run), a mailbox kiosk by the side
     if (t === 'apartment' && !URBAN.has(z) && w >= 16) {
@@ -1736,6 +1765,20 @@ export function populate(data: MapData, net: Net, seed: number, areas: Areas): v
             ? choose(area > 500 ? [['plaza', 3], ['park', 3], ['service', 1.5]] : [['park', 2], ['service', 2], ['plaza', 1]])
             : choose(area > 400 ? [['park', 4], ['patio', 2], ['service', 1.2], ['plaza', 0.8]] : [['park', 3], ['patio', 1.5], ['service', 1.5]]);
         const D = (type: Prop['type'], p: Vec, rot: number, r: number, extra?: Partial<Prop>) => dress.push({ type, p, rot, r, walk: true, extra });
+        // Calle Vieja: the block centres are cobbled courtyards round a fountain (Session 6)
+        if (z === 'havana' && Wm > 9 && Hm > 9) {
+          addLot(poly, 'plaza', 'cobble');
+          if (Wm > 13 && Hm > 13) D('fountain', cen, 0, 3.4);
+          else D('tree', cen, 0, 1.4);
+          for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]] as const) {
+            const corner = L2(a * (Wm / 2 - 2.2), b * (Hm / 2 - 2.2));
+            D(rand() < 0.6 ? 'palm' : 'tree', corner, 0, 1.3);
+            if (rand() < 0.7) D('extra', L2(a * (Wm / 2 - 4.6), b * (Hm / 2 - 1.4)), ang, 0.9, { sp: 'planter' });
+          }
+          for (const b of [-1, 1]) if (rand() < 0.7) D('bench', L2(0, b * (Hm / 2 - 1.3)), ang, 1);
+          if (area > 260 && rand() < 0.7) D('patio_set', L2((rand() < 0.5 ? -1 : 1) * Wm * 0.25, (rand() - 0.5) * Hm * 0.3), rand() * 6, 1.3);
+          continue;
+        }
         const scatter = (n: number, fn: (p: Vec) => void, m = 2) => {
           for (let k = 0; k < n; k++) fn(L2((rand() - 0.5) * (Wm - 2 * m), (rand() - 0.5) * (Hm - 2 * m)));
         };
@@ -1950,11 +1993,19 @@ export function populate(data: MapData, net: Net, seed: number, areas: Areas): v
     // the terminal and hangars between the apron and the gate side
     const termY = H / 2 - 55;
     const term = rect(60, termY, 300, 50);
-    buildings.push({ id: `b${bid++}`, type: 'office', poly: round(term), floors: 3, name: 'Airport terminal', entrances: [{ edge: 0, t: 0.5, kind: 'front' }, { edge: 2, t: 0.3, kind: 'service' }, { edge: 2, t: 0.7, kind: 'service' }] });
+    buildings.push({ id: `b${bid++}`, type: 'office', poly: round(term), floors: 3, name: 'Airport terminal', roofSprite: 'edge_terminal_roof', entrances: [{ edge: 0, t: 0.5, kind: 'front' }, { edge: 2, t: 0.3, kind: 'service' }, { edge: 2, t: 0.7, kind: 'service' }] });
     // jet bridges from the terminal's airside face out over a strip of apron
     addLot(rect(60, termY - 25 - 12, 280, 24), 'generic', 'concrete', false);
     const out = mul(v, -sv);
     for (const x of [-60, -10, 40, 90, 140, 180]) prop('extra', at(x, termY - 25 - 11), Math.atan2(out[1], out[0]), { sp: 'jet_bridge' });
+    // airliners nosed in at four of the bridges (nose to the terminal); tugs, baggage trains, a fuel truck
+    const inward = Math.atan2(-out[1], -out[0]);
+    for (const x of [-60, 40, 90, 180]) {
+      prop('extra', at(x - 3, termY - 25 - 11 - 25), inward, { sp: 'airliner' });
+      if (rand() < 0.8) prop('extra', at(x + 14, termY - 25 - 11 - 24 + rand() * 6), inward + Math.PI / 2, { sp: 'baggage_train' });
+    }
+    prop('extra', at(140 + 10, termY - 25 - 11 - 28), inward + 0.4, { sp: 'airport_fuel_truck' });
+    for (let i = 0; i < 2; i++) prop('extra', at(-W / 2 + 101 + i * 62, termY - 5 - 22 - 20), inward, { sp: 'regional_jet' });
     for (let i = 0; i < 3; i++) {
       const h = rect(-W / 2 + 70 + i * 62, termY - 5, 52, 44);
       buildings.push({ id: `b${bid++}`, type: 'warehouse', poly: round(h), floors: 1, name: 'Hangar', entrances: [{ edge: 0, t: 0.5, kind: 'front' }, { edge: 2, t: 0.5, kind: 'service' }] });
@@ -2156,8 +2207,8 @@ export function populate(data: MapData, net: Net, seed: number, areas: Areas): v
     const made: Vec[] = [];
     let fuel = 2;
     for (const { p, t, n, port: inPort } of cands) {
-      if (made.length >= 9) break;
-      if (made.some((m) => dist(m, p) < 650)) continue;
+      if (made.length >= 13) break;
+      if (made.some((m) => dist(m, p) < 520)) continue;
       const Lm = inPort ? 60 : 40 + Math.floor(rand() * 4) * 5;
       const L2 = (u: number, v: number): Vec => add(add(p, mul(t, u)), mul(n, v));
       const R = (u0: number, v0: number, u1: number, v1: number) => clockwise([L2(u0, v0), L2(u1, v0), L2(u1, v1), L2(u0, v1)]);

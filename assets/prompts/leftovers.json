@@ -1,0 +1,105 @@
+{
+ "pack": "leftovers",
+ "notes": "World detail Session 6 (2026-12-13), Nano Banana 2.1: leftovers from Sessions 1-5.",
+ "assets": [
+  {
+   "id": "prop_cruise_ship",
+   "kind": "sprite",
+   "aspect": "9:16",
+   "prompt": "A large white cruise ship seen exactly from directly above, filling the image lengthwise: a long white hull with a pointed bow, many decks stepping up, a top deck with two blue swimming pools, a water slide, rows of sun loungers, a dark blue funnel near the back, lifeboats in rows along both sides, no names or logos. The front points straight up to the top of the image.",
+   "post": {
+    "rotate": 90,
+    "lengthMeters": 200
+   }
+  },
+  {
+   "id": "prop_airliner",
+   "kind": "sprite",
+   "aspect": "9:16",
+   "prompt": "A white twin-engine passenger airliner seen exactly from directly above, parked: long white fuselage, swept wings with an engine under each, a plain teal tail fin, no logos, no text. The front points straight up to the top of the image.",
+   "post": {
+    "rotate": 90,
+    "lengthMeters": 38
+   }
+  },
+  {
+   "id": "prop_regional_jet",
+   "kind": "sprite",
+   "aspect": "9:16",
+   "prompt": "A small white regional jet aircraft seen exactly from directly above, parked: slim fuselage, straight-swept wings, two engines mounted at the rear beside a T-tail, plain grey tail, no logos, no text. The front points straight up to the top of the image.",
+   "post": {
+    "rotate": 90,
+    "lengthMeters": 27
+   }
+  },
+  {
+   "id": "prop_baggage_train",
+   "kind": "sprite",
+   "aspect": "9:16",
+   "prompt": "An airport baggage tug pulling a train of three small baggage carts seen exactly from directly above: a small yellow tug at the front, three grey carts with suitcases and bags on them. The front points straight up to the top of the image.",
+   "post": {
+    "rotate": 90,
+    "lengthMeters": 14
+   }
+  },
+  {
+   "id": "prop_airport_fuel_truck",
+   "kind": "sprite",
+   "aspect": "9:16",
+   "prompt": "An airport refuelling truck seen exactly from directly above: a white cab and a long white cylindrical fuel tank body with a hose reel and ladders on top, yellow stripes along the sides, no text. The front points straight up to the top of the image.",
+   "post": {
+    "rotate": 90,
+    "lengthMeters": 11
+   }
+  },
+  {
+   "id": "edge_terminal_roof",
+   "kind": "strip",
+   "aspect": "16:9",
+   "prompt": "the roof of a modern airport terminal 50 m deep seen exactly from above: a long white membrane roof with gentle curved ribs running across its width, a strip of skylight glass along the middle, rows of small rooftop units near the back edge",
+   "stripW": 50,
+   "stripLen": 80,
+   "post": {
+    "bandPx": 512
+   }
+  },
+  {
+   "id": "prop_valet_stand",
+   "kind": "sprite",
+   "aspect": "1:1",
+   "prompt": "A hotel valet parking podium seen exactly from directly above: a small dark wooden podium with a key cabinet, a striped canvas umbrella partly covering it, a red carpet strip in front.",
+   "post": {
+    "widthMeters": 3
+   }
+  },
+  {
+   "id": "prop_roof_water_tank",
+   "kind": "sprite",
+   "aspect": "1:1",
+   "prompt": "An old rooftop water tank seen exactly from directly above: a round wooden tank with a conical shingled lid and a small hatch, on a steel stand with its legs visible at the sides.",
+   "post": {
+    "widthMeters": 4
+   }
+  },
+  {
+   "id": "prop_roof_dish",
+   "kind": "sprite",
+   "aspect": "1:1",
+   "prompt": "A satellite dish on a roof seen exactly from directly above: a round white dish tilted up, its arm and receiver visible, a small mounting base.",
+   "post": {
+    "widthMeters": 1.5
+   }
+  },
+  {
+   "id": "edge_hedge_flower",
+   "kind": "strip",
+   "aspect": "16:9",
+   "prompt": "an informal flowering bougainvillea hedge 1.3 m wide: dense green leaves with red, orange and white flowers spilling over, seen from directly above",
+   "stripW": 1.3,
+   "stripLen": 8,
+   "post": {
+    "bandPx": 128
+   }
+  }
+ ]
+}

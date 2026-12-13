@@ -1,47 +1,47 @@
 {
  "frames": {
-  "hero_clinic": {
+  "prop_airliner": {
    "frame": {
     "x": 2,
     "y": 2,
-    "w": 1055,
-    "h": 751
+    "w": 1056,
+    "h": 752
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 1055,
-    "h": 751
+    "w": 1056,
+    "h": 752
    },
    "sourceSize": {
-    "w": 1055,
-    "h": 751
+    "w": 1056,
+    "h": 752
    },
    "anchor": {
     "x": 0.5,
     "y": 0.5
    }
   },
-  "hero_mall": {
+  "hero_clinic": {
    "frame": {
     "x": 2,
-    "y": 757,
-    "w": 1042,
-    "h": 746
+    "y": 758,
+    "w": 1055,
+    "h": 751
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 1042,
-    "h": 746
+    "w": 1055,
+    "h": 751
    },
    "sourceSize": {
-    "w": 1042,
-    "h": 746
+    "w": 1055,
+    "h": 751
    },
    "anchor": {
     "x": 0.5,

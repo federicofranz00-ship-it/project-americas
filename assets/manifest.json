@@ -12948,9 +12948,21 @@
             356,
             128
           ]
+        },
+        {
+          "n": 2,
+          "raw": "edge_hedge_flower_1.jpg",
+          "files": {
+            "main": "variants/edge_hedge_flower/v2.png",
+            "tiled": "variants/edge_hedge_flower/v2_tiled.png"
+          },
+          "size": [
+            315,
+            128
+          ]
         }
       ],
-      "chosen": 1,
+      "chosen": 2,
       "published": {
         "main": "sprites/edge_hedge_flower.png"
       }
@@ -16200,6 +16212,196 @@
       "chosen": 1,
       "published": {
         "main": "sprites/tex_citrus_rows.png"
+      }
+    },
+    "edge_terminal_roof": {
+      "pack": "leftovers",
+      "kind": "strip",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "edge_terminal_roof_2.jpg",
+          "files": {
+            "main": "variants/edge_terminal_roof/v1.png",
+            "tiled": "variants/edge_terminal_roof/v1_tiled.png"
+          },
+          "size": [
+            1129,
+            512
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/edge_terminal_roof.png"
+      }
+    },
+    "prop_airliner": {
+      "pack": "leftovers",
+      "kind": "sprite",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "prop_airliner_2.jpg",
+          "files": {
+            "main": "variants/prop_airliner/v1.png"
+          },
+          "size": [
+            1056,
+            752
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/prop_airliner.png"
+      }
+    },
+    "prop_airport_fuel_truck": {
+      "pack": "leftovers",
+      "kind": "sprite",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "prop_airport_fuel_truck_1.jpg",
+          "files": {
+            "main": "variants/prop_airport_fuel_truck/v1.png"
+          },
+          "size": [
+            704,
+            239
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/prop_airport_fuel_truck.png"
+      }
+    },
+    "prop_baggage_train": {
+      "pack": "leftovers",
+      "kind": "sprite",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "prop_baggage_train_2.jpg",
+          "files": {
+            "main": "variants/prop_baggage_train/v1.png"
+          },
+          "size": [
+            896,
+            144
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/prop_baggage_train.png"
+      }
+    },
+    "prop_cruise_ship": {
+      "pack": "leftovers",
+      "kind": "sprite",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "prop_cruise_ship_1.jpg",
+          "files": {
+            "main": "variants/prop_cruise_ship/v1.png"
+          },
+          "size": [
+            1281,
+            308
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/prop_cruise_ship.png"
+      }
+    },
+    "prop_regional_jet": {
+      "pack": "leftovers",
+      "kind": "sprite",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "prop_regional_jet_2.jpg",
+          "files": {
+            "main": "variants/prop_regional_jet/v1.png"
+          },
+          "size": [
+            1055,
+            746
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/prop_regional_jet.png"
+      }
+    },
+    "prop_roof_dish": {
+      "pack": "leftovers",
+      "kind": "sprite",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "prop_roof_dish_2.jpg",
+          "files": {
+            "main": "variants/prop_roof_dish/v1.png"
+          },
+          "size": [
+            96,
+            125
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/prop_roof_dish.png"
+      }
+    },
+    "prop_roof_water_tank": {
+      "pack": "leftovers",
+      "kind": "sprite",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "prop_roof_water_tank_1.jpg",
+          "files": {
+            "main": "variants/prop_roof_water_tank/v1.png"
+          },
+          "size": [
+            256,
+            255
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/prop_roof_water_tank.png"
+      }
+    },
+    "prop_valet_stand": {
+      "pack": "leftovers",
+      "kind": "sprite",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "prop_valet_stand_1.jpg",
+          "files": {
+            "main": "variants/prop_valet_stand/v1.png"
+          },
+          "size": [
+            192,
+            202
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/prop_valet_stand.png"
       }
     }
   }

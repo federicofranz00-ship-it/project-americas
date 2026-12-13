@@ -1,119 +1,119 @@
 {
  "frames": {
-  "prop_volleyball": {
+  "prop_barn_roof": {
    "frame": {
     "x": 2,
     "y": 2,
-    "w": 1024,
-    "h": 560
+    "w": 1084,
+    "h": 665
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 1024,
-    "h": 560
+    "w": 1084,
+    "h": 665
    },
    "sourceSize": {
-    "w": 1024,
-    "h": 560
+    "w": 1084,
+    "h": 665
    },
    "anchor": {
     "x": 0.5,
     "y": 0.5
    }
   },
-  "prop_motel_roof": {
+  "hero_nightclub_1": {
    "frame": {
     "x": 2,
-    "y": 566,
-    "w": 1297,
-    "h": 546
+    "y": 671,
+    "w": 996,
+    "h": 656
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 1297,
-    "h": 546
+    "w": 996,
+    "h": 656
    },
    "sourceSize": {
-    "w": 1297,
-    "h": 546
+    "w": 996,
+    "h": 656
    },
    "anchor": {
     "x": 0.5,
     "y": 0.5
    }
   },
-  "prop_crane": {
+  "prop_tank": {
    "frame": {
-    "x": 2,
-    "y": 1116,
-    "w": 2000,
-    "h": 523
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 2000,
-    "h": 523
-   },
-   "sourceSize": {
-    "w": 2000,
-    "h": 523
-   },
-   "anchor": {
-    "x": 0.5,
-    "y": 0.5
-   }
-  },
-  "prop_rest_pavilion": {
-   "frame": {
-    "x": 1030,
+    "x": 1090,
     "y": 2,
-    "w": 896,
-    "h": 521
+    "w": 640,
+    "h": 640
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 896,
-    "h": 521
+    "w": 640,
+    "h": 640
    },
    "sourceSize": {
-    "w": 896,
-    "h": 521
+    "w": 640,
+    "h": 640
    },
    "anchor": {
     "x": 0.5,
     "y": 0.5
    }
   },
-  "prop_swamp_shack": {
+  "veg_oak": {
    "frame": {
-    "x": 1303,
-    "y": 566,
-    "w": 512,
-    "h": 491
+    "x": 1002,
+    "y": 671,
+    "w": 640,
+    "h": 612
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 512,
-    "h": 491
+    "w": 640,
+    "h": 612
    },
    "sourceSize": {
-    "w": 512,
-    "h": 491
+    "w": 640,
+    "h": 612
+   },
+   "anchor": {
+    "x": 0.5,
+    "y": 0.5
+   }
+  },
+  "hero_cruise_terminal": {
+   "frame": {
+    "x": 2,
+    "y": 1331,
+    "w": 1244,
+    "h": 598
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 1244,
+    "h": 598
+   },
+   "sourceSize": {
+    "w": 1244,
+    "h": 598
    },
    "anchor": {
     "x": 0.5,

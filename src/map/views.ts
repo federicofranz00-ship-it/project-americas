@@ -66,17 +66,21 @@ export function buildingView(b: Building, art: MapArt): Container {
   const cast = mat === 'metal' ? METAL_TINT[Math.floor(rand() * METAL_TINT.length)] : mat === 'glass' ? 0xffffff : FLAT_TINT[Math.floor(rand() * FLAT_TINT.length)];
   const tex = art.texture(`tex_roof_${mat}`);
   const base = mat === 'pastel' ? PASTEL[Math.floor(rand() * PASTEL.length)] : mat === 'terracotta' ? TILE_TINT[Math.floor(rand() * TILE_TINT.length)] : cast;
-  const roofSprite = b.roofSprite ? art.sprite(b.roofSprite) : undefined;
+  // (a roof strip, edge_*, repeats along the building instead of stretching: the airport terminal)
+  const roofSprite = b.roofSprite ? (b.roofSprite.startsWith('edge_') ? art.texture(b.roofSprite) : art.sprite(b.roofSprite)) : undefined;
 
   if (roofSprite) {
     const f = frame(b.poly);
-    const s = new Sprite(roofSprite);
-    s.anchor.set(0.5);
-    s.position.set(f.c[0], f.c[1]);
-    s.rotation = Math.atan2(f.ax[1], f.ax[0]);
-    s.width = f.w;
-    s.height = f.h;
-    view.addChild(s);
+    const n = b.roofSprite!.startsWith('edge_') ? Math.max(1, Math.round(f.w / f.h / (roofSprite.width / roofSprite.height))) : 1;
+    for (let i = 0; i < n; i++) {
+      const s = new Sprite(roofSprite);
+      s.anchor.set(0.5);
+      s.position.set(...add(f.c, mul(f.ax, ((i + 0.5) / n - 0.5) * f.w)));
+      s.rotation = Math.atan2(f.ax[1], f.ax[0]);
+      s.width = f.w / n + 0.05;
+      s.height = f.h;
+      view.addChild(s);
+    }
   } else {
     g.poly(flat);
     if (tex) {
@@ -217,8 +221,8 @@ function roofDetails(g: Graphics, view: Container, b: Building, mat: RoofMateria
       return;
     }
   };
-  if (mat !== 'glass' && b.floors >= 3 && b.floors <= 14 && b.type !== 'house') put('prop_water_tank', 3, f.w > 12 && f.h > 10 ? 0.28 : 0, 3);
-  if (mat !== 'glass') put('prop_dish', 1.2, b.type === 'house' ? 0.12 : 0.35, 1.6);
+  if (mat !== 'glass' && b.floors >= 3 && b.floors <= 14 && b.type !== 'house') put('prop_roof_water_tank', 3, f.w > 12 && f.h > 10 ? 0.28 : 0, 3);
+  if (mat !== 'glass') put('prop_roof_dish', 1.2, b.type === 'house' ? 0.12 : 0.35, 1.6);
 }
 
 /** Tile colours: classic orange clay, brown, red, weathered grey concrete tile, sand. */
@@ -384,8 +388,8 @@ const EXTRA: Record<string, [string, number, number, boolean]> = {
   newsbox: ['prop_newsbox', 0.6, Z.GROUND_PROP, true],
   bollard: ['prop_bollard', 0.4, Z.GROUND_PROP, true],
   trailer: ['prop_trailer', 13.6, Z.CAR, true],
-  water_tank: ['prop_water_tank', 3, Z.CANOPY, true],
-  dish: ['prop_dish', 1.2, Z.CANOPY, true],
+  water_tank: ['prop_roof_water_tank', 3, Z.CANOPY, true],
+  dish: ['prop_roof_dish', 1.2, Z.CANOPY, true],
   towel: ['prop_towel', 1.8, Z.GROUND_PROP, false],
   volleyball: ['prop_volleyball', 16, Z.GROUND_PROP - 1, false],
   beach_kiosk: ['prop_beach_kiosk', 4.5, Z.CANOPY, true],
@@ -445,6 +449,13 @@ const EXTRA: Record<string, [string, number, number, boolean]> = {
   junk_pile: ['prop_junk_pile', 12, Z.CAR, true],
   radio_tower: ['prop_radio_tower', 12, Z.TREE, true],
   rest_pavilion: ['prop_rest_pavilion', 14, Z.CANOPY, true],
+  // leftovers (Session 6)
+  cruise_ship: ['prop_cruise_ship', 200, Z.CANOPY, true],
+  airliner: ['prop_airliner', 38, Z.CANOPY, true],
+  regional_jet: ['prop_regional_jet', 27, Z.CANOPY, true],
+  baggage_train: ['prop_baggage_train', 14, Z.CAR, true],
+  airport_fuel_truck: ['prop_airport_fuel_truck', 11, Z.CAR, true],
+  valet_stand: ['prop_valet_stand', 3, Z.GROUND_PROP, true],
   raised_beds: ['prop_raised_beds', 3, Z.GROUND_PROP, true],
   hammock: ['prop_hammock', 3.5, Z.GROUND_PROP, true],
   kayak_rack: ['prop_kayak_rack', 3.5, Z.GROUND_PROP, true],

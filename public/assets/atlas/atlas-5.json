@@ -1,71 +1,47 @@
 {
  "frames": {
-  "hero_bank": {
+  "prop_regional_jet": {
    "frame": {
     "x": 2,
     "y": 2,
-    "w": 1039,
-    "h": 733
+    "w": 1055,
+    "h": 746
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 1039,
-    "h": 733
+    "w": 1055,
+    "h": 746
    },
    "sourceSize": {
-    "w": 1039,
-    "h": 733
+    "w": 1055,
+    "h": 746
    },
    "anchor": {
     "x": 0.5,
     "y": 0.5
    }
   },
-  "hero_church": {
+  "hero_mall": {
    "frame": {
     "x": 2,
-    "y": 739,
-    "w": 1125,
-    "h": 726
+    "y": 752,
+    "w": 1042,
+    "h": 746
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 1125,
-    "h": 726
+    "w": 1042,
+    "h": 746
    },
    "sourceSize": {
-    "w": 1125,
-    "h": 726
-   },
-   "anchor": {
-    "x": 0.5,
-    "y": 0.5
-   }
-  },
-  "hero_police_station": {
-   "frame": {
-    "x": 1045,
-    "y": 2,
-    "w": 992,
-    "h": 723
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 992,
-    "h": 723
-   },
-   "sourceSize": {
-    "w": 992,
-    "h": 723
+    "w": 1042,
+    "h": 746
    },
    "anchor": {
     "x": 0.5,
