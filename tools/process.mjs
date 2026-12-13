@@ -340,6 +340,53 @@ async function processTexture(asset, raw) {
   return { files: { main: buf, tiled: preview }, size: [size, size] };
 }
 
+/**
+ * A strip (hedge, wall, fence, curb...) painted across a wide image on magenta: keyed, cropped to
+ * the band of rows the strip covers, the ragged ends trimmed, and the two ends cross-faded so it
+ * repeats along a line. Stored with its band ~`post.bandPx` tall (default 96 px); the renderer
+ * stretches the band across the strip's width and repeats it every (width x aspect) meters.
+ */
+async function processStrip(asset, raw) {
+  const img = chromaKey(await loadRGBA(raw));
+  const { data, w, h } = img;
+  // rows that are mostly covered
+  const cover = new Float32Array(h);
+  for (let y = 0; y < h; y++) {
+    let n = 0;
+    for (let x = 0; x < w; x++) if (data[(y * w + x) * 4 + 3] > 64) n++;
+    cover[y] = n / w;
+  }
+  const peak = Math.max(...cover);
+  if (peak < 0.2) throw new Error('strip: no band found');
+  let y0 = cover.indexOf(peak), y1 = y0;
+  while (y0 > 0 && cover[y0 - 1] > peak * 0.12) y0--;
+  while (y1 < h - 1 && cover[y1 + 1] > peak * 0.12) y1++;
+  // columns: drop the first and last 3% (models often fade or cap the ends)
+  const x0 = Math.round(w * 0.03), x1 = Math.round(w * 0.97);
+  const band = { x: x0, y: y0, w: x1 - x0, h: y1 - y0 + 1 };
+  const bh = asset.post?.bandPx ?? 96;
+  const outW = Math.round((band.w * bh) / band.h);
+  let buf = await toSharp(img).extract({ left: band.x, top: band.y, width: band.w, height: band.h }).resize(outW, bh, { fit: 'fill', kernel: 'lanczos3' }).raw().toBuffer();
+  // cross-fade the last k columns into the first k, then drop them: the ends meet seamlessly
+  const k = Math.round(outW * 0.15), W2 = outW - k;
+  const out = Buffer.alloc(W2 * bh * 4);
+  for (let y = 0; y < bh; y++)
+    for (let x = 0; x < W2; x++) {
+      const i = (y * outW + x) * 4, o = (y * W2 + x) * 4;
+      if (x >= k) for (let c = 0; c < 4; c++) out[o + c] = buf[i + c];
+      else {
+        const j = (y * outW + W2 + x) * 4, a = x / k;
+        for (let c = 0; c < 4; c++) out[o + c] = Math.round(buf[i + c] * a + buf[j + c] * (1 - a));
+      }
+    }
+  const main = await sharp(out, { raw: { width: W2, height: bh, channels: 4 } }).png().toBuffer();
+  const preview = await sharp({ create: { width: W2 * 2, height: bh, channels: 4, background: '#5a7a40' } })
+    .composite([{ input: main, left: 0, top: 0 }, { input: main, left: W2, top: 0 }])
+    .png()
+    .toBuffer();
+  return { files: { main, tiled: preview }, size: [W2, bh] };
+}
+
 async function sizeOf(buf) {
   const m = await sharp(buf).metadata();
   return [m.width, m.height];
@@ -371,6 +418,7 @@ async function add(packName, id, raws) {
       const res =
         asset.post?.slice ? await processSliced(asset, raw)
         : asset.kind === 'texture' ? await processTexture(asset, raw)
+        : asset.kind === 'strip' ? await processStrip(asset, raw)
         : await processSprite(asset, raw);
       for (const [key, buf] of Object.entries(res.files)) {
         const name = key === 'main' ? `v${n}.png` : `v${n}_${key}.png`;

@@ -224,7 +224,12 @@ const RADIUS: Partial<Record<Prop['type'], number>> = {
 
 const BOXED = new Set<Prop['type']>(['bench', 'gas_pump', 'bus_stop', 'container', 'lifeguard_tower', 'road_closed', 'dumpster', 'food_truck', 'tractor', 'forklift', 'crates', 'pallets', 'shed', 'bike_rack']);
 /** Extras that stand in the way: [w, h] box, or a radius. */
-const EXTRA_SOLID: Record<string, [number, number] | number> = { trailer: [13.6, 2.6], newsbox: [0.6, 0.45], bollard: 0.2, tree_grate: 0.25, beach_kiosk: 2.1, beach_shower: 0.15 };
+const EXTRA_SOLID: Record<string, [number, number] | number> = {
+  trailer: [13.6, 2.6], newsbox: [0.6, 0.45], bollard: 0.2, tree_grate: 0.25, beach_kiosk: 2.1, beach_shower: 0.15,
+  // yard pieces: boxes are [image width, image height] before the prop's rotation
+  outdoor_kitchen: [2.8, 1.6], fire_pit: 0.7, playset: [3.6, 2.6], raised_beds: [2.8, 2.2], kayak_rack: [3.4, 0.9], cabana: [2.8, 2.8],
+  potted_palm: 0.45, pot_cluster: 0.6, birdbath: 0.3, ac_pair: [1.6, 0.8], golf_cart: [1.2, 2.4], pier_stucco: 0.32, pier_coral: 0.32, pool_equip: [1.4, 0.9],
+};
 const hasCollider = (p: Prop) => !!RADIUS[p.type] || BOXED.has(p.type) || (p.type === 'extra' && !!EXTRA_SOLID[p.sp ?? '']);
 
 function addPropCollider(game: Game, p: Prop): Body | null {

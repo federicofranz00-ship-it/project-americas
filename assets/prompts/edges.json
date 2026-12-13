@@ -1,0 +1,192 @@
+{
+ "pack": "edges",
+ "notes": "World detail Session 1 edge strips and caps (2026-12-12), Nano Banana 2.1.",
+ "assets": [
+  {
+   "id": "edge_hedge_box",
+   "kind": "strip",
+   "aspect": "16:9",
+   "prompt": "a clipped dense boxwood-style hedge with a flat top, rich green, slightly irregular leafy edges",
+   "stripW": 1,
+   "stripLen": 8,
+   "post": {
+    "bandPx": 128
+   }
+  },
+  {
+   "id": "edge_hedge_ficus",
+   "kind": "strip",
+   "aspect": "16:9",
+   "prompt": "a tall clipped ficus privacy hedge, glossy dark green small leaves, flat top",
+   "stripW": 1.4,
+   "stripLen": 8,
+   "post": {
+    "bandPx": 128
+   }
+  },
+  {
+   "id": "edge_hedge_flower",
+   "kind": "strip",
+   "aspect": "16:9",
+   "prompt": "an informal flowering bougainvillea hedge, green leaves with magenta and orange flowers spilling over",
+   "stripW": 1.3,
+   "stripLen": 8,
+   "post": {
+    "bandPx": 128
+   }
+  },
+  {
+   "id": "edge_wall_stucco",
+   "kind": "strip",
+   "aspect": "16:9",
+   "prompt": "the flat top of a low near-white stucco garden wall with a slightly wider smooth concrete cap",
+   "stripW": 0.35,
+   "stripLen": 8,
+   "post": {
+    "bandPx": 64
+   }
+  },
+  {
+   "id": "edge_wall_coral",
+   "kind": "strip",
+   "aspect": "16:9",
+   "prompt": "the top of a rough coral-stone garden wall with flat cap stones",
+   "stripW": 0.45,
+   "stripLen": 8,
+   "post": {
+    "bandPx": 64
+   }
+  },
+  {
+   "id": "edge_fence_wood",
+   "kind": "strip",
+   "aspect": "16:9",
+   "prompt": "a privacy fence of vertical cedar boards seen from directly above, only the top edges of the boards and the top rail visible",
+   "stripW": 0.15,
+   "stripLen": 8,
+   "post": {
+    "bandPx": 32
+   }
+  },
+  {
+   "id": "edge_fence_alu",
+   "kind": "strip",
+   "aspect": "16:9",
+   "prompt": "a black aluminium pool safety fence seen from directly above, a thin top rail with picket tops",
+   "stripW": 0.08,
+   "stripLen": 8,
+   "post": {
+    "bandPx": 32
+   }
+  },
+  {
+   "id": "edge_chainlink",
+   "kind": "strip",
+   "aspect": "16:9",
+   "prompt": "a galvanised chain-link fence seen from directly above, a thin top rail with a faint mesh line",
+   "stripW": 0.06,
+   "stripLen": 8,
+   "post": {
+    "bandPx": 32
+   }
+  },
+  {
+   "id": "edge_curb",
+   "kind": "strip",
+   "aspect": "16:9",
+   "prompt": "a light grey concrete street curb with a gutter: the narrow curb top and the slightly darker sloped gutter",
+   "stripW": 0.6,
+   "stripLen": 8,
+   "post": {
+    "bandPx": 64
+   }
+  },
+  {
+   "id": "edge_coping",
+   "kind": "strip",
+   "aspect": "16:9",
+   "prompt": "travertine bullnose pool coping stones 30 cm wide in a row with thin grout joints",
+   "stripW": 0.3,
+   "stripLen": 6,
+   "post": {
+    "bandPx": 64
+   }
+  },
+  {
+   "id": "edge_edging",
+   "kind": "strip",
+   "aspect": "16:9",
+   "prompt": "garden bed edging of red clay bricks laid end to end",
+   "stripW": 0.12,
+   "stripLen": 6,
+   "post": {
+    "bandPx": 32
+   }
+  },
+  {
+   "id": "edge_bed_strip",
+   "kind": "strip",
+   "aspect": "16:9",
+   "prompt": "a narrow planted border: dark mulch with clipped shrubs and small flowering plants",
+   "stripW": 1,
+   "stripLen": 8,
+   "post": {
+    "bandPx": 128
+   }
+  },
+  {
+   "id": "cap_pier_stucco",
+   "kind": "sprite",
+   "aspect": "1:1",
+   "prompt": "A square white stucco gate pier 0.6 m wide with a pyramid-shaped concrete cap, seen from directly above.",
+   "post": {
+    "widthMeters": 0.6
+   }
+  },
+  {
+   "id": "cap_pier_coral",
+   "kind": "sprite",
+   "aspect": "1:1",
+   "prompt": "A square coral-stone gate pier 0.6 m wide with a flat cap stone, seen from directly above.",
+   "post": {
+    "widthMeters": 0.6
+   }
+  },
+  {
+   "id": "cap_hedge_end",
+   "kind": "sprite",
+   "aspect": "1:1",
+   "prompt": "The rounded end of a clipped dense green hedge 1.2 m wide, seen from directly above, the hedge cut off straight on one side.",
+   "post": {
+    "widthMeters": 1.2
+   }
+  },
+  {
+   "id": "cap_gate_drive",
+   "kind": "sprite",
+   "aspect": "1:1",
+   "prompt": "A closed black wrought-iron double driveway gate 4 m wide seen from directly above: only the thin top rail and the tops of the bars visible as a long thin line with small decorative finials, centred horizontally.",
+   "post": {
+    "widthMeters": 4
+   }
+  },
+  {
+   "id": "cap_gate_walk",
+   "kind": "sprite",
+   "aspect": "1:1",
+   "prompt": "A closed black wrought-iron pedestrian gate 1.2 m wide seen from directly above: only the thin top rail and bar tops visible, centred horizontally.",
+   "post": {
+    "widthMeters": 1.2
+   }
+  },
+  {
+   "id": "cap_post_wood",
+   "kind": "sprite",
+   "aspect": "1:1",
+   "prompt": "A square wooden fence post top 12 cm wide, weathered cedar, seen from directly above.",
+   "post": {
+    "widthMeters": 0.12
+   }
+  }
+ ]
+}

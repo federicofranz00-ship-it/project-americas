@@ -1,4 +1,4 @@
-import type { Building, Control, MapData, MapNode, Prop, Road, Vec, Wall } from './types';
+import type { Building, Control, Edge, MapData, MapNode, Prop, Road, Vec, Wall } from './types';
 import { worldParts } from './shape';
 import { EMBANK_AT, LevelIndex, RAIL_AT, SegHash, type Elevation } from './levels';
 import { waterEdges, waterTest, type Shoreline } from './water';
@@ -22,7 +22,6 @@ import {
   sub,
   wrapAngle,
   polyArea,
-  centroid,
 } from './geom';
 
 /**
@@ -52,6 +51,11 @@ export interface Shape {
   pts: Vec[];
   /** Drawn on the elevated deck plane (above ground-level cars and people). */
   deck?: boolean;
+  /**
+   * A strip texture laid along a line: [origin x, origin y, tangent x, tangent y, width m, distance
+   * along the line at the origin m]. The texture's height spans the width; it repeats along.
+   */
+  uv?: [number, number, number, number, number, number];
 }
 
 export interface RoadGeom {
@@ -167,10 +171,10 @@ export function roadWidth(r: Road): number {
   return (r.lanesF + r.lanesB) * r.laneWidth + (r.median ?? 0);
 }
 
-/** Radius of the round turnaround at a dead end of this street (0: none, e.g. alleys, highways, wide roads). */
+/** Radius of the round turnaround at a dead end of this street (0: none, e.g. alleys, highways, very wide roads). */
 export function capRadius(r: Road): number {
   const hw = roadWidth(r) / 2;
-  return r.kind === 'highway' || r.kind === 'alley' || hw > 6.5 ? 0 : hw + 2.5;
+  return r.kind === 'highway' || r.kind === 'alley' || hw > 9.5 ? 0 : hw + 2.5;
 }
 
 function disc(c: Vec, r: number): Vec[] {
@@ -252,17 +256,15 @@ export function buildMap(data: MapData): MapGeometry {
     // small water lots are swimming pools
     // small water lots are swimming pools; the rest of the inland water is darker than the sea
     const mat = lot.kind === 'water' ? (Math.abs(polyArea(lot.poly)) < 400 ? 'pool' : 'lake') : lot.surface;
-    if (mat === 'pool') {
-      // stone coping around the pool
-      const c = centroid(lot.poly);
-      shapes.push({ layer: LAYER.LOT, mat: 'sidewalk', pts: lot.poly.map((p) => add(p, mul(norm(sub(p, c)), 0.85))) });
-    }
     // curb cuts: a drive or a car park's mouth paved across the sidewalk, over the kerb
     for (const pts of tiled(lot.poly)) shapes.push({ layer: lot.kind === 'apron' ? LAYER.CURB : LAYER.LOT, mat, pts });
+    // stone coping round a pool, straddling its edge
+    if (mat === 'pool') stripShapes([...lot.poly, lot.poly[0]], 'e_coping', 0.5, LAYER.LOT, shapes);
   }
   for (const lot of data.lots) if (lot.kind === 'parking') shapes.push(...parkingStalls(lot.poly));
   for (const lot of data.lots) if (lot.kind === 'runway') shapes.push(...runwayPaint(lot.poly));
-  for (const w of data.walls ?? []) wallShapes(w.pts, w.kind, shapes);
+  for (const e of data.edges ?? []) edgeShapes(e, shapes);
+  for (const w of data.walls ?? []) wallShapes(w.pts, w.kind, shapes, w.style);
 
   const lvl = (id: string) => nodeById.get(id)?.level ?? 0;
   const deckSink = (s: Shape) => shapes.push({ ...s, deck: true });
@@ -345,8 +347,62 @@ function deckEdges(rg: RoadGeom, sa: number, sb: number, shapes: Shape[]): void 
   shapes.push({ layer: LAYER.SHADOW, mat: 'shadow', pts: line.strip(-hw - 0.5, hw + 0.5, s0, s1, 3).map(([x, y]) => [x + DECK_SHADOW, y + DECK_SHADOW] as Vec) });
 }
 
-function wallShapes(pts: Vec[], kind: Wall['kind'], shapes: Shape[]): void {
+/**
+ * A strip texture along a polyline: one quad per segment, each carrying its texture frame so the
+ * pattern runs on round corners without a jump. Segments overlap by half the width at the joints.
+ */
+export function stripShapes(pts: Vec[], mat: string, w: number, layer: number, shapes: Shape[]): void {
+  let s = 0;
+  for (let i = 0; i + 1 < pts.length; i++) {
+    const a = pts[i], b = pts[i + 1];
+    const len = dist(a, b);
+    if (len < 0.01) continue;
+    const t: Vec = [(b[0] - a[0]) / len, (b[1] - a[1]) / len];
+    const n = right(t);
+    const e0 = i > 0 ? w / 2 : 0, e1 = i + 2 < pts.length ? w / 2 : 0;
+    const a2 = add(a, mul(t, -e0)), b2 = add(b, mul(t, e1));
+    shapes.push({
+      layer,
+      mat,
+      pts: [add(a2, mul(n, -w / 2)), add(b2, mul(n, -w / 2)), add(b2, mul(n, w / 2)), add(a2, mul(n, w / 2))],
+      uv: [a[0], a[1], t[0], t[1], w, s],
+    });
+    s += len;
+  }
+}
+
+const EDGE: Record<Edge['kind'], [string, number]> = { coping: ['e_coping', 0.5], bed: ['e_bed', 1], edging: ['e_edging', 0.14], curb: ['e_curb', 0.6] };
+
+function edgeShapes(e: Edge, shapes: Shape[]): void {
+  const [mat, w] = EDGE[e.kind];
+  stripShapes(e.closed ? [...e.pts, e.pts[0]] : e.pts, mat, e.w ?? w, LAYER.CURB, shapes);
+}
+
+/** Wall looks: [strip material, drawn width m]. */
+const WALL_LOOK: Record<string, [string, number]> = {
+  hedge: ['s_hedge_box', 1.1],
+  'hedge:box': ['s_hedge_box', 1.1],
+  'hedge:ficus': ['s_hedge_ficus', 1.4],
+  'hedge:flower': ['s_hedge_flower', 1.3],
+  wall: ['s_wall_stucco', 0.4],
+  'wall:stucco': ['s_wall_stucco', 0.4],
+  'wall:peach': ['s_wall_peach', 0.4],
+  'wall:mint': ['s_wall_mint', 0.4],
+  'wall:sky': ['s_wall_sky', 0.4],
+  'wall:coral': ['s_wall_coral', 0.5],
+  fence: ['s_fence_wood', 0.22],
+  'fence:wood': ['s_fence_wood', 0.22],
+  'fence:pool': ['s_fence_pool', 0.12],
+  chainlink: ['s_chainlink', 0.1],
+};
+
+function wallShapes(pts: Vec[], kind: Wall['kind'], shapes: Shape[], style?: string): void {
   if (pts.length < 2) return;
+  const look = WALL_LOOK[style ? `${kind}:${style}` : kind] ?? WALL_LOOK[kind];
+  if (look) {
+    stripShapes(pts, look[0], look[1], LAYER.PAINT, shapes);
+    return;
+  }
   const line = new Polyline(pts);
   const w = kind === 'fence' ? 0.22 : kind === 'wall' ? 0.4 : kind === 'hedge' ? 1.1 : kind === 'chainlink' ? 0.12 : 0.6;
   if (kind === 'hedge') {
@@ -553,8 +609,17 @@ function roadShapes(rg: RoadGeom, nodes: Map<string, NodeGeom>, sink: (s: Shape)
   if (R > 0)
     for (const [deg, s] of [[degA, 0], [degB, L]] as const) {
       if (deg !== 1 || s < s0 - 0.5 || s > s1 + 0.5) continue;
-      const c = line.at(s).p;
-      if (disc(c, R + sw + 1).some((q) => wet!(q))) continue;
+      // by the water the bulb slides back up the street until it sits on land (the stub stays inside it)
+      const kMax = Math.sqrt(Math.max(0, R * R - hw * hw)) - 0.3;
+      let c: Vec | null = null;
+      for (let k = 0; k <= kMax; k += 0.75) {
+        const q = line.at(s === 0 ? Math.min(L, k) : Math.max(0, L - k)).p;
+        if (!disc(q, R + sw + 1).some((p) => wet!(p))) {
+          c = q;
+          break;
+        }
+      }
+      if (!c) continue;
       if (sw > 0) shapes.push({ layer: LAYER.SIDEWALK, mat: 'sidewalk', pts: disc(c, R + sw) });
       shapes.push({ layer: LAYER.CURB, mat: 'curb', pts: disc(c, R + 0.2) });
       shapes.push({ layer: LAYER.ROAD, mat: 'asphalt', pts: disc(c, R) });

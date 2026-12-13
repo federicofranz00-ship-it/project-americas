@@ -27,7 +27,7 @@ Raw files in assets/raw/edges/ (16:9 strips 1376x768, caps 1024x1024). Session 1
 |---|---|---|---|---|---|
 | edge_hedge_box | edges | NB2.1 | A | _2 | lighter green; _1 is a thinner band |
 | edge_hedge_ficus | edges | NB2.1 | A | _1 | dark glossy |
-| edge_hedge_flower | edges | NB2.1 | A | _2 | |
+| edge_hedge_flower | edges | NB2.1 | C | _2 | the chroma key ate the magenta flowers: redo on a green key or with NB3 |
 | edge_wall_stucco | edges | NB2.1 | A | _1 | near-white, tintable |
 | edge_wall_coral | edges | NB2.1 | A | _1 | _2's blocks are too big |
 | edge_fence_wood | edges | NB2.1 | B | _2 | _1 is just a dark rail |
@@ -43,3 +43,42 @@ Raw files in assets/raw/edges/ (16:9 strips 1376x768, caps 1024x1024). Session 1
 | cap_gate_drive | edges | NB2.1 | B | _2 | reads as a thin rail with end posts; may swap with gate_walk |
 | cap_gate_walk | edges | NB2.1 | B | _1 | same look as the drive gate |
 | cap_post_wood | edges | NB2.1 | B | _1 | cracked end grain, a bit chunky |
+
+## yard (Session 1, 2026-12-13)
+
+| id | pack | model | grade | pick | note |
+|---|---|---|---|---|---|
+| prop_pergola | yard | NB2.1 | A | _2 |  |
+| prop_cabana | yard | NB2.1 | A | _1 |  |
+| prop_outdoor_kitchen | yard | NB2.1 | A | _2 |  |
+| prop_hot_tub | yard | NB2.1 | A | _1 |  |
+| prop_fire_pit | yard | NB2.1 | A | _2 |  |
+| prop_lounger_pair | yard | NB2.1 | A | _2 |  |
+| prop_umbrella_patio | yard | NB2.1 | A | _1 |  |
+| prop_umbrella_patio_teal | yard | NB2.1 | A | _2 |  |
+| prop_shade_sail | yard | NB2.1 | A | _1 |  |
+| prop_outdoor_sofa | yard | NB2.1 | A | _1 |  |
+| prop_pool_equip | yard | NB2.1 | A | _1 |  |
+| prop_playset | yard | NB2.1 | B | _2 | small and busy from above |
+| prop_raised_beds | yard | NB2.1 | A | _1 |  |
+| prop_hammock | yard | NB2.1 | B | _2 | a thin strip |
+| prop_kayak_rack | yard | NB2.1 | A | _1 |  |
+| prop_potted_palm | yard | NB2.1 | A | _2 |  |
+| prop_pot_cluster | yard | NB2.1 | A | _1 |  |
+| prop_birdbath | yard | NB2.1 | A | _2 |  |
+| prop_koi_pond | yard | NB2.1 | A | _1 |  |
+| prop_golf_cart | yard | NB2.1 | B | _1 | reads a bit like a small SUV |
+| prop_ac_pair | yard | NB2.1 | A | _1 |  |
+| prop_sandbox | yard | NB2.1 | A | _2 |  |
+| prop_stepping_stone | yard | NB2.1 | A | _1 |  |
+| prop_stepping_stone_b | yard | NB2.1 | A | _1 |  |
+| veg_foxtail_palm | yard | NB2.1 | A | _1 |  |
+| veg_travelers_palm | yard | NB2.1 | A | _2 |  |
+| veg_frangipani | yard | NB2.1 | A | _1 |  |
+| veg_mango | yard | NB2.1 | A | _2 |  |
+| veg_citrus | yard | NB2.1 | A | _1 |  |
+| veg_bird_paradise | yard | NB2.1 | A | _1 |  |
+| veg_agave | yard | NB2.1 | A | _1 |  |
+| veg_fern | yard | NB2.1 | A | _1 |  |
+| veg_saw_palmetto | yard | NB2.1 | A | _2 |  |
+| veg_ornamental_grass | yard | NB2.1 | A | _1 |  |

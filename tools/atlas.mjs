@@ -23,7 +23,7 @@ const PAD = 2;
 const manifest = readManifest();
 const textureIds = new Set(
   Object.entries(manifest.assets)
-    .filter(([, e]) => e.kind === 'texture' || e.kind === 'reference' || e.kind === 'icon')
+    .filter(([, e]) => e.kind === 'texture' || e.kind === 'strip' || e.kind === 'reference' || e.kind === 'icon')
     .map(([id]) => id),
 );
 

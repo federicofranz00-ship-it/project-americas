@@ -1,0 +1,312 @@
+{
+ "pack": "yard",
+ "notes": "World detail Session 1 yard props and plants (2026-12-13), Nano Banana 2.1.",
+ "assets": [
+  {
+   "id": "prop_pergola",
+   "kind": "sprite",
+   "aspect": "1:1",
+   "prompt": "A white wooden pergola seen exactly from directly above: flat slatted roof beams partly covered by a green flowering vine, a teak outdoor dining table with 6 chairs visible through the gaps between the slats. 4 m by 3 m.",
+   "post": {
+    "widthMeters": 4
+   }
+  },
+  {
+   "id": "prop_cabana",
+   "kind": "sprite",
+   "aspect": "1:1",
+   "prompt": "A poolside cabana seen exactly from directly above: a square cream canvas peaked roof with four seams meeting at the centre, tied-back curtains at the corners, the edge of a white cushioned daybed showing at the front. 3 m by 3 m.",
+   "post": {
+    "widthMeters": 3
+   }
+  },
+  {
+   "id": "prop_outdoor_kitchen",
+   "kind": "sprite",
+   "aspect": "16:9",
+   "prompt": "An L-shaped outdoor kitchen island seen exactly from directly above: a pale stone counter with a stainless steel gas grill, a small sink, a cutting board, and two round bar stools on the outer side. 3 m by 2 m.",
+   "post": {
+    "widthMeters": 3
+   }
+  },
+  {
+   "id": "prop_hot_tub",
+   "kind": "sprite",
+   "aspect": "1:1",
+   "prompt": "A round in-ground spa hot tub seen exactly from directly above: turquoise bubbling water with white foam swirls, a smooth travertine stone rim, two small steps on one side. 2.4 m across.",
+   "post": {
+    "widthMeters": 2.4
+   }
+  },
+  {
+   "id": "prop_fire_pit",
+   "kind": "sprite",
+   "aspect": "1:1",
+   "prompt": "An outdoor fire pit area seen exactly from directly above: a round stone fire pit with ash and charred logs in the middle, four cushioned teak lounge chairs evenly around it, on a circle of stone pavers. 4 m across.",
+   "post": {
+    "widthMeters": 4
+   }
+  },
+  {
+   "id": "prop_lounger_pair",
+   "kind": "sprite",
+   "aspect": "1:1",
+   "prompt": "Two white sun loungers side by side seen exactly from directly above, each with a teal cushion and a folded white towel, a small round side table between them. The loungers point up. 2 m by 2 m.",
+   "post": {
+    "widthMeters": 2
+   }
+  },
+  {
+   "id": "prop_umbrella_patio",
+   "kind": "sprite",
+   "aspect": "1:1",
+   "prompt": "An open square patio umbrella in plain cream canvas seen exactly from directly above, four panels with seams meeting at a small finial in the centre, slightly scalloped edges. 2.7 m across.",
+   "post": {
+    "widthMeters": 2.7
+   }
+  },
+  {
+   "id": "prop_umbrella_patio_teal",
+   "kind": "sprite",
+   "aspect": "1:1",
+   "prompt": "An open square patio umbrella in teal and white stripes seen exactly from directly above, four panels with seams meeting at a small finial in the centre. 2.7 m across.",
+   "post": {
+    "widthMeters": 2.7
+   }
+  },
+  {
+   "id": "prop_shade_sail",
+   "kind": "sprite",
+   "aspect": "1:1",
+   "prompt": "A triangular off-white fabric shade sail seen exactly from directly above, stretched taut between three dark steel corner posts, gently curved edges. 5 m across.",
+   "post": {
+    "widthMeters": 5
+   }
+  },
+  {
+   "id": "prop_outdoor_sofa",
+   "kind": "sprite",
+   "aspect": "1:1",
+   "prompt": "A wicker outdoor lounge set seen exactly from directly above: an L-shaped sofa with cream cushions and a few colourful throw pillows, two armchairs and a low square coffee table with a tray. 3.5 m by 3 m.",
+   "post": {
+    "widthMeters": 3.5
+   }
+  },
+  {
+   "id": "prop_pool_equip",
+   "kind": "sprite",
+   "aspect": "16:9",
+   "prompt": "A swimming pool equipment pad seen exactly from directly above: a small grey pump motor, a round blue filter tank, a grey heater box and white PVC pipes connecting them, on a small concrete slab. 1.5 m by 1 m.",
+   "post": {
+    "widthMeters": 1.5
+   }
+  },
+  {
+   "id": "prop_playset",
+   "kind": "sprite",
+   "aspect": "1:1",
+   "prompt": "A backyard wooden play fort seen exactly from directly above: a small square fort with a green canvas canopy roof, a yellow slide coming off one side, and a swing beam with two swings on the other side. 4 m by 3 m.",
+   "post": {
+    "widthMeters": 4
+   }
+  },
+  {
+   "id": "prop_raised_beds",
+   "kind": "sprite",
+   "aspect": "1:1",
+   "prompt": "Three raised wooden vegetable garden beds side by side seen exactly from directly above, filled with dark soil, leafy lettuce, herbs and tomato plants on stakes. 3 m by 2.5 m.",
+   "post": {
+    "widthMeters": 3
+   }
+  },
+  {
+   "id": "prop_hammock",
+   "kind": "sprite",
+   "aspect": "16:9",
+   "prompt": "A striped rope hammock in red, white and blue seen exactly from directly above, hanging between two short dark wooden posts, the hammock lies horizontally across the image. 3.5 m long.",
+   "post": {
+    "widthMeters": 3.5
+   }
+  },
+  {
+   "id": "prop_kayak_rack",
+   "kind": "sprite",
+   "aspect": "16:9",
+   "prompt": "Two sit-on-top kayaks, one yellow and one red, lying side by side on a low wooden rack seen exactly from directly above, lying horizontally across the image. 3.5 m long.",
+   "post": {
+    "widthMeters": 3.5
+   }
+  },
+  {
+   "id": "prop_potted_palm",
+   "kind": "sprite",
+   "aspect": "1:1",
+   "prompt": "A small areca palm in a large round terracotta pot seen exactly from directly above, feathery green fronds radiating from the centre, the pot rim visible around the edge. 1.2 m across.",
+   "post": {
+    "widthMeters": 1.2
+   }
+  },
+  {
+   "id": "prop_pot_cluster",
+   "kind": "sprite",
+   "aspect": "1:1",
+   "prompt": "A cluster of four glazed ceramic garden pots in blue, white and terracotta seen exactly from directly above, each holding a different tropical plant (a fern, a small palm, red flowers, a succulent). 1.5 m across.",
+   "post": {
+    "widthMeters": 1.5
+   }
+  },
+  {
+   "id": "prop_birdbath",
+   "kind": "sprite",
+   "aspect": "1:1",
+   "prompt": "A round grey stone birdbath seen exactly from directly above: a shallow bowl with clear water and a few leaves floating. 0.7 m across.",
+   "post": {
+    "widthMeters": 0.7
+   }
+  },
+  {
+   "id": "prop_koi_pond",
+   "kind": "sprite",
+   "aspect": "1:1",
+   "prompt": "A small kidney-shaped garden pond seen exactly from directly above: dark clear water with green lily pads, one pink water lily flower, two orange koi, and a rim of rounded natural stones with a few plants. 3 m by 2 m.",
+   "post": {
+    "widthMeters": 3
+   }
+  },
+  {
+   "id": "prop_golf_cart",
+   "kind": "sprite",
+   "aspect": "9:16",
+   "prompt": "A white two-seat golf cart seen exactly from directly above, pointing up, with a flat white canopy roof covering most of it, the small front bumper at the top. 2.4 m by 1.2 m.",
+   "post": {
+    "widthMeters": 1.2
+   }
+  },
+  {
+   "id": "prop_ac_pair",
+   "kind": "sprite",
+   "aspect": "16:9",
+   "prompt": "Two residential air conditioner condenser units side by side seen exactly from directly above: square light grey metal boxes with round black fan grilles on top. 1.6 m by 0.8 m.",
+   "post": {
+    "widthMeters": 1.6
+   }
+  },
+  {
+   "id": "prop_sandbox",
+   "kind": "sprite",
+   "aspect": "1:1",
+   "prompt": "A small square wooden kids sandbox seen exactly from directly above, filled with pale sand, a red bucket, a yellow spade and a blue toy truck. 1.8 m across.",
+   "post": {
+    "widthMeters": 1.8
+   }
+  },
+  {
+   "id": "prop_stepping_stone",
+   "kind": "sprite",
+   "aspect": "1:1",
+   "prompt": "A single irregular natural flagstone stepping stone seen exactly from directly above, flat warm grey stone with a slightly rough surface and soft rounded edges. 0.6 m across.",
+   "post": {
+    "widthMeters": 0.6
+   }
+  },
+  {
+   "id": "prop_stepping_stone_b",
+   "kind": "sprite",
+   "aspect": "1:1",
+   "prompt": "A single round-ish beige natural flagstone stepping stone seen exactly from directly above, flat surface with faint mineral streaks. 0.5 m across.",
+   "post": {
+    "widthMeters": 0.5
+   }
+  },
+  {
+   "id": "veg_foxtail_palm",
+   "kind": "sprite",
+   "aspect": "1:1",
+   "prompt": "The crown of a foxtail palm seen exactly from directly above: bushy plume-like fronds radiating evenly from the centre, bright green. 4 m across.",
+   "post": {
+    "widthMeters": 4
+   }
+  },
+  {
+   "id": "veg_travelers_palm",
+   "kind": "sprite",
+   "aspect": "16:9",
+   "prompt": "A traveler's palm seen exactly from directly above: broad green paddle-shaped leaves on long stems arranged in one flat fan lying horizontally across the image. 4 m across.",
+   "post": {
+    "widthMeters": 4
+   }
+  },
+  {
+   "id": "veg_frangipani",
+   "kind": "sprite",
+   "aspect": "1:1",
+   "prompt": "The canopy of a frangipani tree seen exactly from directly above: clusters of long green leaves at the branch tips with bunches of white flowers with yellow centres. 4 m across.",
+   "post": {
+    "widthMeters": 4
+   }
+  },
+  {
+   "id": "veg_mango",
+   "kind": "sprite",
+   "aspect": "1:1",
+   "prompt": "The dense rounded canopy of a mango tree seen exactly from directly above: dark green glossy leaves, a few orange-red mangoes visible. 6 m across.",
+   "post": {
+    "widthMeters": 6
+   }
+  },
+  {
+   "id": "veg_citrus",
+   "kind": "sprite",
+   "aspect": "1:1",
+   "prompt": "The small round canopy of an orange tree seen exactly from directly above: dense glossy green leaves with bright orange fruits. 3 m across.",
+   "post": {
+    "widthMeters": 3
+   }
+  },
+  {
+   "id": "veg_bird_paradise",
+   "kind": "sprite",
+   "aspect": "1:1",
+   "prompt": "A clump of bird-of-paradise plants seen exactly from directly above: large green paddle leaves radiating outwards with a few orange and blue flowers. 1.8 m across.",
+   "post": {
+    "widthMeters": 1.8
+   }
+  },
+  {
+   "id": "veg_agave",
+   "kind": "sprite",
+   "aspect": "1:1",
+   "prompt": "A blue-grey agave rosette seen exactly from directly above: thick pointed leaves radiating from the centre with pale edges. 1.2 m across.",
+   "post": {
+    "widthMeters": 1.2
+   }
+  },
+  {
+   "id": "veg_fern",
+   "kind": "sprite",
+   "aspect": "1:1",
+   "prompt": "A lush boston fern clump seen exactly from directly above: arching bright green fronds radiating from the centre. 1.2 m across.",
+   "post": {
+    "widthMeters": 1.2
+   }
+  },
+  {
+   "id": "veg_saw_palmetto",
+   "kind": "sprite",
+   "aspect": "1:1",
+   "prompt": "A low saw palmetto clump seen exactly from directly above: several spiky green fan-shaped fronds overlapping. 2.5 m across.",
+   "post": {
+    "widthMeters": 2.5
+   }
+  },
+  {
+   "id": "veg_ornamental_grass",
+   "kind": "sprite",
+   "aspect": "1:1",
+   "prompt": "A clump of pink muhly ornamental grass seen exactly from directly above: a soft round mound of fine green grass with a misty pink haze of flower plumes. 1.2 m across.",
+   "post": {
+    "widthMeters": 1.2
+   }
+  }
+ ]
+}

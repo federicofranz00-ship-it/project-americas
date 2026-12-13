@@ -24,7 +24,7 @@ export class MapArt {
         assets: Record<string, { kind: string; chosen: number | null }>;
       };
       const ids = Object.entries(manifest.assets)
-        .filter(([, e]) => e.kind === 'texture' && e.chosen)
+        .filter(([, e]) => (e.kind === 'texture' || e.kind === 'strip') && e.chosen)
         .map(([id]) => id);
       const loaded = await Promise.all(ids.map((id) => Assets.load<Texture>(`${root}sprites/${id}.png`).catch(() => null)));
       ids.forEach((id, i) => {

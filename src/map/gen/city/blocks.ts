@@ -1,4 +1,4 @@
-import type { Building, BuildingType, Entrance, Lot, MapData, MapNode, Prop, Road, Vec, Wall } from '../../types';
+import type { Building, BuildingType, Edge, Entrance, Lot, MapData, MapNode, Prop, Road, Vec, Wall } from '../../types';
 import { Polyline, add, catmullRom, centroid, convexOverlap, dist, mul, norm, pointInPoly, polyArea, rectPoly, right, rng, segDist, sub } from '../../geom';
 import { capRadius, roadWidth } from '../../build';
 import { PolySet, waterTest } from '../../water';
@@ -360,13 +360,35 @@ export function populate(data: MapData, net: Net, seed: number, areas: Areas): v
    */
   interface Dress { type: Prop['type']; p: Vec; rot: number; r: number; walk?: boolean; water?: boolean; extra?: Partial<Prop> }
   const dress: Dress[] = [];
-  const fences: { kind: Wall['kind']; pts: Vec[] }[] = [];
+  const fences: { kind: Wall['kind']; pts: Vec[]; style?: string }[] = [];
+  /** Flat lines in the ground: garden beds, edging (pool coping is added when the map is built). */
+  const edges: Edge[] = (data.edges = []);
   const SUBURB = new Set<Z>(['suburb', 'westside', 'northside', 'tilted', 'uptown']);
   const LUSH = new Set<Z>(['grove', 'gables', 'villas', 'island']);
   const URBAN = new Set<Z>(['downtown', 'financial', 'midtown', 'havana', 'deco']);
   const CAFE = new Set<Z>(['deco', 'havana', 'midtown', 'downtown', 'resort', 'grove', 'financial']);
   const IND = new Set<Z>(['industrial', 'port', 'mixed']);
   const FARM = new Set<Z>(['rural', 'farm']);
+  /** A house's drive: brick and pavers in the leafy districts, mostly concrete elsewhere. */
+  const driveSurf = (z: Z): Lot['surface'] => {
+    const k = rand();
+    if (z === 'villas' || z === 'island') return k < 0.5 ? 'brick' : k < 0.8 ? 'paver_drive' : 'concrete';
+    if (LUSH.has(z)) return k < 0.35 ? 'brick' : k < 0.7 ? 'paver_drive' : 'concrete';
+    if (z === 'havana') return k < 0.3 ? 'terracotta' : 'concrete';
+    return k < 0.22 ? 'paver_drive' : 'concrete';
+  };
+  /** The look of a hedge, wall or fence (see Wall.style). */
+  const wallStyle = (kind: Wall['kind'], z: Z, villa: boolean): string | undefined => {
+    const k = rand();
+    if (kind === 'hedge') return villa ? (k < 0.45 ? 'ficus' : k < 0.75 ? 'box' : 'flower') : k < 0.6 ? 'box' : k < 0.85 ? 'flower' : 'ficus';
+    if (kind === 'wall') {
+      if ((z === 'villas' || z === 'island' || z === 'grove') && k < 0.35) return 'coral';
+      const pastel = ['stucco', 'stucco', 'peach', 'mint', 'sky'];
+      return z === 'havana' || villa ? pastel[Math.floor(rand() * pastel.length)] : 'stucco';
+    }
+    if (kind === 'fence') return 'wood';
+    return undefined;
+  };
   /** A row of street lamps down the middle of a car park (local frame of a front rect). */
   const lotLights = (fr: ReturnType<typeof frontRect>, w: number, d: number) => {
     for (let u = 10; u < w - 6; u += 22)
@@ -459,7 +481,7 @@ export function populate(data: MapData, net: Net, seed: number, areas: Areas): v
             // a driveway from the garage door to the street, often with the car on it
             const [g0, g1] = fp.garage;
             const dw = lrect([Math.min(g0[0], g1[0]) - 0.3, -d.set + 0.05, Math.max(g0[0], g1[0]) + 0.3, g0[1]]);
-            addLot(dw, 'generic', 'concrete');
+            addLot(dw, 'generic', t === 'house' ? driveSurf(z) : 'concrete');
             apron(L, toW([(g0[0] + g1[0]) / 2, -d.set]), side, Math.abs(g1[0] - g0[0]) / 2 + 0.6, 'concrete');
             const mid = toW([(g0[0] + g1[0]) / 2, g0[1] - 3]);
             prop('parked_car', mid, Math.atan2(r.n[1], r.n[0]), rand() < 0.45 ? {} : { vacant: true });
@@ -472,7 +494,7 @@ export function populate(data: MapData, net: Net, seed: number, areas: Areas): v
               const dw = lrect([a, -d.set + 0.05, b2, v1]);
               // (tested from just inside the sidewalk's edge: the road's own clearance ends there)
               if (blocked(lrect([a, -d.set + 0.7, b2, v1]), 0.2)) continue;
-              addLot(dw, 'generic', 'concrete');
+              addLot(dw, 'generic', driveSurf(z));
               driveU = (a + b2) / 2;
               apron(L, toW([driveU, -d.set]), side, 2, 'concrete');
               prop('parked_car', toW([driveU, v1 - 2.7]), Math.atan2(r.n[1], r.n[0]), rand() < 0.72 ? {} : { vacant: true });
@@ -487,10 +509,13 @@ export function populate(data: MapData, net: Net, seed: number, areas: Areas): v
             for (let u = c[0] + 2; u < c[2] - 2; u += 2.7) if (rand() < 0.5) prop('parked_car', toW([u, c[3] - 3.2]), Math.atan2(-r.n[1], -r.n[0]) + Math.PI);
           }
           if (fp.court && t === 'house') {
-            // a pool in the villa's courtyard
+            // a pool in the villa's courtyard, on a travertine deck
             const c = fp.court;
             const m = 1.6;
-            if (c[2] - c[0] > 5 && c[3] - c[1] > 5) addLot(lrect([c[0] + m, c[1] + m, c[2] - m, c[3] - m]), 'water', 'water', false);
+            if (c[2] - c[0] > 5 && c[3] - c[1] > 5) {
+              addLot(lrect([c[0] + 0.1, c[1] + 0.1, c[2] - 0.1, c[3] - 0.1]), 'generic', 'travertine', false);
+              addLot(lrect([c[0] + m, c[1] + m, c[2] - m, c[3] - m]), 'water', 'water', false);
+            }
           }
           dressBuilding(L, r, w, dd, d.set, fp, toW, bld, t, z, driveU);
           if (t === 'warehouse' && IND.has(z) && d.set > 7) {
@@ -503,20 +528,7 @@ export function populate(data: MapData, net: Net, seed: number, areas: Areas): v
             for (let k = 0; k < nT; k++) dress.push({ type: 'extra', p: add(yd.center, add(mul(r.t, (k - (nT - 1) / 2) * 16 + (rand() - 0.5) * 4), mul(r.n, (d.set - 0.3) / 2 - 2.6))), rot: ang, r: 1.4, walk: true, extra: { sp: 'trailer' } });
             for (let k = 0; k < 3; k++) if (rand() < 0.5) dress.push({ type: 'decal', p: add(yd.center, add(mul(r.t, (rand() - 0.5) * w * 0.8), mul(r.n, (rand() - 0.5) * (d.set - 2)))), rot: rand() * 6, r: 0.1, walk: true, extra: { sp: 'oil', w: 1.4 + rand() } });
           }
-          // back yard: a pool, trees
-          const pool = POOL_ZONES[z] ?? 0;
-          if (t === 'house' && !fp.court && rand() < pool) {
-            const pw = z === 'villas' ? 6 + rand() * 4 : 3.5 + rand() * 2, pl = z === 'villas' ? 10 + rand() * 6 : 6 + rand() * 3;
-            const c = add(r.center, mul(r.n, dd / 2 + 3 + pw / 2));
-            const poly = clockwise(rectPoly(add(c, mul(r.t, (rand() - 0.5) * (w - pl) * 0.6)), pl, pw, Math.atan2(r.t[1], r.t[0])));
-            if (!blocked(poly, 0.8)) {
-              addLot(poly, 'water', 'water');
-              // sun loungers beside the pool
-              const ang = Math.atan2(r.t[1], r.t[0]);
-              const pc = centroid(poly);
-              for (const k of [-1, 1]) if (rand() < 0.7) dress.push({ type: 'lounger', p: add(add(pc, mul(r.n, pw / 2 + 1.7)), mul(r.t, k * pl * 0.25)), rot: ang + Math.PI / 2, r: 1.1 });
-            }
-          }
+          // (back yards, pools included, are planned in dressBuilding)
           if (rand() < (TREES[z] ?? 0.15)) yard.push([rand() < 0.55 ? 'palm' : 'tree', add(add(r.center, mul(r.n, dd / 2 + 6 + rand() * 6)), mul(r.t, (rand() - 0.5) * w))]);
           if ((t === 'store' || t === 'restaurant' || t === 'office') && rand() < 0.12) {
             // a car park out back, with a drive down the side of the building to the street (on
@@ -703,11 +715,13 @@ export function populate(data: MapData, net: Net, seed: number, areas: Areas): v
     // (everything else is placed by now: a drive may cross the airport's open grounds)
     if (airportGrounds) passable.add(airportGrounds);
     const box = (p: Vec[]) => [Math.min(...p.map((q) => q[0])), Math.min(...p.map((q) => q[1])), Math.max(...p.map((q) => q[0])), Math.max(...p.map((q) => q[1]))];
-    const drives = lots.filter((l) => l.kind === 'apron' || (l.kind === 'generic' && l.surface === 'asphalt')).map((l) => box(l.poly));
+    const drives = lots.filter((l) => l.kind === 'apron' || (l.kind === 'generic' && l.surface === 'asphalt')).map((l) => ({ b: box(l.poly), p: l.poly }));
+    /** A drive really meets the car park: one has a corner in (or within ~1 m of) the other. */
+    const meets = (a: Vec[], b: Vec[]) => a.some((p) => pointInPoly(p, b) || b.some((q) => dist(p, q) < 1.2)) || b.some((p) => pointInPoly(p, a));
     for (const lot of lots.slice()) {
       if (lot.kind !== 'parking') continue;
       const [x0, y0, x1, y1] = box(lot.poly);
-      if (drives.some((b) => b[0] < x1 + 1 && b[2] > x0 - 1 && b[1] < y1 + 1 && b[3] > y0 - 1)) continue;
+      if (drives.some(({ b, p }) => b[0] < x1 + 1 && b[2] > x0 - 1 && b[1] < y1 + 1 && b[3] > y0 - 1 && meets(p, lot.poly))) continue;
       const P = lot.poly;
       const probes: Vec[] = [];
       for (let i = 0; i < P.length; i++) {
@@ -732,6 +746,7 @@ export function populate(data: MapData, net: Net, seed: number, areas: Areas): v
         apron(Lx, q, (q[0] - c[0]) * right(t)[0] + (q[1] - c[1]) * right(t)[1] > 0 ? 1 : -1, 3.2, 'asphalt');
         continue;
       }
+      let linked = false;
       for (const { q, c, L: Lx, d } of cands.slice(0, 24)) {
         if (d > 120) break;
         const dir = norm(sub(c, q));
@@ -744,7 +759,13 @@ export function populate(data: MapData, net: Net, seed: number, areas: Areas): v
         addLot(strip(sub(q, mul(dir, 0.5)), add(e, mul(dir, 0.3))), 'generic', 'asphalt');
         const t = Lx.line.at(Lx.line.project(c).s).t;
         apron(Lx, e, (q[0] - c[0]) * right(t)[0] + (q[1] - c[1]) * right(t)[1] > 0 ? 1 : -1, 2.7, 'asphalt');
+        linked = true;
         break;
+      }
+      // no way in at all: the car park goes back to lawn (an island of parked cars reads as a bug)
+      if (!linked) {
+        lot.kind = 'generic';
+        lot.surface = 'grass';
       }
     }
   }
@@ -760,48 +781,161 @@ export function populate(data: MapData, net: Net, seed: number, areas: Areas): v
 
     if (t === 'house' && !FARM.has(z)) {
       const villa = z === 'villas' || w > 18;
-      const Y = (villa ? 14 : 9) + rand() * 5;
+      const lush = LUSH.has(z) || villa;
+      const rect = (u0: number, v0: number, u1: number, v1: number) => [at(u0, v0), at(u1, v0), at(u1, v1), at(u0, v1)];
+      /** A sprite extra (art in the yard pack); `walk`: it stands on paving (a lot), not open grass. */
+      const X = (sp: string, u: number, v: number, rot: number, rad: number, walk = false) => D('extra', u, v, rot, rad, { walk, extra: { sp } });
+      /** Rotation that points a sprite's top (the image's up) along local direction (du, dv). */
+      const face = (du: number, dv: number) => {
+        const d = add(mul(fr.t, du), mul(fr.n, dv));
+        return Math.atan2(d[0], -d[1]);
+      };
+      let Y = (villa ? 14 : 9) + rand() * 5;
+
+      // --- the pool comes first: the yard is made deep enough for it and its deck --------------------
+      let pool: { u0: number; u1: number; v0: number; v1: number; deck: [number, number, number, number]; left: boolean; band: number } | null = null;
+      if (!fp.court && rand() < (POOL_ZONES[z] ?? 0)) {
+        const pw = villa ? 5 + rand() * 3.5 : 3.5 + rand() * 1.5;
+        const m = villa ? 1.6 + rand() * 1.2 : 1.2 + rand() * 0.6;
+        const band = villa ? 3 : 2.4; // the loungers' end of the deck
+        const pl = Math.min(villa ? 9 + rand() * 5 : 6 + rand() * 3, w + 1.6 - 2 * m - band);
+        if (pl >= 4.5) {
+          const left = rand() < 0.5;
+          const span = pl + 2 * m + band;
+          const us = -0.8 + rand() * Math.max(0, w + 1.6 - span);
+          const u0 = us + m + (left ? band : 0), v0 = dd + 2.8;
+          pool = { u0, u1: u0 + pl, v0, v1: v0 + pw, deck: [us, dd + 0.35, us + span, v0 + pw + m], left, band };
+          Y = Math.max(Y, pool.deck[3] - dd + (villa ? 3.5 : 2));
+        }
+      }
       const backV = dd + Y;
-      // the back yard fenced or hedged
-      const kind: Wall['kind'] = LUSH.has(z) || villa ? (rand() < 0.75 ? 'hedge' : 'wall') : z === 'havana' ? 'wall' : rand() < 0.65 ? 'fence' : rand() < 0.6 ? 'hedge' : 'chainlink';
-      if (rand() < (LUSH.has(z) ? 0.85 : 0.7)) fences.push({ kind, pts: [at(-1.4, dd * 0.55), at(-1.4, backV), at(w + 1.4, backV), at(w + 1.4, dd * 0.55)] });
-      // front: a path to the door, mailbox, bins, shrubs under the windows
+
+      // --- lot lines: hedges, stucco or coral walls, wood fences -------------------------------------
+      const kind: Wall['kind'] = lush ? (rand() < 0.7 ? 'hedge' : 'wall') : z === 'havana' ? 'wall' : rand() < 0.65 ? 'fence' : rand() < 0.6 ? 'hedge' : 'chainlink';
+      const style = wallStyle(kind, z, villa);
+      if (rand() < (lush ? 0.95 : 0.88)) fences.push({ kind, style, pts: [at(-1.4, dd * 0.55), at(-1.4, backV), at(w + 1.4, backV), at(w + 1.4, dd * 0.55)] });
+
+      // --- front: a path to the door, beds along the house, mailbox, bins -----------------------------
       const fountain = villa && set >= 11 && rand() < 0.45;
+      const du = dot2(sub(door, at(0, 0)), fr.t);
       if (fountain) D('fountain', w / 2, -set / 2, 0, 3.1);
       else {
         const len = set + frontV;
         const p0 = door, p1 = add(door, mul(fr.n, -(len - 0.05)));
-        if (len > 1.5) addLot([add(p0, mul(fr.t, -0.65)), add(p0, mul(fr.t, 0.65)), add(p1, mul(fr.t, 0.65)), add(p1, mul(fr.t, -0.65))], 'generic', 'concrete', false);
+        const stones = !villa && len > 3 && rand() < 0.4;
+        if (stones) {
+          // stepping stones across the lawn
+          for (let v = frontV - 0.8; v > -set + 0.3; v -= 0.85) X(rand() < 0.5 ? 'stepping_stone' : 'stepping_stone_b', du + (rand() - 0.5) * 0.25, v, rand() * 6, 0.3, true);
+        } else if (len > 1.5) {
+          const pw2 = villa ? 0.9 : 0.65;
+          addLot([add(p0, mul(fr.t, -pw2)), add(p0, mul(fr.t, pw2)), add(p1, mul(fr.t, pw2)), add(p1, mul(fr.t, -pw2))], 'generic', villa ? (rand() < 0.5 ? 'travertine' : 'brick') : lush && rand() < 0.5 ? 'paver_drive' : 'concrete', false);
+        }
+      }
+      // planted beds along the front wall, open at the door and the garage
+      {
+        const fa = Math.min(fp.front[0][0], fp.front[1][0]) + 0.3, fb = Math.max(fp.front[0][0], fp.front[1][0]) - 0.3;
+        const cuts: [number, number][] = [[du - 1.3, du + 1.3]];
+        if (fp.garage) cuts.push([Math.min(fp.garage[0][0], fp.garage[1][0]) - 0.5, Math.max(fp.garage[0][0], fp.garage[1][0]) + 0.5]);
+        let u0 = fa;
+        const bedV = frontV - 0.55;
+        for (const [a, b2] of [...cuts.sort((x, y) => x[0] - y[0]), [fb, fb] as [number, number]]) {
+          const e = Math.min(a, fb);
+          if (e - u0 > 1.5 && rand() < (lush ? 0.95 : 0.7)) edges.push({ kind: 'bed', pts: [at(u0, bedV), at(e, bedV)], w: 0.9 });
+          u0 = Math.max(u0, b2);
+        }
       }
       if (rand() < 0.55) D('mailbox', rand() < 0.5 ? 0.9 : w - 0.9, -set + 0.6, angIn, 0.3);
       if (rand() < 0.6) {
         const gr = fp.garage ? Math.max(fp.garage[0][0], fp.garage[1][0]) > w / 2 : driveU !== undefined ? driveU < 0 : rand() < 0.5;
         D('wheelie_bins', gr ? w + 0.9 : -0.9, fp.garage ? 1.2 : dd * 0.3, ang, 0.8);
       }
-      for (let u = 1.2; u < w - 1; u += 2.2 + rand() * 1.2) {
-        const p = at(u, frontV - 1.1);
-        if (dist(p, door) > 1.8 && (!fp.garage || u < Math.min(fp.garage[0][0], fp.garage[1][0]) - 1 || u > Math.max(fp.garage[0][0], fp.garage[1][0]) + 1) && rand() < 0.75)
+      // AC units down the side of the house
+      if (rand() < 0.6) X('ac_pair', rand() < 0.5 ? -0.75 : w + 0.75, dd * (0.55 + rand() * 0.3), face(0, 1) + Math.PI / 2, 0.6);
+      for (let u = 1.2; u < w - 1; u += 2.6 + rand() * 1.6) {
+        const p = at(u, frontV - 2);
+        if (dist(p, door) > 1.8 && (!fp.garage || u < Math.min(fp.garage[0][0], fp.garage[1][0]) - 1 || u > Math.max(fp.garage[0][0], fp.garage[1][0]) + 1) && rand() < 0.35)
           dress.push({ type: 'bush', p, rot: 0, r: 0.9 });
       }
+      if (lush && rand() < 0.5) X(rand() < 0.5 ? 'potted_palm' : 'pot_cluster', du + (rand() < 0.5 ? -1.6 : 1.6), frontV - 0.9, rand() * 6, 0.6, true);
       if (villa && (LUSH.has(z) || z === 'villas')) {
-        // a hedge along the street, open at the path and the drive
+        // along the street: a hedge or a low wall, open at the path and the drive, piers at the openings
         const gaps: [number, number][] = [];
-        const du = dot2(sub(door, at(0, 0)), fr.t);
         gaps.push([du - 1.6, du + 1.6]);
         if (fp.garage) gaps.push([Math.min(fp.garage[0][0], fp.garage[1][0]) - 0.6, Math.max(fp.garage[0][0], fp.garage[1][0]) + 0.6]);
         if (driveU !== undefined) gaps.push([driveU - 2, driveU + 2]);
         if (fountain) gaps.push([w / 2 - 2.5, w / 2 + 2.5]);
+        const walled = rand() < 0.45;
+        const fk: Wall['kind'] = walled ? 'wall' : 'hedge';
+        const fs = walled ? wallStyle('wall', z, true) : style && kind === 'hedge' ? style : wallStyle('hedge', z, true);
+        const pier = walled ? (fs === 'coral' ? 'cap_pier_coral' : 'cap_pier_stucco') : null;
+        const fv = -set + 0.7;
         let u0 = -1.4;
         for (const [a, b2] of gaps.sort((x, y) => x[0] - y[0])) {
-          if (a - u0 > 1) fences.push({ kind: 'hedge', pts: [at(u0, -set + 0.7), at(a, -set + 0.7)] });
+          if (a - u0 > 1) fences.push({ kind: fk, style: fs, pts: [at(u0, fv), at(a, fv)] });
+          if (pier) for (const pu of [a, b2]) X(pier.replace('cap_', ''), pu, fv, face(0, 1), 0.35);
           u0 = Math.max(u0, b2);
         }
-        if (w + 1.4 - u0 > 1) fences.push({ kind: 'hedge', pts: [at(u0, -set + 0.7), at(w + 1.4, -set + 0.7)] });
+        if (w + 1.4 - u0 > 1) fences.push({ kind: fk, style: fs, pts: [at(u0, fv), at(w + 1.4, fv)] });
       }
-      // back yard things
-      if (rand() < 0.35) D('shed', rand() < 0.5 ? 1.9 : w - 1.9, backV - 2.1, ang + (rand() < 0.5 ? 0 : Math.PI / 2), 1.8);
-      if (rand() < 0.45) D('patio_set', w * (0.25 + rand() * 0.5), dd + 2.3, rand(), 1.25);
-      if (rand() < 0.12) D('trampoline', w * (0.3 + rand() * 0.4), dd + Y * 0.62, 0, 1.95);
+
+      // --- back yard ---------------------------------------------------------------------------------------
+      let busyV = dd + 0.4; // the back yard from here on is free for things
+      if (pool) {
+        const { u0, u1, v0, v1, deck, left, band } = pool;
+        const dk = rect(...deck);
+        if (!blocked(dk, 0.2)) {
+          addLot(dk, 'generic', 'travertine');
+          addLot(rect(u0, v0, u1, v1), 'water', 'water');
+          // loungers in pairs at the deck's sunny end, facing the pool; an umbrella by them
+          const bu = left ? deck[0] + band / 2 : deck[2] - band / 2;
+          for (let v = v0 + 1.1; v < v1 - 0.6; v += 2.3) if (rand() < 0.85) X('lounger_pair', bu, v, face(left ? 1 : -1, 0) + Math.PI, 1, true);
+          if (rand() < 0.7) X(rand() < 0.5 ? 'umbrella_patio' : 'umbrella_patio_teal', bu, v1 + 0.2, rand() * 6, 1.2, true);
+          // a table by the back door, the pump by the side fence
+          if (rand() < 0.6) D(rand() < 0.5 || !villa ? 'patio_set' : 'extra', (u0 + u1) / 2, dd + 1.5, rand(), 1.1, villa ? { walk: true, extra: { sp: 'outdoor_sofa' } } : { walk: true });
+          X('pool_equip', left ? Math.min(w + 0.4, deck[2] + 1) : Math.max(-0.4, deck[0] - 1), deck[3] - 0.8, face(0, 1), 0.7);
+          if (villa && rand() < 0.5) X('cabana', left ? deck[0] + band / 2 : deck[2] - band / 2, deck[3] + 1.8, face(0, -1), 1.6);
+          busyV = deck[3] + 0.5;
+        } else pool = null;
+      }
+      if (!pool) {
+        // a patio slab by the back door, a table or a lounge set on it, sometimes under a pergola
+        const pw = Math.min(w - 1, 4 + rand() * (villa ? 5 : 3)), pu = 0.5 + rand() * Math.max(0, w - 1 - pw);
+        const pd = villa ? 4 : 3.2;
+        const pr = rect(pu, dd + 0.35, pu + pw, dd + 0.35 + pd);
+        if (!blocked(pr, 0.2)) {
+          addLot(pr, 'generic', villa ? 'travertine' : lush ? (rand() < 0.5 ? 'paver_drive' : 'brick') : rand() < 0.6 ? 'concrete' : 'paver_drive');
+          const pc = pu + pw / 2, pv = dd + 0.35 + pd / 2;
+          if (villa && pw >= 4 && rand() < 0.55) X('pergola', pc, pv, face(1, 0), 2, true);
+          else if (lush && rand() < 0.45) X('outdoor_sofa', pc, pv, face(0, -1), 1.7, true);
+          else D('patio_set', pc, pv, rand(), 1.1, { walk: true });
+          busyV = dd + 0.35 + pd + 0.5;
+        }
+      }
+      // beds along the back fence in the leafy districts
+      if (lush && backV - busyV > 4 && rand() < 0.7) {
+        edges.push({ kind: 'bed', pts: [at(0.2, backV - 0.95), at(w - 0.2, backV - 0.95)], w: 1 });
+        reserve(rect(0.2, backV - 1.45, w - 0.2, backV - 0.45));
+      }
+      // one to three things in the rest of the yard, by district
+      const things: [string, number, number][] = villa
+        ? [['outdoor_kitchen', 1.3, 1.6], ['hot_tub', 1, 1.3], ['fire_pit', 1.2, 2.1], ['koi_pond', 0.6, 1.6], ['hammock', 0.8, 1.8], ['shade_sail', 0.5, 2.4], ['raised_beds', 0.3, 1.6], ['birdbath', 0.4, 0.4]]
+        : lush
+          ? [['fire_pit', 1, 2.1], ['hammock', 1, 1.8], ['koi_pond', 0.5, 1.6], ['raised_beds', 0.8, 1.6], ['playset', 0.8, 2.3], ['outdoor_kitchen', 0.5, 1.6], ['trampoline', 0.4, 1.95], ['birdbath', 0.5, 0.4]]
+          : [['playset', 1.2, 2.3], ['trampoline', 0.8, 1.95], ['raised_beds', 0.8, 1.6], ['fire_pit', 0.7, 2.1], ['sandbox', 0.6, 1], ['hammock', 0.4, 1.8], ['shed', 1, 1.8]];
+      const nThings = villa ? 2 + Math.floor(rand() * 2) : 1 + Math.floor(rand() * 2);
+      const used = new Set<string>();
+      for (let k = 0; k < nThings && backV - busyV > 3; k++) {
+        let pickW = rand() * things.reduce((s, x) => s + (used.has(x[0]) ? 0 : x[1]), 0);
+        const th = things.find((x) => !used.has(x[0]) && (pickW -= x[1]) <= 0);
+        if (!th) break;
+        used.add(th[0]);
+        const [sp, , rad] = th;
+        const u = rad + 0.4 + rand() * Math.max(0, w - 2 * rad - 0.8), v = busyV + rad + rand() * Math.max(0, backV - busyV - 2 * rad - 1.4);
+        if (sp === 'trampoline') D('trampoline', u, v, 0, rad);
+        else if (sp === 'shed') D('shed', u, v, ang + (rand() < 0.5 ? 0 : Math.PI / 2), rad);
+        else X(sp, u, v, sp === 'hot_tub' || sp === 'fire_pit' || sp === 'birdbath' ? rand() * 6 : face(rand() < 0.5 ? 1 : 0, rand() < 0.5 ? 0 : 1), rad);
+      }
+      if (rand() < 0.25) D('shed', rand() < 0.5 ? 1.9 : w - 1.9, backV - 2.1, ang + (rand() < 0.5 ? 0 : Math.PI / 2), 1.8);
       // a boat at the bottom of a waterfront garden
       if (z === 'villas' || z === 'island' || villa)
         for (let v = dd + 4; v < dd + 40; v += 2)
@@ -876,7 +1010,7 @@ export function populate(data: MapData, net: Net, seed: number, areas: Areas): v
       const line = new Polyline(fc.pts);
       let run: Vec[] = [];
       const flush = () => {
-        if (run.length >= 2 && dist(run[0], run[run.length - 1]) > 1.2) walls.push({ id: `w${wid++}`, kind: fc.kind, pts: run.map((q) => [Math.round(q[0] * 100) / 100, Math.round(q[1] * 100) / 100] as Vec) });
+        if (run.length >= 2 && dist(run[0], run[run.length - 1]) > 1.2) walls.push({ id: `w${wid++}`, kind: fc.kind, ...(fc.style ? { style: fc.style } : {}), pts: run.map((q) => [Math.round(q[0] * 100) / 100, Math.round(q[1] * 100) / 100] as Vec) });
         run = [];
       };
       const step = 1.2;
@@ -986,7 +1120,10 @@ export function populate(data: MapData, net: Net, seed: number, areas: Areas): v
     };
     for (const blk of net.blocks) {
       const z = blk.zone as Z | null;
-      if (!z || blk.reserved || !(CORE.has(z) || TOWN.has(z) || IND.has(z))) continue;
+      const homes = !!z && (SUBURB.has(z) || LUSH.has(z) || z === 'westside');
+      if (!z || blk.reserved || !(CORE.has(z) || TOWN.has(z) || IND.has(z) || homes)) continue;
+      // (behind houses, leave the back yards alone: only well clear of any building)
+      const keepOff = homes ? 7 : 1.4;
       const P = blk.pts;
       let bi = 0, bl = 0;
       for (let i = 0; i < P.length; i++) {
@@ -1009,7 +1146,7 @@ export function populate(data: MapData, net: Net, seed: number, areas: Areas): v
           const c = at(i, j);
           if (!pointInPoly(c, P)) continue;
           const sq = rectPoly(c, C, C, ang);
-          if (blocked(sq, 1.4) || inYard(sq)) continue;
+          if (blocked(sq, keepOff) || inYard(sq)) continue;
           free[j * nu + i] = 1;
         }
       // the biggest empty rectangles, one at a time
@@ -1040,7 +1177,9 @@ export function populate(data: MapData, net: Net, seed: number, areas: Areas): v
         const poly = clockwise(rectPoly(cen, Wm, Hm, ang));
         const L2 = (a: number, b: number): Vec => add(cen, add(mul(u, a), mul(v, b)));
         const area = Wm * Hm;
-        const use = IND.has(z)
+        const use = homes
+          ? choose(area > 600 ? [['grove', 3], ['common', 3], ['garden', 1.2]] : [['grove', 3], ['common', 1]])
+          : IND.has(z)
           ? choose(area > 700 ? [['truck', 3], ['gravel', 3], ['service', 0.6]] : [['gravel', 3], ['service', 1]])
           : CORE.has(z)
             ? choose(area > 500 ? [['plaza', 3], ['park', 3], ['service', 1.5]] : [['park', 2], ['service', 2], ['plaza', 1]])
@@ -1050,7 +1189,36 @@ export function populate(data: MapData, net: Net, seed: number, areas: Areas): v
           for (let k = 0; k < n; k++) fn(L2((rand() - 0.5) * (Wm - 2 * m), (rand() - 0.5) * (Hm - 2 * m)));
         };
         const palmy = z === 'deco' || z === 'resort' || z === 'condo' || z === 'havana';
-        if (use === 'park') {
+        if (use === 'grove') {
+          // a stand of trees over ground cover, shrubs under them
+          addLot(poly, 'park', 'groundcover');
+          scatter(Math.max(2, Math.round(area / 55)), (p) => D(LUSH.has(z) && rand() < 0.45 ? 'palm' : 'tree', p, 0, 1.4), 2.5);
+          scatter(Math.round(area / 35), (p) => D('bush', p, 0, 0.8), 1.2);
+        } else if (use === 'common') {
+          // the neighbours' green: a path across it, trees along the path, benches, a play area
+          addLot(poly, 'park', 'grass');
+          const along = Wm >= Hm, span = along ? Wm : Hm;
+          const pth = along ? [L2(-Wm / 2 + 0.5, -0.9), L2(Wm / 2 - 0.5, -0.9), L2(Wm / 2 - 0.5, 0.9), L2(-Wm / 2 + 0.5, 0.9)] : [L2(-0.9, -Hm / 2 + 0.5), L2(0.9, -Hm / 2 + 0.5), L2(0.9, Hm / 2 - 0.5), L2(-0.9, Hm / 2 - 0.5)];
+          addLot(pth, 'generic', 'concrete', false);
+          const P2 = (a: number, b: number) => (along ? L2(a, b) : L2(b, a));
+          for (let a = -span / 2 + 4; a < span / 2 - 3; a += 9 + rand() * 4) for (const b of [-4, 4]) if (rand() < 0.75) D(LUSH.has(z) && rand() < 0.5 ? 'palm' : 'tree', P2(a + (rand() - 0.5) * 2, b + (rand() - 0.5)), 0, 1.3);
+          for (let a = -span / 2 + 8; a < span / 2 - 6; a += 18) if (rand() < 0.6) D('bench', P2(a, -1.9), along ? ang : ang + Math.PI / 2, 1);
+          if (Wm > 12 && Hm > 12) {
+            const pa = P2((rand() - 0.5) * span * 0.5, (rand() < 0.5 ? -1 : 1) * 7.5);
+            D('extra', pa, ang, 2.4, { sp: 'playset' });
+            if (rand() < 0.6) D('extra', add(pa, mul(u, 4.5)), ang, 1, { sp: 'sandbox' });
+          }
+          scatter(Math.round(area / 90), (p) => D('bush', p, 0, 0.8), 2);
+          if (rand() < 0.5) scatter(1, (p) => D('patio_set', p, rand() * 6, 1.3), 4);
+        } else if (use === 'garden') {
+          // a community garden: rows of raised beds on mulch, a shed, a fence round it
+          addLot(poly, 'generic', 'mulch');
+          for (let a = -Wm / 2 + 3; a < Wm / 2 - 2.5; a += 4.5) for (let b = -Hm / 2 + 3; b < Hm / 2 - 2.5; b += 4) if (rand() < 0.85) D('extra', L2(a, b), ang, 1.5, { sp: 'raised_beds' });
+          D('shed', L2(Wm / 2 - 2.5, Hm / 2 - 2.5), ang, 1.8);
+          const c4 = [L2(-Wm / 2 - 0.4, -Hm / 2 - 0.4), L2(Wm / 2 + 0.4, -Hm / 2 - 0.4), L2(Wm / 2 + 0.4, Hm / 2 + 0.4), L2(-Wm / 2 - 0.4, Hm / 2 + 0.4)];
+          // (open on one side for the gate)
+          fences.push({ kind: 'fence', style: 'wood', pts: [mul(add(c4[0], c4[1]), 0.5), c4[1], c4[2], c4[3], c4[0], add(c4[0], mul(sub(c4[1], c4[0]), 0.4))] });
+        } else if (use === 'park') {
           addLot(poly, 'park', 'grass');
           scatter(Math.max(1, Math.round(area / 110)), (p) => D(palmy && rand() < 0.6 ? 'palm' : 'tree', p, 0, 1.2), 3);
           scatter(Math.round(area / 45), (p) => D('bush', p, 0, 0.8), 1.2);

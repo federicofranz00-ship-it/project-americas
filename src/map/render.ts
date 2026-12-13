@@ -53,6 +53,34 @@ export const MATS: Record<string, Mat> = {
   boardwalk: { color: 0x9c8a70, tex: 'tex_boardwalk', tile: 6 },
   wetsand: { color: 0xd8c491, tex: 'tex_wetsand', tile: 8, texAlpha: 0.45 },
   foam: { color: 0xf4f8f5, alpha: 0.6 },
+  // garden and yard surfaces
+  travertine: { color: 0xe6d9bf, tex: 'tex_travertine', tile: 4 },
+  brick: { color: 0x9a5a42, tex: 'tex_brick_drive', tile: 4 },
+  paver_drive: { color: 0x9c958a, tex: 'tex_paver_drive', tile: 4 },
+  cobble: { color: 0x8f8a80, tex: 'tex_cobble', tile: 4 },
+  terracotta: { color: 0xc97a52, tex: 'tex_terracotta_tile', tile: 4 },
+  mulch: { color: 0x5a3a28, tex: 'tex_mulch', tile: 4 },
+  flowerbed: { color: 0x4f6a35, tex: 'tex_flowerbed', tile: 4 },
+  lawn: { color: 0x6b9a3f, tex: 'tex_lawn_stripe', tile: 8 },
+  lawn_dry: { color: 0x9a9a5a, tex: 'tex_lawn_dry', tile: 8 },
+  groundcover: { color: 0x3c5a2c, tex: 'tex_groundcover', tile: 6 },
+  deck: { color: 0x9a7a5a, tex: 'tex_deck_wood', tile: 4 },
+  // strips along lines (walls, hedges, fences, edges): flat colour until the art loads
+  s_hedge_box: { color: 0x47702f, tex: 'edge_hedge_box' },
+  s_hedge_ficus: { color: 0x2f5426, tex: 'edge_hedge_ficus' },
+  s_hedge_flower: { color: 0x4f6f32, tex: 'edge_hedge_flower' },
+  s_wall_stucco: { color: 0xe9e4d8, tex: 'edge_wall_stucco' },
+  s_wall_peach: { color: 0xf1cdb0, tex: 'edge_wall_stucco', tint: 0xffd6b8 },
+  s_wall_mint: { color: 0xc9e8d6, tex: 'edge_wall_stucco', tint: 0xd2f0de },
+  s_wall_sky: { color: 0xc9e0ef, tex: 'edge_wall_stucco', tint: 0xd0e6f5 },
+  s_wall_coral: { color: 0xc9b089, tex: 'edge_wall_coral' },
+  s_fence_wood: { color: 0xb99368, tex: 'edge_fence_wood' },
+  s_fence_pool: { color: 0x2a2c30, tex: 'edge_fence_alu' },
+  s_chainlink: { color: 0x9aa1a8, tex: 'edge_chainlink' },
+  e_coping: { color: 0xe8dcc2, tex: 'edge_coping' },
+  e_bed: { color: 0x4a5a32, tex: 'edge_bed_strip' },
+  e_edging: { color: 0xa85a3e, tex: 'edge_edging' },
+  e_curb: { color: 0xcfc9bd, tex: 'edge_curb' },
 };
 
 /** Bake chunks are CHUNK meters square, rendered at one of these pixel-per-meter levels. */
@@ -232,7 +260,18 @@ class ChunkPlane {
     const m = MATS[s.mat] ?? { color: 0xff00ff };
     const tex = m.tex ? this.art.texture(m.tex) : undefined;
     g.poly(pts.flat());
-    if (tex) {
+    if (tex && s.uv) {
+      // a strip: the texture's height spans the strip, repeating along the line
+      const [ox, oy, tx, ty, w, s0] = s.uv;
+      const k = w / tex.height, nx = -ty, ny = tx;
+      g.fill({
+        texture: tex,
+        color: m.tint ?? 0xffffff,
+        alpha: m.alpha ?? 1,
+        textureSpace: 'global',
+        matrix: new Matrix(tx * k, ty * k, nx * k, ny * k, ox - tx * s0 - nx * (w / 2), oy - ty * s0 - ny * (w / 2)),
+      });
+    } else if (tex) {
       const tile = m.tile ?? 4;
       if (m.texAlpha !== undefined) {
         g.fill({ color: m.color, alpha: m.alpha ?? 1 });

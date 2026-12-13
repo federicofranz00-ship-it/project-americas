@@ -404,9 +404,9 @@ const VEG = new Set<Prop['type']>(['palm', 'tree', 'bush', 'mangrove']);
  * art), so one kind doesn't repeat down every street. [sprite, width m, weight].
  */
 const SPECIES: Partial<Record<Prop['type'], [string, number, number][]>> = {
-  palm: [['veg_palm', 6, 4], ['veg_royal_palm', 7, 2.5], ['veg_coconut_palm', 7, 2], ['veg_sabal_palm', 4.5, 1.5]],
-  tree: [['veg_tree', 7, 3.5], ['veg_oak', 10, 3], ['veg_banyan', 13, 0.8]],
-  bush: [['veg_bush', 2.2, 4], ['veg_seagrape', 3.2, 1.5], ['veg_bougainvillea', 2.6, 1.3], ['veg_hibiscus', 2.2, 1.3], ['veg_croton', 1.6, 1.3]],
+  palm: [['veg_palm', 6, 4], ['veg_royal_palm', 7, 2.5], ['veg_coconut_palm', 7, 2], ['veg_sabal_palm', 4.5, 1.5], ['veg_foxtail_palm', 4.5, 1.6], ['veg_travelers_palm', 4.5, 0.6]],
+  tree: [['veg_tree', 7, 3.5], ['veg_oak', 10, 3], ['veg_banyan', 13, 0.8], ['veg_mango', 7, 1.2], ['veg_frangipani', 4.5, 1], ['veg_citrus', 3.5, 0.8]],
+  bush: [['veg_bush', 2.2, 4], ['veg_seagrape', 3.2, 1.5], ['veg_bougainvillea', 2.6, 1.3], ['veg_hibiscus', 2.2, 1.3], ['veg_croton', 1.6, 1.3], ['veg_bird_paradise', 1.9, 1], ['veg_agave', 1.3, 0.6], ['veg_fern', 1.3, 0.9], ['veg_saw_palmetto', 2.6, 0.8], ['veg_ornamental_grass', 1.3, 0.7]],
 };
 const NAMED: Record<string, number> = {
   royal_palm: 7, coconut_palm: 7, sabal_palm: 4.5, banyan: 13, oak: 10, seagrape: 3.2, bougainvillea: 2.6, hibiscus: 2.2, croton: 1.6, dune_grass: 1.8,
@@ -427,6 +427,36 @@ const EXTRA: Record<string, [string, number, number, boolean]> = {
   beach_shower: ['prop_beach_shower', 1.2, Z.GROUND_PROP, true],
   crane: ['prop_crane', 40, Z.TREE + 1, true],
   stadium: ['bld_stadium_roof', 220, Z.BUILDING + 1, true],
+  // yard pieces (world detail, 2026-12)
+  pergola: ['prop_pergola', 4, Z.CANOPY, true],
+  cabana: ['prop_cabana', 3, Z.CANOPY, true],
+  outdoor_kitchen: ['prop_outdoor_kitchen', 3, Z.GROUND_PROP, true],
+  hot_tub: ['prop_hot_tub', 2.4, Z.GROUND_PROP - 1, false],
+  fire_pit: ['prop_fire_pit', 4, Z.GROUND_PROP, true],
+  lounger_pair: ['prop_lounger_pair', 2, Z.GROUND_PROP, true],
+  umbrella_patio: ['prop_umbrella_patio', 2.7, Z.CANOPY, true],
+  umbrella_patio_teal: ['prop_umbrella_patio_teal', 2.7, Z.CANOPY, true],
+  shade_sail: ['prop_shade_sail', 5, Z.CANOPY, true],
+  outdoor_sofa: ['prop_outdoor_sofa', 3.5, Z.GROUND_PROP, true],
+  pool_equip: ['prop_pool_equip', 1.5, Z.GROUND_PROP, true],
+  playset: ['prop_playset', 4, Z.CANOPY, true],
+  raised_beds: ['prop_raised_beds', 3, Z.GROUND_PROP, true],
+  hammock: ['prop_hammock', 3.5, Z.GROUND_PROP, true],
+  kayak_rack: ['prop_kayak_rack', 3.5, Z.GROUND_PROP, true],
+  potted_palm: ['prop_potted_palm', 1.2, Z.GROUND_PROP, true],
+  pot_cluster: ['prop_pot_cluster', 1.5, Z.GROUND_PROP, true],
+  birdbath: ['prop_birdbath', 0.7, Z.GROUND_PROP, true],
+  koi_pond: ['prop_koi_pond', 3, Z.GROUND_PROP - 1, false],
+  golf_cart: ['prop_golf_cart', 2.4, Z.CAR, true],
+  ac_pair: ['prop_ac_pair', 1.6, Z.GROUND_PROP, true],
+  sandbox: ['prop_sandbox', 1.8, Z.GROUND_PROP - 1, false],
+  stepping_stone: ['prop_stepping_stone', 0.6, Z.GROUND_PROP - 1, false],
+  stepping_stone_b: ['prop_stepping_stone_b', 0.5, Z.GROUND_PROP - 1, false],
+  pier_stucco: ['cap_pier_stucco', 0.6, Z.GROUND_PROP, true],
+  pier_coral: ['cap_pier_coral', 0.6, Z.GROUND_PROP, true],
+  hedge_end: ['cap_hedge_end', 1.2, Z.GROUND_PROP, false],
+  gate_drive: ['cap_gate_drive', 4, Z.GROUND_PROP, true],
+  gate_walk: ['cap_gate_walk', 1.2, Z.GROUND_PROP, true],
 };
 function pickSpecies(p: Prop, art: MapArt, rand: () => number): [Texture, number] | undefined {
   if (p.sp) {

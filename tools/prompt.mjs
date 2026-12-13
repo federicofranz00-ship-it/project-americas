@@ -27,6 +27,10 @@ export function loadPack(pack) {
 
 export function buildPrompt(asset) {
   if (asset.kind === 'reference') return `${asset.prompt} No text, no logos, no watermark.`;
+  if (asset.kind === 'strip')
+    return `${STYLE_PREFIX} A perfectly straight horizontal strip of ${asset.prompt}, seen from directly above, running the full width of the image from the left edge to the right edge, ${asset.stripW} m wide and about ${asset.stripLen ?? 8} m long, centred vertically. The left and right ends must continue seamlessly into each other so the strip tiles endlessly. No end caps, no corners, no gaps. Flat solid pure magenta (#FF00FF) above and below the strip, nothing else in the image. ${NEGATIVE}`;
+  // landmark roofs fill the whole frame; the code cuts them to the footprint
+  if (asset.kind === 'hero') return `${STYLE_PREFIX} ${asset.prompt} ${NEGATIVE}`;
   if (asset.editOf) return `${asset.prompt} Keep the flat pure magenta (#FF00FF) background. ${NEGATIVE}`;
   const bg = asset.kind === 'texture' ? BG_TEXTURE : BG_SPRITE;
   return `${asset.photo ? PHOTO_PREFIX : STYLE_PREFIX} ${asset.prompt} ${bg} ${NEGATIVE}`;

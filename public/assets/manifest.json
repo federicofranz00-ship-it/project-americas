@@ -12737,6 +12737,1110 @@
       "published": {
         "main": "sprites/tex_mulch.png"
       }
+    },
+    "edge_coping": {
+      "pack": "edges",
+      "kind": "strip",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "edge_coping_2.jpg",
+          "files": {
+            "main": "variants/edge_coping/v1.png",
+            "tiled": "variants/edge_coping/v1_tiled.png"
+          },
+          "size": [
+            179,
+            64
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/edge_coping.png"
+      }
+    },
+    "edge_edging": {
+      "pack": "edges",
+      "kind": "strip",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "edge_edging_1.jpg",
+          "files": {
+            "main": "variants/edge_edging/v1.png",
+            "tiled": "variants/edge_edging/v1_tiled.png"
+          },
+          "size": [
+            196,
+            32
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/edge_edging.png"
+      }
+    },
+    "edge_bed_strip": {
+      "pack": "edges",
+      "kind": "strip",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "edge_bed_strip_2.jpg",
+          "files": {
+            "main": "variants/edge_bed_strip/v1.png",
+            "tiled": "variants/edge_bed_strip/v1_tiled.png"
+          },
+          "size": [
+            480,
+            128
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/edge_bed_strip.png"
+      }
+    },
+    "edge_hedge_ficus": {
+      "pack": "edges",
+      "kind": "strip",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "edge_hedge_ficus_1.jpg",
+          "files": {
+            "main": "variants/edge_hedge_ficus/v1.png",
+            "tiled": "variants/edge_hedge_ficus/v1_tiled.png"
+          },
+          "size": [
+            279,
+            128
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/edge_hedge_ficus.png"
+      }
+    },
+    "cap_gate_walk": {
+      "pack": "edges",
+      "kind": "sprite",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "cap_gate_walk_1.jpg",
+          "files": {
+            "main": "variants/cap_gate_walk/v1.png"
+          },
+          "size": [
+            77,
+            10
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/cap_gate_walk.png"
+      }
+    },
+    "cap_pier_coral": {
+      "pack": "edges",
+      "kind": "sprite",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "cap_pier_coral_1.jpg",
+          "files": {
+            "main": "variants/cap_pier_coral/v1.png"
+          },
+          "size": [
+            38,
+            38
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/cap_pier_coral.png"
+      }
+    },
+    "edge_fence_wood": {
+      "pack": "edges",
+      "kind": "strip",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "edge_fence_wood_2.jpg",
+          "files": {
+            "main": "variants/edge_fence_wood/v1.png",
+            "tiled": "variants/edge_fence_wood/v1_tiled.png"
+          },
+          "size": [
+            434,
+            32
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/edge_fence_wood.png"
+      }
+    },
+    "cap_hedge_end": {
+      "pack": "edges",
+      "kind": "sprite",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "cap_hedge_end_1.jpg",
+          "files": {
+            "main": "variants/cap_hedge_end/v1.png"
+          },
+          "size": [
+            77,
+            46
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/cap_hedge_end.png"
+      }
+    },
+    "edge_wall_coral": {
+      "pack": "edges",
+      "kind": "strip",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "edge_wall_coral_1.jpg",
+          "files": {
+            "main": "variants/edge_wall_coral/v1.png",
+            "tiled": "variants/edge_wall_coral/v1_tiled.png"
+          },
+          "size": [
+            375,
+            64
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/edge_wall_coral.png"
+      }
+    },
+    "edge_hedge_flower": {
+      "pack": "edges",
+      "kind": "strip",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "edge_hedge_flower_2.jpg",
+          "files": {
+            "main": "variants/edge_hedge_flower/v1.png",
+            "tiled": "variants/edge_hedge_flower/v1_tiled.png"
+          },
+          "size": [
+            356,
+            128
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/edge_hedge_flower.png"
+      }
+    },
+    "cap_pier_stucco": {
+      "pack": "edges",
+      "kind": "sprite",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "cap_pier_stucco_2.jpg",
+          "files": {
+            "main": "variants/cap_pier_stucco/v1.png"
+          },
+          "size": [
+            38,
+            38
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/cap_pier_stucco.png"
+      }
+    },
+    "edge_curb": {
+      "pack": "edges",
+      "kind": "strip",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "edge_curb_1.jpg",
+          "files": {
+            "main": "variants/edge_curb/v1.png",
+            "tiled": "variants/edge_curb/v1_tiled.png"
+          },
+          "size": [
+            196,
+            64
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/edge_curb.png"
+      }
+    },
+    "edge_chainlink": {
+      "pack": "edges",
+      "kind": "strip",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "edge_chainlink_1.jpg",
+          "files": {
+            "main": "variants/edge_chainlink/v1.png",
+            "tiled": "variants/edge_chainlink/v1_tiled.png"
+          },
+          "size": [
+            1759,
+            32
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/edge_chainlink.png"
+      }
+    },
+    "edge_fence_alu": {
+      "pack": "edges",
+      "kind": "strip",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "edge_fence_alu_2.jpg",
+          "files": {
+            "main": "variants/edge_fence_alu/v1.png",
+            "tiled": "variants/edge_fence_alu/v1_tiled.png"
+          },
+          "size": [
+            1136,
+            32
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/edge_fence_alu.png"
+      }
+    },
+    "cap_post_wood": {
+      "pack": "edges",
+      "kind": "sprite",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "cap_post_wood_1.jpg",
+          "files": {
+            "main": "variants/cap_post_wood/v1.png"
+          },
+          "size": [
+            8,
+            8
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/cap_post_wood.png"
+      }
+    },
+    "cap_gate_drive": {
+      "pack": "edges",
+      "kind": "sprite",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "cap_gate_drive_2.jpg",
+          "files": {
+            "main": "variants/cap_gate_drive/v1.png"
+          },
+          "size": [
+            256,
+            16
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/cap_gate_drive.png"
+      }
+    },
+    "edge_hedge_box": {
+      "pack": "edges",
+      "kind": "strip",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "edge_hedge_box_2.jpg",
+          "files": {
+            "main": "variants/edge_hedge_box/v1.png",
+            "tiled": "variants/edge_hedge_box/v1_tiled.png"
+          },
+          "size": [
+            260,
+            128
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/edge_hedge_box.png"
+      }
+    },
+    "edge_wall_stucco": {
+      "pack": "edges",
+      "kind": "strip",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "edge_wall_stucco_1.jpg",
+          "files": {
+            "main": "variants/edge_wall_stucco/v1.png",
+            "tiled": "variants/edge_wall_stucco/v1_tiled.png"
+          },
+          "size": [
+            321,
+            64
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/edge_wall_stucco.png"
+      }
+    },
+    "prop_pergola": {
+      "pack": "yard",
+      "kind": "sprite",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "prop_pergola_2.jpg",
+          "files": {
+            "main": "variants/prop_pergola/v1.png"
+          },
+          "size": [
+            256,
+            244
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/prop_pergola.png"
+      }
+    },
+    "prop_cabana": {
+      "pack": "yard",
+      "kind": "sprite",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "prop_cabana_1.jpg",
+          "files": {
+            "main": "variants/prop_cabana/v1.png"
+          },
+          "size": [
+            192,
+            192
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/prop_cabana.png"
+      }
+    },
+    "prop_outdoor_kitchen": {
+      "pack": "yard",
+      "kind": "sprite",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "prop_outdoor_kitchen_2.jpg",
+          "files": {
+            "main": "variants/prop_outdoor_kitchen/v1.png"
+          },
+          "size": [
+            192,
+            114
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/prop_outdoor_kitchen.png"
+      }
+    },
+    "prop_hot_tub": {
+      "pack": "yard",
+      "kind": "sprite",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "prop_hot_tub_1.jpg",
+          "files": {
+            "main": "variants/prop_hot_tub/v1.png"
+          },
+          "size": [
+            154,
+            154
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/prop_hot_tub.png"
+      }
+    },
+    "prop_fire_pit": {
+      "pack": "yard",
+      "kind": "sprite",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "prop_fire_pit_2.jpg",
+          "files": {
+            "main": "variants/prop_fire_pit/v1.png"
+          },
+          "size": [
+            256,
+            257
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/prop_fire_pit.png"
+      }
+    },
+    "prop_lounger_pair": {
+      "pack": "yard",
+      "kind": "sprite",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "prop_lounger_pair_2.jpg",
+          "files": {
+            "main": "variants/prop_lounger_pair/v1.png"
+          },
+          "size": [
+            128,
+            140
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/prop_lounger_pair.png"
+      }
+    },
+    "prop_umbrella_patio": {
+      "pack": "yard",
+      "kind": "sprite",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "prop_umbrella_patio_1.jpg",
+          "files": {
+            "main": "variants/prop_umbrella_patio/v1.png"
+          },
+          "size": [
+            173,
+            173
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/prop_umbrella_patio.png"
+      }
+    },
+    "prop_umbrella_patio_teal": {
+      "pack": "yard",
+      "kind": "sprite",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "prop_umbrella_patio_teal_2.jpg",
+          "files": {
+            "main": "variants/prop_umbrella_patio_teal/v1.png"
+          },
+          "size": [
+            173,
+            171
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/prop_umbrella_patio_teal.png"
+      }
+    },
+    "prop_shade_sail": {
+      "pack": "yard",
+      "kind": "sprite",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "prop_shade_sail_1.jpg",
+          "files": {
+            "main": "variants/prop_shade_sail/v1.png"
+          },
+          "size": [
+            320,
+            321
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/prop_shade_sail.png"
+      }
+    },
+    "prop_outdoor_sofa": {
+      "pack": "yard",
+      "kind": "sprite",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "prop_outdoor_sofa_1.jpg",
+          "files": {
+            "main": "variants/prop_outdoor_sofa/v1.png"
+          },
+          "size": [
+            224,
+            217
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/prop_outdoor_sofa.png"
+      }
+    },
+    "prop_pool_equip": {
+      "pack": "yard",
+      "kind": "sprite",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "prop_pool_equip_1.jpg",
+          "files": {
+            "main": "variants/prop_pool_equip/v1.png"
+          },
+          "size": [
+            96,
+            82
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/prop_pool_equip.png"
+      }
+    },
+    "prop_playset": {
+      "pack": "yard",
+      "kind": "sprite",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "prop_playset_2.jpg",
+          "files": {
+            "main": "variants/prop_playset/v1.png"
+          },
+          "size": [
+            256,
+            262
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/prop_playset.png"
+      }
+    },
+    "prop_raised_beds": {
+      "pack": "yard",
+      "kind": "sprite",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "prop_raised_beds_1.jpg",
+          "files": {
+            "main": "variants/prop_raised_beds/v1.png"
+          },
+          "size": [
+            192,
+            152
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/prop_raised_beds.png"
+      }
+    },
+    "prop_hammock": {
+      "pack": "yard",
+      "kind": "sprite",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "prop_hammock_2.jpg",
+          "files": {
+            "main": "variants/prop_hammock/v1.png"
+          },
+          "size": [
+            224,
+            63
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/prop_hammock.png"
+      }
+    },
+    "prop_kayak_rack": {
+      "pack": "yard",
+      "kind": "sprite",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "prop_kayak_rack_1.jpg",
+          "files": {
+            "main": "variants/prop_kayak_rack/v1.png"
+          },
+          "size": [
+            224,
+            109
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/prop_kayak_rack.png"
+      }
+    },
+    "prop_potted_palm": {
+      "pack": "yard",
+      "kind": "sprite",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "prop_potted_palm_2.jpg",
+          "files": {
+            "main": "variants/prop_potted_palm/v1.png"
+          },
+          "size": [
+            77,
+            77
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/prop_potted_palm.png"
+      }
+    },
+    "prop_pot_cluster": {
+      "pack": "yard",
+      "kind": "sprite",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "prop_pot_cluster_1.jpg",
+          "files": {
+            "main": "variants/prop_pot_cluster/v1.png"
+          },
+          "size": [
+            96,
+            93
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/prop_pot_cluster.png"
+      }
+    },
+    "prop_birdbath": {
+      "pack": "yard",
+      "kind": "sprite",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "prop_birdbath_2.jpg",
+          "files": {
+            "main": "variants/prop_birdbath/v1.png"
+          },
+          "size": [
+            45,
+            45
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/prop_birdbath.png"
+      }
+    },
+    "prop_koi_pond": {
+      "pack": "yard",
+      "kind": "sprite",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "prop_koi_pond_1.jpg",
+          "files": {
+            "main": "variants/prop_koi_pond/v1.png"
+          },
+          "size": [
+            192,
+            169
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/prop_koi_pond.png"
+      }
+    },
+    "prop_golf_cart": {
+      "pack": "yard",
+      "kind": "sprite",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "prop_golf_cart_1.jpg",
+          "files": {
+            "main": "variants/prop_golf_cart/v1.png"
+          },
+          "size": [
+            77,
+            191
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/prop_golf_cart.png"
+      }
+    },
+    "prop_ac_pair": {
+      "pack": "yard",
+      "kind": "sprite",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "prop_ac_pair_1.jpg",
+          "files": {
+            "main": "variants/prop_ac_pair/v1.png"
+          },
+          "size": [
+            102,
+            51
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/prop_ac_pair.png"
+      }
+    },
+    "prop_sandbox": {
+      "pack": "yard",
+      "kind": "sprite",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "prop_sandbox_2.jpg",
+          "files": {
+            "main": "variants/prop_sandbox/v1.png"
+          },
+          "size": [
+            115,
+            115
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/prop_sandbox.png"
+      }
+    },
+    "prop_stepping_stone": {
+      "pack": "yard",
+      "kind": "sprite",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "prop_stepping_stone_1.jpg",
+          "files": {
+            "main": "variants/prop_stepping_stone/v1.png"
+          },
+          "size": [
+            38,
+            36
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/prop_stepping_stone.png"
+      }
+    },
+    "prop_stepping_stone_b": {
+      "pack": "yard",
+      "kind": "sprite",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "prop_stepping_stone_b_1.jpg",
+          "files": {
+            "main": "variants/prop_stepping_stone_b/v1.png"
+          },
+          "size": [
+            32,
+            32
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/prop_stepping_stone_b.png"
+      }
+    },
+    "veg_foxtail_palm": {
+      "pack": "yard",
+      "kind": "sprite",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "veg_foxtail_palm_1.jpg",
+          "files": {
+            "main": "variants/veg_foxtail_palm/v1.png"
+          },
+          "size": [
+            256,
+            255
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/veg_foxtail_palm.png"
+      }
+    },
+    "veg_travelers_palm": {
+      "pack": "yard",
+      "kind": "sprite",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "veg_travelers_palm_2.jpg",
+          "files": {
+            "main": "variants/veg_travelers_palm/v1.png"
+          },
+          "size": [
+            256,
+            134
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/veg_travelers_palm.png"
+      }
+    },
+    "veg_frangipani": {
+      "pack": "yard",
+      "kind": "sprite",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "veg_frangipani_1.jpg",
+          "files": {
+            "main": "variants/veg_frangipani/v1.png"
+          },
+          "size": [
+            256,
+            248
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/veg_frangipani.png"
+      }
+    },
+    "veg_mango": {
+      "pack": "yard",
+      "kind": "sprite",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "veg_mango_2.jpg",
+          "files": {
+            "main": "variants/veg_mango/v1.png"
+          },
+          "size": [
+            384,
+            369
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/veg_mango.png"
+      }
+    },
+    "veg_citrus": {
+      "pack": "yard",
+      "kind": "sprite",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "veg_citrus_1.jpg",
+          "files": {
+            "main": "variants/veg_citrus/v1.png"
+          },
+          "size": [
+            192,
+            190
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/veg_citrus.png"
+      }
+    },
+    "veg_bird_paradise": {
+      "pack": "yard",
+      "kind": "sprite",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "veg_bird_paradise_1.jpg",
+          "files": {
+            "main": "variants/veg_bird_paradise/v1.png"
+          },
+          "size": [
+            115,
+            109
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/veg_bird_paradise.png"
+      }
+    },
+    "veg_agave": {
+      "pack": "yard",
+      "kind": "sprite",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "veg_agave_1.jpg",
+          "files": {
+            "main": "variants/veg_agave/v1.png"
+          },
+          "size": [
+            77,
+            77
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/veg_agave.png"
+      }
+    },
+    "veg_fern": {
+      "pack": "yard",
+      "kind": "sprite",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "veg_fern_1.jpg",
+          "files": {
+            "main": "variants/veg_fern/v1.png"
+          },
+          "size": [
+            77,
+            77
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/veg_fern.png"
+      }
+    },
+    "veg_saw_palmetto": {
+      "pack": "yard",
+      "kind": "sprite",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "veg_saw_palmetto_2.jpg",
+          "files": {
+            "main": "variants/veg_saw_palmetto/v1.png"
+          },
+          "size": [
+            160,
+            159
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/veg_saw_palmetto.png"
+      }
+    },
+    "veg_ornamental_grass": {
+      "pack": "yard",
+      "kind": "sprite",
+      "variants": [
+        {
+          "n": 1,
+          "raw": "veg_ornamental_grass_1.jpg",
+          "files": {
+            "main": "variants/veg_ornamental_grass/v1.png"
+          },
+          "size": [
+            77,
+            77
+          ]
+        }
+      ],
+      "chosen": 1,
+      "published": {
+        "main": "sprites/veg_ornamental_grass.png"
+      }
     }
   }
 }

@@ -747,15 +747,24 @@ at least one place worth exploring.
 
 ## 9. Progress log (each session updates this)
 
-- [ ] Session 1 — Ground, edges, houses and villas
+- [x] Session 1 — Ground, edges, houses and villas (2026-12-13)
 - [ ] Session 2 — Water edges, beaches, docks and boats
 - [ ] Session 3 — Shops, apartments, industry, roofs
 - [ ] Session 4 — Landmark set pieces
 - [ ] Session 5 — Farms, marsh, outer map
 
-Reference file names (filled in by Session 1):
+Reference file names (filled in by Session 1), in assets/refs/overhaul/ (gitignored):
+villa_pools, condo_pool_deck, beach_culdesac, tower_helipad, downtown_waterfront, waterfront_villa, runway, stadium,
+beach_boardwalk_1, beach_boardwalk_2, causeway_marina, fuel_depot, farmland, calle_vieja_block, mall_vault, bank_plaza,
+police_hq, nightclub_corner, villa_street_fountain, villa_dock (.png each).
 
 Notes and leftovers:
 
 - 2026-12-12 (before Session 1): the 12 Session 1 ground textures are made (pack ground3, Nano Banana 2.1, 1024 px because Flow has no 2K for 2.1), processed and chosen, graded in assets/redo.md. Not used in the game yet. tex_stepping is a C: do stepping stones as sprites or a strip instead. Session 1 can skip the texture batch.
 - 2026-12-12: the 12 edge strips and 6 caps/gates are generated too (raw only, assets/raw/edges/, picks and grades in assets/redo.md). Session 1 adds strip processing, then processes them with those picks; its only remaining art batch is the 22 yard props and 10 plants (plus stepping-stone sprites to replace tex_stepping).
+- 2026-12-13, Session 1 done:
+  - **Art:** pack yard (34 sprites, NB2.1: 24 yard props incl. 2 stepping stones, 10 plants), edges processed as repeating strips (tools/process.mjs processStrip; strips stay out of the atlas). Grades in assets/redo.md.
+  - **Renderer:** strip materials drawn along a line (build.ts stripShapes, Shape.uv); walls take Wall.style (hedge box/ficus/flower, wall stucco/peach/mint/sky/coral, fence wood/pool); MapData.edges (bed, edging, coping, curb); pool coping is a strip now; 11 new ground surfaces.
+  - **Generator (blocks.ts):** house drives in brick/pavers/concrete by district; every back-yard pool sits on a travertine deck with loungers, umbrella, pump, sometimes a cabana; no pool means a patio with a table, sofa or pergola; 1-3 yard pieces by district; beds along the front wall and the back fence; styled lot lines; villa street walls with piers; AC units; stepping-stone paths; suburban block centres get groves, greens (path, trees, benches, play area) and community gardens; car parks no street can reach turn back to lawn; turnarounds on wider dead ends and slid back off the water.
+  - **tools/check-detail.ts** baseline: pools without deck 0, car parks with no way in 1, houses with no lot line 75, bare patches 55 (city edge excluded), dead ends without turnaround 0.
+  - **Leftovers:** cap_gate_drive, cap_gate_walk, cap_hedge_end and cap_post_wood are registered as extras but not placed yet (gates at drive gaps); edge_hedge_flower lost its magenta flowers to the chroma key (redo with a green key or NB3); golf_cart and kayak_rack wait for Session 2 (docks, island drives). Before/after shots: docs/review/detail/s1-before, s1-after (not committed).

@@ -25,12 +25,29 @@ export interface MapData {
   props: Prop[];
   /** Fences, walls and road barriers: solid lines (physics + a drawn line). */
   walls?: Wall[];
+  /** Flat textured lines in the ground (coping, beds, edging, curbs). */
+  edges?: Edge[];
 }
 
 export interface Wall {
   id: string;
   kind: 'fence' | 'wall' | 'barrier' | 'hedge' | 'chainlink';
   pts: Vec[];
+  /**
+   * Which look (drawn as a textured strip): hedges 'box' | 'ficus' | 'flower'; walls 'stucco' |
+   * 'peach' | 'mint' | 'sky' | 'coral'; fences 'wood' | 'pool'. Missing: the kind's default.
+   */
+  style?: string;
+}
+
+/** A flat line drawn into the ground along `pts` (pool coping, garden beds, brick edging, curbs). Not solid. */
+export interface Edge {
+  kind: 'coping' | 'bed' | 'edging' | 'curb';
+  pts: Vec[];
+  /** Closed loop (back to the first point). */
+  closed?: boolean;
+  /** Width, meters (default by kind). */
+  w?: number;
 }
 
 /**
@@ -102,7 +119,19 @@ export type Surface =
   /** Damp sand along the waterline. */
   | 'wetsand'
   /** Surf foam along a beach's waterline (drawn on the water). */
-  | 'foam';
+  | 'foam'
+  // garden and yard surfaces (world detail, 2026-12)
+  | 'travertine'
+  | 'brick'
+  | 'paver_drive'
+  | 'cobble'
+  | 'terracotta'
+  | 'mulch'
+  | 'flowerbed'
+  | 'lawn'
+  | 'lawn_dry'
+  | 'groundcover'
+  | 'deck';
 
 /**
  * `land` lots are dry land on a map whose ground is water (coast, islands); `water` lots are rivers,
