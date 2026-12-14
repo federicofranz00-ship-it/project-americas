@@ -1,0 +1,8 @@
+{
+  "kind": "plaza", "size": [44, 44], "stretch": [0.08, 0.08], "mirror": true, "surface": "plaza",
+  "buildings": [{ "type": "office", "poly": [[11.05, 4.45], [33, 4.45], [33, 21.9], [11.05, 21.9]], "floors": 4, "door": [22, 21.9], "name": "Office building" }],
+  "props": [],
+  "trees": [["palm", 2.5, 5.5], ["palm", 2, 17], ["palm", 1.6, 29.7], ["palm", 2.5, 39.6], ["palm", 41.2, 5.5], ["palm", 41, 17.9], ["palm", 40.7, 38.5]],
+  "lights": [[10, 25], [34, 25]],
+  "drives": []
+}

@@ -627,3 +627,27 @@ Three spare ground variants already on disk are published too (`tex_asphalt_b`, 
 **With no templates the map is byte-for-byte the same as before.**
 
 **Waiting on:** the Flow art for the five proof templates. Claude in Chrome was not connected when the batch was sent.
+
+### 2026-12-14: Phase 3, the first five templates (review checkpoint)
+
+**Painted in Flow** (Nano Banana 3, 2K, two versions each; raw files in `assets/raw/lots/`). The picks:
+- gas station: version 2;
+- strip mall: version 2;
+- office plaza: version 1;
+- motel: version 1;
+- corner shop: version 2, with the road sliver on its left edge cropped off.
+
+They are saved as `public/assets/lots/<kind>_1/ground.webp` (1600 px). Each `lot.json` was measured against a metre grid over the painting:
+- the building footprints sit on the painted roofs;
+- parked cars sit in the painted stalls;
+- the canopy and pumps sit over the painted islands;
+- live palms sit on the painted ones;
+- driveway aprons sit at the painted kerb gaps.
+
+**Placed:** 17 gas stations, 19 strip malls, 12 motels, 34 corner shops and 2 office plazas.
+
+**Fix:** the corner test took the same avenue going on past a junction, or a side street on the far side of the avenue, for the cross street. A cross street must now run across the frontage and into the lot's side.
+
+**Checks:** nothing overlaps, every building has an interior, and roads are at the baseline.
+
+**Not yet:** painted crates, dumpsters, benches and fountains have no collision (the `solid` outlines are not wired in). With one template per kind, repeats are only kept 400 m apart.

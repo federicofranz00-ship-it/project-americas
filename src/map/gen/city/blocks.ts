@@ -313,7 +313,9 @@ export function populate(data: MapData, net: Net, seed: number, areas: Areas, op
       let flip = tp.mirror !== false && rand() < 0.5;
       if (tp.corner) {
         // the picture's left edge goes on the end of the frontage nearer the cross street
-        const nearEnd = (q: Vec) => [...segs.query(q[0] - 14, q[1] - 14, q[0] + 14, q[1] + 14)].some((sg) => sg.L !== L && sg.a !== sg.b && segDist(q, sg.a, sg.b) < 14);
+        // a cross street: another road, running across the frontage (not the same road going on), into this side
+        const across = (sg: { a: Vec; b: Vec }) => Math.abs(dot2(norm(sub(sg.b, sg.a)), fr.t)) < 0.6 && Math.max(dot2(sub(sg.a, a), fr.n), dot2(sub(sg.b, a), fr.n)) > 4;
+        const nearEnd = (q: Vec) => [...segs.query(q[0] - 14, q[1] - 14, q[0] + 14, q[1] + 14)].some((sg) => sg.L !== L && sg.a !== sg.b && segDist(q, sg.a, sg.b) < 14 && across(sg));
         const endA = nearEnd(sub(a, mul(fr.t, 2))), endB = nearEnd(add(add(a, mul(fr.t, w)), mul(fr.t, 2)));
         if (!endA && !endB) continue;
         const handed = fr.n[0] * fr.t[1] - fr.n[1] * fr.t[0] > 0;
