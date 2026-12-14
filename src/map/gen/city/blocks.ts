@@ -560,6 +560,11 @@ export function populate(data: MapData, net: Net, seed: number, areas: Areas, op
    * back). `FR(x, w, d, setback)` is a rectangle along the frontage from position x, `atS(x)` the
    * point there on the clearance line: along the road (the old placement) or a plot's frame.
    */
+  /**
+   * A house on its own lot (Phase 2, home districts): the yard runs back to the lot's back line
+   * (backV, from the house front), and the lot lines are fenced through fence() (once per line).
+   */
+  let plotYard: { backV: number; fence: (kind: Wall['kind'], style: string | undefined) => void } | null = null;
   const raise = (L: L, side: 1 | -1, s: number, z: Z, t: BuildingType, d: ReturnType<typeof dims>, w: number, dd: number, r: FrontR, FR: (x: number, w: number, d: number, sb: number) => FrontR, atS: (x: number) => Vec): Building => {
       const extra: Partial<Building> = {};
       if (t === 'house' && rand() < (z === 'villas' || z === 'grove' || z === 'gables' ? 0.85 : 0.55)) extra.roof = 'terracotta';
@@ -685,6 +690,54 @@ export function populate(data: MapData, net: Net, seed: number, areas: Areas, op
     downtown: { area: () => 1300 + rand() * 2600, depth: 52, minFront: 16, minArea: 450 },
     financial: { area: () => 1500 + rand() * 2800, depth: 55, minFront: 18, minArea: 500 },
     midtown: { area: () => 650 + rand() * 1300, depth: 42, minFront: 12, minArea: 280 },
+  };
+  // --- house lots (home districts): each house's lot runs from the street back to the line halfway to
+  // the street behind (the back yards meet there), its side lines halfway between neighbours
+  const HOMES = new Set<Z>(opts.plots ? ['suburb', 'westside', 'northside', 'tilted', 'grove', 'gables'] : []);
+  /** One setback a street side (varied a metre or so house to house). */
+  const streetSet = new Map<L, [number, number]>();
+  /** The house lots, for the interior pass to leave alone. */
+  const homeYards: Vec[][] = [];
+  /** Lot lines already fenced (samples 1 m apart): the neighbour's side of a shared line is skipped. */
+  const fencedAt = new Hash<Vec>(16);
+  const fencedNear = (p: Vec) => [...fencedAt.query(p[0] - 0.7, p[1] - 0.7, p[0] + 0.7, p[1] + 0.7)].some((q) => dist(p, q) < 0.7);
+  /** Fence along a polyline, leaving out the stretches a neighbour has fenced already. */
+  const fenceLine = (pts: Vec[], kind: Wall['kind'], style: string | undefined) => {
+    const sm: { p: Vec; e: number; keep: boolean }[] = [];
+    for (let i = 0; i < pts.length - 1; i++) {
+      const a = pts[i], b = pts[i + 1];
+      const m = Math.max(1, Math.round(dist(a, b)));
+      for (let j = i === 0 ? 0 : 1; j <= m; j++) {
+        const p = add(a, mul(sub(b, a), j / m));
+        sm.push({ p, e: j === m ? -1 - i : i, keep: !fencedNear(p) });
+      }
+    }
+    let run: typeof sm = [];
+    const flush = () => {
+      if (run.length >= 2 && dist(run[0].p, run[run.length - 1].p) > 1.5)
+        fences.push({ kind, style, pts: run.filter((r, j) => j === 0 || j === run.length - 1 || r.e < 0).map((r) => r.p) });
+      run = [];
+    };
+    for (const x of sm) {
+      if (x.keep) run.push(x);
+      else flush();
+    }
+    flush();
+    for (const x of sm) if (x.keep) fencedAt.add(x.p, x.p[0], x.p[1], x.p[0], x.p[1]);
+  };
+  /** How far back from road L's centre line (on that side, at x) the lot reaches: where another road is as near. */
+  const backAt = (L: L, side: 1 | -1, x: number, v0: number) => {
+    const a = L.line.at(Math.max(0, Math.min(L.line.length, x)));
+    const nn = mul(right(a.t), side);
+    let v = v0;
+    for (; v < 80; v += 2) {
+      const q = add(a.p, mul(nn, v));
+      if (wet(q)) return v - 2;
+      let near = Infinity;
+      for (const sg of segs.query(q[0] - v, q[1] - v, q[0] + v, q[1] + v)) if (sg.L !== L && sg.a !== sg.b) near = Math.min(near, segDist(q, sg.a, sg.b));
+      if (near <= v) return v;
+    }
+    return v;
   };
   const plottedBlocks = new Set<(typeof net.blocks)[number]>();
   for (const blk of net.blocks) {
@@ -896,6 +949,7 @@ export function populate(data: MapData, net: Net, seed: number, areas: Areas, op
     if (L.up || L.r.kind === 'alley' || L.r.kind === 'highway') continue;
     for (const side of [1, -1] as const) {
       let s = 6 + rand() * 4;
+      let lastLine: number | null = null;
       while (s < L.line.length - 8) {
         const here = L.line.at(s).p;
         const z = zoneAt(here);
@@ -956,13 +1010,50 @@ export function populate(data: MapData, net: Net, seed: number, areas: Areas, op
         }
         const t = pick(z);
         const d = dims(z, t);
+        const lotted = t === 'house' && HOMES.has(z);
+        if (lotted) {
+          let ss = streetSet.get(L);
+          const base = () => (LUSH.has(z) ? 4.5 : 3.5) + rand() * 3;
+          if (!ss) streetSet.set(L, (ss = [base(), base()]));
+          d.set = ss[side > 0 ? 0 : 1] + (rand() - 0.5) * 1.2;
+        }
         let placed = false;
         for (const shrink of [1, 0.75, 0.55]) {
-          const w = d.w * (shrink === 1 ? 1 : 0.85), dd = d.d * shrink;
+          const w = d.w * (shrink === 1 ? 1 : 0.85);
+          let dd = d.d * shrink;
           if (s + w > L.line.length - 4) break;
+          let lot: { xL: number; xR: number; b: number[] } | null = null;
+          if (lotted) {
+            const xL: number = lastLine !== null && s - lastLine < 7 ? lastLine : s - 1.5;
+            const xR = Math.min(L.line.length, s + w + d.gap / 2);
+            const v0 = L.half + d.set + 6;
+            const b = [backAt(L, side, xL, v0), backAt(L, side, (xL + xR) / 2, v0), backAt(L, side, xR, v0)];
+            // (too shallow for a yard of its own: the house goes in the old way, its yard a set depth)
+            const dl = Math.min(dd, Math.min(...b) - 0.8 - L.half - d.set - 3);
+            if (dl >= 7) {
+              dd = dl;
+              lot = { xL, xR, b };
+            }
+          }
           const r = frontRect(L, s, side, w, dd, d.set);
           if (blocked(r.poly, 0.3)) continue;
-          raise(L, side, s, z, t, d, w, dd, r, (x, ww, d2, sb) => frontRect(L, x, side, ww, d2, sb), (x) => L.line.at(x).p);
+          if (lot) {
+            const { xL, xR, b } = lot;
+            const P = (x: number, v: number): Vec => {
+              const a = L.line.at(x);
+              return add(a.p, mul(right(a.t), side * v));
+            };
+            const xs = [xL, (xL + xR) / 2, xR];
+            const vClip = L.half + d.set + dd * 0.55;
+            homeYards.push(clockwise([P(xL, L.half), ...xs.map((x, k) => P(x, b[k])), P(xR, L.half)]));
+            plotYard = { backV: Math.min(...b) - 0.8 - L.half - d.set, fence: (kind, style) => fenceLine([P(xL, vClip), ...xs.map((x, k) => P(x, b[k])), P(xR, vClip)], kind, style) };
+          }
+          const bld = raise(L, side, s, z, t, d, w, dd, r, (x, ww, d2, sb) => frontRect(L, x, side, ww, d2, sb), (x) => L.line.at(x).p);
+          plotYard = null;
+          if (lot) {
+            bld.plot = true;
+            lastLine = lot.xR;
+          }
           s += w + d.gap;
           placed = true;
           break;
@@ -1692,12 +1783,17 @@ export function populate(data: MapData, net: Net, seed: number, areas: Areas, op
           Y = Math.max(Y, pool.deck[3] - dd + (villa ? 3.5 : 2));
         }
       }
+      if (plotYard) {
+        if (pool && pool.deck[3] > plotYard.backV - 1.2) pool = null;
+        Y = Math.max(2, plotYard.backV - dd);
+      }
       const backV = dd + Y;
 
       // --- lot lines: hedges, stucco or coral walls, wood fences -------------------------------------
       const kind: Wall['kind'] = lush ? (rand() < 0.7 ? 'hedge' : 'wall') : z === 'havana' ? 'wall' : rand() < 0.65 ? 'fence' : rand() < 0.6 ? 'hedge' : 'chainlink';
       const style = wallStyle(kind, z, villa);
-      if (rand() < (lush ? 0.95 : 0.88)) fences.push({ kind, style, pts: [at(-1.4, dd * 0.55), at(-1.4, backV), at(w + 1.4, backV), at(w + 1.4, dd * 0.55)] });
+      if (plotYard) plotYard.fence(kind, style);
+      else if (rand() < (lush ? 0.95 : 0.88)) fences.push({ kind, style, pts: [at(-1.4, dd * 0.55), at(-1.4, backV), at(w + 1.4, backV), at(w + 1.4, dd * 0.55)] });
 
       // --- front: a path to the door, beds along the house, mailbox, bins -----------------------------
       const fountain = villa && set >= 11 && rand() < 0.45;
@@ -2108,6 +2204,10 @@ export function populate(data: MapData, net: Net, seed: number, areas: Areas, op
     const TOWN = new Set<Z>(['midtown', 'havana', 'deco', 'resort', 'condo', 'uptown']);
     const C = 3.5;
     const yards = new Hash<Vec[]>(48);
+    for (const y of homeYards) {
+      const xs = y.map((p) => p[0]), ys = y.map((p) => p[1]);
+      yards.add(y, Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys));
+    }
     for (const f of fences) {
       if (f.pts.length !== 4) continue;
       const xs = f.pts.map((p) => p[0]), ys = f.pts.map((p) => p[1]);

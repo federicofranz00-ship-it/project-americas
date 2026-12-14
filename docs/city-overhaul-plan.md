@@ -490,3 +490,24 @@ Three spare ground variants already on disk are published too (`tex_asphalt_b`, 
 **Pictures:** `docs/review/overhaul/phase2/` and `compare2_*.jpg` (before on the left).
 
 **Still open for this phase:** the suburbs (house plots), the industrial districts (yards with truck courts) and the other town districts (havana, deco, resort and so on).
+
+### 2026-12-14: Phase 2, home districts (suburb, westside, northside, tilted, grove, gables)
+
+**First try, dropped:** I first split the home blocks with the same plot splitter as downtown. In deep blocks it made long strips running through the middle, and about a third of the plots stayed empty.
+
+**What the generator does now:** houses still go along each street, and each house gets its own lot.
+- **Setback:** one setback per street side, varied by about a metre from house to house.
+- **Back line:** a lot runs back from the street to the line where another road is just as near, so back yards on opposite streets meet halfway. Near a corner that line runs on a diagonal.
+- **Side lines:** halfway between neighbouring houses.
+- **Yard:** the house's back yard (pool, patio, playset and so on) fills the lot back to its back line. A pool that doesn't fit is left out.
+- **Fences:** the side and back lines are fenced, hedged or walled, starting just behind the drive. Each line is fenced once, so neighbours don't get double fences.
+- **Shallow places:** where a lot is too shallow for a yard of its own, the house goes in the old way. House counts are about the same as before (suburb 6,132 against 6,148).
+- **Block middles:** the interior pass now leaves the house lots alone, so it only fills ground no lot covers.
+
+**Checks:**
+- `check-detail`: no new problems; houses with no lot line went to 0.
+- `check-overlaps`: 1 item, as before.
+- `check-roads`: same as the baseline.
+- `check:interiors`: OK.
+
+**Pictures:** `docs/review/overhaul/phase2s/` and `compare2_suburb.jpg` (before on the left).
