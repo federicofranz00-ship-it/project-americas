@@ -25,6 +25,8 @@ export const GOLF: Vec[][] = [oval([1300, 4830], 170, 120, 28)];
 export const PARKS: Vec[][] = [oval([3250, 2560], 80, 100, 24), oval([2150, 1000], 120, 90, 24), oval([1250, 5450], 150, 110, 28)];
 
 export interface CityOptions {
+  /** Lay the town districts out plot by plot (city overhaul Phase 2); false: the old street walk. */
+  plots?: boolean;
   /** Streets and ground only (no buildings or props). */
   streetsOnly?: boolean;
 }
@@ -251,7 +253,7 @@ export function generateCity(seed = 11, opts: CityOptions = {}): MapData & { net
   };
   if (!opts.streetsOnly) {
     const nLots = data.lots.length;
-    populate(data, net, seed, { airport: AIRPORT, golf: GOLF, parks: PARKS, islands: g.islands, stadium: STADIUM, wetland: g.wetland });
+    populate(data, net, seed, { airport: AIRPORT, golf: GOLF, parks: PARKS, islands: g.islands, stadium: STADIUM, wetland: g.wetland }, { plots: opts.plots ?? true });
     // farm lines stop at whatever was built on the parcels, and at ponds
     const obst: Vec[][] = [...data.buildings.map((b) => b.poly), ...data.lots.slice(nLots).filter((l) => l.kind !== 'field').map((l) => l.poly), ...g.lakes];
     const grid = new Map<string, Vec[][]>();

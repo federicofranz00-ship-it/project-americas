@@ -5,6 +5,7 @@ import { PolySet, waterTest } from '../../water';
 import type { Net } from './streets';
 import { WORLD, districtAt, naturalShore, type Zone } from './geo';
 import { footprint, type Footprint } from './shapes';
+import { frontFrame, spanAt, splitPlots, type Plot, type PlotOpts } from './plots';
 
 /**
  * Everything built along the streets: buildings on every frontage (type and size by district),
@@ -50,7 +51,7 @@ const TYPES: Record<Z, [BuildingType, number][]> = {
 
 const POOL_ZONES: Partial<Record<Z, number>> = { suburb: 0.4, gables: 0.45, grove: 0.35, westside: 0.25, villas: 0.85, condo: 0.2, island: 0.2, uptown: 0.12 };
 
-export function populate(data: MapData, net: Net, seed: number, areas: Areas): void {
+export function populate(data: MapData, net: Net, seed: number, areas: Areas, opts: { plots?: boolean } = {}): void {
   const rand = rng(seed * 101 + 3);
   const { lots, buildings, props } = data;
   const walls: Wall[] = (data.walls = []);
@@ -553,7 +554,344 @@ export function populate(data: MapData, net: Net, seed: number, areas: Areas): v
       dress.push({ type: 'parking_light', p: add(fr.center, add(mul(fr.t, u - w / 2), mul(fr.n, 0))), rot: Math.atan2(fr.t[1], fr.t[0]), r: 0.3, walk: true });
     void d;
   };
+  type FrontR = ReturnType<typeof frontRect>;
+  /**
+   * One building and everything that goes with it (roof, drive, yard, service side, car park out
+   * back). `FR(x, w, d, setback)` is a rectangle along the frontage from position x, `atS(x)` the
+   * point there on the clearance line: along the road (the old placement) or a plot's frame.
+   */
+  const raise = (L: L, side: 1 | -1, s: number, z: Z, t: BuildingType, d: ReturnType<typeof dims>, w: number, dd: number, r: FrontR, FR: (x: number, w: number, d: number, sb: number) => FrontR, atS: (x: number) => Vec): Building => {
+      const extra: Partial<Building> = {};
+      if (t === 'house' && rand() < (z === 'villas' || z === 'grove' || z === 'gables' ? 0.85 : 0.55)) extra.roof = 'terracotta';
+      // modern villas: flat white roofs
+      if (t === 'house' && (z === 'villas' || z === 'gables') && rand() < 0.3) extra.roof = 'membrane';
+      // glass towers; painted roofs in the beach quarter
+      if ((t === 'office' || t === 'apartment' || t === 'hotel') && d.floors >= 12 && rand() < 0.7) extra.roof = 'glass';
+      else if (z === 'deco' && t !== 'house') extra.roof = 'pastel';
+      else if ((z === 'resort' || z === 'condo' || z === 'havana' || z === 'grove') && t !== 'house' && rand() < 0.35) extra.roof = 'pastel';
+      const fp = footprint(t, z === 'villas' || (t === 'house' && w > 18), w, dd, d.floors, rand);
+      const { W: toW, b: bld } = addShaped(r, w, dd, fp, t, d.floors, extra);
+      const lrect = (q: [number, number, number, number]) => [toW([q[0], q[1]]), toW([q[2], q[1]]), toW([q[2], q[3]]), toW([q[0], q[3]])];
+      if (fp.garage) {
+        // a driveway from the garage door to the street, often with the car on it
+        const [g0, g1] = fp.garage;
+        const dw = lrect([Math.min(g0[0], g1[0]) - 0.3, -d.set + 0.05, Math.max(g0[0], g1[0]) + 0.3, g0[1]]);
+        addLot(dw, 'generic', t === 'house' ? driveSurf(z) : 'concrete');
+        apron(L, toW([(g0[0] + g1[0]) / 2, -d.set]), side, Math.abs(g1[0] - g0[0]) / 2 + 0.6, 'concrete');
+        const mid = toW([(g0[0] + g1[0]) / 2, g0[1] - 3]);
+        prop('parked_car', mid, Math.atan2(r.n[1], r.n[0]), rand() < 0.45 ? {} : { vacant: true });
+      }
+      // no garage: a concrete drive down the side of the house, usually with the car on it
+      let driveU: number | undefined;
+      if (t === 'house' && !fp.garage && (FARM.has(z) || rand() < 0.8)) {
+        const v1 = Math.min(dd * 0.5, dd - 1.5);
+        for (const [a, b2] of [[w + 0.5, w + 3.5], [-3.5, -0.5]] as const) {
+          const dw = lrect([a, -d.set + 0.05, b2, v1]);
+          // (tested from just inside the sidewalk's edge: the road's own clearance ends there)
+          if (blocked(lrect([a, -d.set + 0.7, b2, v1]), 0.2)) continue;
+          addLot(dw, 'generic', FARM.has(z) ? 'gravel' : driveSurf(z));
+          driveU = (a + b2) / 2;
+          apron(L, toW([driveU, -d.set]), side, 2, 'concrete');
+          // (in the island, villa and grove districts some people get about in a golf cart instead)
+          if ((z === 'island' || z === 'villas' || z === 'grove' || z === 'gables') && rand() < 0.14) prop('extra', toW([driveU, v1 - 1.8]), Math.atan2(r.n[1], r.n[0]) + Math.PI / 2, { sp: 'golf_cart' });
+          else prop('parked_car', toW([driveU, v1 - 2.7]), Math.atan2(r.n[1], r.n[0]), rand() < 0.72 ? {} : { vacant: true });
+          break;
+        }
+      }
+      if (fp.court && t === 'motel') {
+        const c = fp.court;
+        const pk = lrect([c[0] + 0.5, 0.2, c[2] - 0.5, c[3] - 0.5]);
+        addLot(pk, 'parking', 'parking', false);
+        // cars nose-in along the rooms
+        for (let u = c[0] + 2; u < c[2] - 2; u += 2.7) if (rand() < 0.5) prop('parked_car', toW([u, c[3] - 3.2]), Math.atan2(-r.n[1], -r.n[0]) + Math.PI);
+      }
+      if (fp.court && t === 'house') {
+        // a pool in the villa's courtyard, on a travertine deck
+        const c = fp.court;
+        const m = 1.6;
+        if (c[2] - c[0] > 5 && c[3] - c[1] > 5) {
+          addLot(lrect([c[0] + 0.1, c[1] + 0.1, c[2] - 0.1, c[3] - 0.1]), 'generic', 'travertine', false);
+          addLot(lrect([c[0] + m, c[1] + m, c[2] - m, c[3] - m]), 'water', 'water', false);
+        }
+      }
+      dressBuilding(L, r, w, dd, d.set, fp, toW, bld, t, z, driveU);
+      if ((t === 'warehouse' || t === 'workshop' || t === 'garage') && FARM.has(z) && d.set > 2.5) {
+        // the farm drive: gravel from the road to the barn doors
+        const du0 = w * 0.5 - 3;
+        if (!blocked(lrect([du0, -d.set + 0.7, du0 + 6, -0.4]), 0.1)) {
+          addLot(lrect([du0, -d.set + 0.05, du0 + 6, -0.05]), 'generic', 'gravel');
+          apron(L, toW([du0 + 3, -d.set]), side, 3.2, 'concrete');
+        }
+      }
+      if (t === 'warehouse' && IND.has(z) && d.set > 7) {
+        // the truck yard in front: worn concrete, a trailer or two at the dock, a wide curb cut
+        const yd = FR(s, w, d.set - 0.3, 0.15);
+        addLot(yd.poly, 'generic', 'slab', false);
+        apron(L, atS(s + w * 0.5), side, Math.min(7, w * 0.25), 'concrete');
+        const ang = Math.atan2(r.t[1], r.t[0]);
+        const nT = w > 55 && rand() < 0.6 ? 2 : rand() < 0.75 ? 1 : 0;
+        for (let k = 0; k < nT; k++) dress.push({ type: 'extra', p: add(yd.center, add(mul(r.t, (k - (nT - 1) / 2) * 16 + (rand() - 0.5) * 4), mul(r.n, (d.set - 0.3) / 2 - 2.6))), rot: ang, r: 1.4, walk: true, extra: { sp: 'trailer' } });
+        // dock bumpers along the front wall, a box truck backed up to one bay, a guard at the gate
+        edges.push({ kind: 'bumpers', pts: [add(r.center, add(mul(r.t, -w * 0.4), mul(r.n, -dd / 2 - 0.3))), add(r.center, add(mul(r.t, w * 0.4), mul(r.n, -dd / 2 - 0.3)))] });
+        if (rand() < 0.55) dress.push({ type: 'extra', p: add(r.center, add(mul(r.t, (rand() - 0.5) * w * 0.6), mul(r.n, -dd / 2 - 4.4))), rot: Math.atan2(-r.n[1], -r.n[0]), r: 1.4, walk: true, extra: { sp: 'box_truck' } });
+        if (w > 40 && d.set > 12 && rand() < 0.6) {
+          const g = add(L.line.at(s + w * 0.5 + Math.min(7, w * 0.25) + 3).p, mul(right(L.line.at(s + w * 0.5).t), side * (L.half + L.r.sidewalk + 3.2)));
+          dress.push({ type: 'extra', p: g, rot: ang, r: 1.2, walk: true, extra: { sp: 'guard_booth' } });
+        }
+        for (let k = 0; k < 3; k++) if (rand() < 0.5) dress.push({ type: 'decal', p: add(yd.center, add(mul(r.t, (rand() - 0.5) * w * 0.8), mul(r.n, (rand() - 0.5) * (d.set - 2)))), rot: rand() * 6, r: 0.1, walk: true, extra: { sp: 'oil', w: 1.4 + rand() } });
+      }
+      // (back yards, pools included, are planned in dressBuilding)
+      if (rand() < (TREES[z] ?? 0.15)) yard.push([rand() < 0.55 ? 'palm' : 'tree', add(add(r.center, mul(r.n, dd / 2 + 6 + rand() * 6)), mul(r.t, (rand() - 0.5) * w))]);
+      if (((t === 'store' || t === 'restaurant' || t === 'office') && rand() < 0.12) || (t === 'apartment' && !URBAN.has(z) && rand() < 0.5)) {
+        // a car park out back, with a drive down the side of the building to the street (on
+        // whichever side is free); no way in, no car park
+        const back = d.set + dd + 1;
+        for (const right of [true, false]) {
+          const u0 = right ? s + w + 0.4 : s - 4.2;
+          const pk = FR(right ? s : s - 4.6, Math.max(14, w + 4.6), 16, back);
+          const drive = FR(u0, 3.8, back + 0.6, 0);
+          if (blocked(pk.poly, 0.4) || blocked(FR(u0, 3.8, back - 0.1, 0.7).poly, 0.3)) continue;
+          addLot(pk.poly, 'parking', 'parking');
+          addLot(drive.poly, 'generic', 'asphalt');
+          apron(L, atS(u0 + 1.9), side, 2.7, 'asphalt');
+          parkCars(pk.poly, 0.35);
+          if (t === 'apartment') {
+            // covered parking: a solar canopy over the far row (the cars under it are hidden by its roof)
+            const P = pk.poly;
+            let bi = 0, bd = -1;
+            for (let i = 0; i < 4; i++) {
+              const a = P[i], b2 = P[(i + 1) % 4];
+              if (dist(a, b2) < 12) continue;
+              const m = dist(mul(add(a, b2), 0.5), r.center);
+              if (m > bd) [bd, bi] = [m, i];
+            }
+            const a = P[bi], b2 = P[(bi + 1) % 4];
+            const inw = norm(sub(centroid(P), mul(add(a, b2), 0.5)));
+            const along = norm(sub(b2, a));
+            const p0 = add(add(a, mul(inw, 2.5)), mul(along, 1)), p1 = add(add(b2, mul(inw, 2.5)), mul(along, -1));
+            edges.push({ kind: 'canopy', pts: [p0, p1] });
+            for (let i = props.length - 1; i >= 0; i--) if (props[i].type === 'parked_car' && segDist([props[i].x, props[i].y], p0, p1) < 2.6) props.splice(i, 1);
+          }
+          break;
+        }
+      }
+      return bld;
+  };
   const TREES: Partial<Record<Z, number>> = { suburb: 0.6, gables: 0.75, grove: 0.85, westside: 0.5, villas: 0.9, northside: 0.4, tilted: 0.4, uptown: 0.4, island: 0.5 };
+  // --- plots first (city overhaul Phase 2): block -> plots -> one building per plot ------------------
+  /** Districts laid out plot by plot (the rest still walk along their streets). */
+  const PLOTTED = new Set<Z>(opts.plots ? ['downtown', 'financial', 'midtown'] : []);
+  const PLOT_OPTS: Partial<Record<Z, PlotOpts>> = {
+    downtown: { area: () => 1300 + rand() * 2600, depth: 52, minFront: 16, minArea: 450 },
+    financial: { area: () => 1500 + rand() * 2800, depth: 55, minFront: 18, minArea: 500 },
+    midtown: { area: () => 650 + rand() * 1300, depth: 42, minFront: 12, minArea: 280 },
+  };
+  const plottedBlocks = new Set<(typeof net.blocks)[number]>();
+  for (const blk of net.blocks) {
+    if (blk.reserved || !blk.tags.some((tg) => tg.k === 'road')) continue;
+    const z = zoneAt(centroid(blk.pts));
+    if (PLOTTED.has(z) && blk.zone && PLOTTED.has(blk.zone as Z)) plottedBlocks.add(blk);
+  }
+  const plotted = new PolySet([...plottedBlocks].map((b) => b.pts));
+  /** The road line a frontage runs along (its middle is on the line's centre). */
+  const lineOf = (pts: Vec[]): L | null => {
+    const i = Math.floor((pts.length - 1) / 2);
+    const m = mul(add(pts[i], pts[i + 1]), 0.5);
+    let best: L | null = null, bd = 6;
+    for (const sg of segs.query(m[0] - 8, m[1] - 8, m[0] + 8, m[1] + 8)) {
+      if (!sg.L || sg.a === sg.b) continue;
+      const d0 = segDist(m, sg.a, sg.b);
+      if (d0 < bd) (bd = d0), (best = sg.L as L);
+    }
+    return best;
+  };
+  let plotCount = 0, plotBuilt = 0;
+  const placePlot = (pl: Plot, z: Z, blockState: { plaza: boolean }) => {
+    plotCount++;
+    const fronts = pl.fronts
+      .filter((f) => f.len >= 8)
+      .map((f) => ({ f, L: lineOf(f.pts) }))
+      .filter((x): x is { f: Plot['fronts'][number]; L: L } => !!x.L && !x.L.up && x.L.r.kind !== 'highway' && x.L.r.kind !== 'alley');
+    if (!fronts.length) return;
+    // a row along the plot's main street; corner plots get rows along their other streets too, so
+    // the buildings wrap the corner instead of leaving it empty
+    let special = false;
+    const rowOn = (f: Plot['fronts'][number], L: L, first: boolean): void => {
+    const { o, t: tt, n, bulge } = frontFrame(f, pl.pts);
+    const ang = Math.atan2(tt[1], tt[0]);
+    const vF = bulge + L.half;
+    let vmax = 0;
+    for (const p of pl.pts) vmax = Math.max(vmax, dot2(sub(p, o), n));
+    const mid = f.len / 2;
+    /** The stretch along the street the plot covers between depths va and vb (from the clearance line). */
+    /** Clear of every road's carriageway and sidewalks (a corner plot's second street too). */
+    const clearAt = (p: Vec) => {
+      for (const sg of segs.query(p[0] - 1, p[1] - 1, p[0] + 1, p[1] + 1)) if (segDist(p, sg.a, sg.b) < sg.clear + 0.5) return false;
+      return true;
+    };
+    /** The free stretch of the plot at depth v: inside the plot and clear of the roads, round the middle. */
+    const freeSpan = (v: number): [number, number] | null => {
+      const sp = spanAt(pl, o, tt, n, vF + v, mid);
+      if (!sp) return null;
+      const P = (u: number): Vec => add(o, add(mul(tt, u), mul(n, vF + v)));
+      let c = Math.min(Math.max(mid, sp[0] + 0.5), sp[1] - 0.5);
+      if (!clearAt(P(c))) {
+        let found = false;
+        for (let k = 2; k < sp[1] - sp[0] && !found; k += 2)
+          for (const u of [c - k, c + k])
+            if (u > sp[0] && u < sp[1] && clearAt(P(u))) {
+              c = u;
+              found = true;
+              break;
+            }
+        if (!found) return null;
+      }
+      let lo = c, hi = c;
+      while (lo - 1 > sp[0] && clearAt(P(lo - 1))) lo -= 1;
+      while (hi + 1 < sp[1] && clearAt(P(hi + 1))) hi += 1;
+      return [Math.max(sp[0], lo - 0.5), Math.min(sp[1], hi + 0.5)];
+    };
+    const span = (va: number, vb: number): [number, number] | null => {
+      let lo = -Infinity, hi = Infinity;
+      for (const v of [va, (va + vb) / 2, vb]) {
+        const sp = freeSpan(v);
+        if (!sp) return null;
+        lo = Math.max(lo, sp[0]);
+        hi = Math.min(hi, sp[1]);
+      }
+      return hi - lo > 1 ? [lo, hi] : null;
+    };
+    /** A rectangle in the plot's frame: from u along the street, w wide, d deep, sb back from the clearance line. */
+    const PR = (u: number, w: number, d: number, sb: number): FrontR => {
+      const c = add(o, add(mul(tt, u + w / 2), mul(n, vF + sb + d / 2)));
+      return { poly: clockwise(rectPoly(c, w, d, ang)), facing: mul(n, -1), center: c, t: tt, n };
+    };
+    const atU = (u: number): Vec => add(o, add(mul(tt, u), mul(n, vF)));
+    // which side of the road line the plot is on (for the curb cuts)
+    const pr = L.line.project(atU(mid));
+    const side: 1 | -1 = dot2(n, right(L.line.at(pr.s).t)) > 0 ? 1 : -1;
+    const area = Math.abs(polyArea(pl.pts));
+    const depth = vmax - vF;
+    if (depth < 9) return;
+
+    // a plaza: at most one a block, on a big downtown plot
+    if (first && (z === 'downtown' || z === 'financial') && !blockState.plaza && area > 1100 && rand() < 0.22) {
+      const dz = Math.min(depth - 1, 22 + rand() * 14);
+      const sp = span(0.3, dz);
+      if (sp && sp[1] - sp[0] > 18) {
+        const r = PR(sp[0] + 0.8, sp[1] - sp[0] - 1.6, dz - 0.3, 0.3);
+        if (!blocked(r.poly, 0.2)) {
+          blockState.plaza = true;
+          addLot(r.poly, 'plaza', rand() < 0.5 ? 'plaza' : 'pavers');
+          const W = sp[1] - sp[0] - 1.6;
+          // trees in rows, benches between, a fountain in the middle of the bigger ones
+          const cols = Math.max(2, Math.floor(W / 9)), rows = Math.max(1, Math.floor((dz - 4) / 9));
+          for (let i = 0; i < cols; i++)
+            for (let j = 0; j < rows; j++) {
+              const u = sp[0] + 0.8 + ((i + 0.5) * W) / cols, v = 0.3 + ((j + 0.5) * (dz - 0.3)) / rows;
+              const p = add(o, add(mul(tt, u), mul(n, vF + v)));
+              if (W > 30 && dz > 20 && i === Math.floor(cols / 2) && j === Math.floor(rows / 2)) prop('fountain', p, ang);
+              else prop(rand() < 0.4 ? 'palm' : 'tree', p);
+              if (j === 0 && i < cols - 1) prop('bench', add(p, mul(tt, W / cols / 2)), ang);
+            }
+          plotBuilt++;
+          special = true;
+          return;
+        }
+      }
+    }
+    // a car park now and then
+    if (first && rand() < (z === 'midtown' ? 0.1 : 0.05) && area > 500) {
+      const dz = Math.min(depth - 1, 30);
+      const sp = span(0.4, dz);
+      if (sp && sp[1] - sp[0] > 16 && dz > 14) {
+        const w = sp[1] - sp[0] - 1;
+        const r = PR(sp[0] + 0.5, w, dz - 0.4, 0.4);
+        if (!blocked(r.poly, 0.3)) {
+          addLot(r.poly, 'parking', 'parking');
+          apron(L, atU(sp[0] + 0.5 + w / 2), side, 3.2, 'asphalt');
+          parkCars(r.poly, 0.6);
+          lotLights(r, w, dz);
+          plotBuilt++;
+          special = true;
+          return;
+        }
+      }
+    }
+
+    // the buildings: a row along the plot's street, each squared to it on the district's setback
+    // line. Downtown they stand shoulder to shoulder (a street wall of varied widths and heights),
+    // elsewhere with gaps between; a tower may take the whole plot.
+    const street = z === 'downtown' || z === 'financial';
+    const front = span(1, 10);
+    if (!front) return;
+    let u = front[0] + (street ? 0.3 : 0.8 + rand() * 2);
+    const uEnd = front[1] - (street ? 0.3 : 0.8);
+    let vBack = 0, built = 0;
+    for (let k = 0; k < 10 && uEnd - u >= 8; k++) {
+      const ty = pick(z);
+      const d = dims(z, ty);
+      const big = ty === 'office' || ty === 'apartment' || ty === 'hotel';
+      const set = street ? Math.min(d.set, 2) + (big && d.floors >= 14 && rand() < 0.3 ? 4 + rand() * 6 : 0) : d.set;
+      const room = depth - set - 0.6;
+      if (room < 8) break;
+      // downtown fills its plots nearly to the back line; elsewhere deep plots keep room behind
+      let dd = street ? Math.max(12, Math.min(room - 1.5 - rand() * 3, big ? 58 : 30)) : Math.min(d.d, room);
+      if (!street && room > d.d + 16) dd = d.d;
+      // midtown: most buildings run deep into their plot (shops with stores and flats behind), the rest
+      // leave a back yard
+      if (z === 'midtown' && rand() < 0.6) dd = Math.max(dd, Math.min(room - 2 - rand() * 5, 40));
+      let w = big && street ? d.w * (1 + rand() * 0.4) : d.w * (0.9 + rand() * 0.3);
+      // no sliver left over at the end of the row
+      if (uEnd - (u + w) < 9) w = uEnd - u;
+      let done = false;
+      for (const kd of first ? [1, 0.75, 0.55] : [1, 0.75, 0.55, 0.4]) {
+        const ddd = dd * kd;
+        if (ddd < 8) break;
+        const sp = span(set + 0.2, set + ddd - 0.2);
+        if (!sp) continue;
+        const u0 = Math.max(u, sp[0] + 0.3), u1 = Math.min(u + w, sp[1] - 0.3);
+        const ww = Math.min(70, u1 - u0);
+        if (ww < 8) continue;
+        const r = PR(u0, ww, ddd, set);
+        if (blocked(r.poly, street ? 0.15 : 0.3)) continue;
+        const bld = raise(L, side, 0, z, ty, { ...d, set }, ww, ddd, r, (x, w2, d2, sb) => PR(u0 + x, w2, d2, sb), (x) => atU(u0 + x));
+        bld.plot = true;
+        vBack = Math.max(vBack, set + ddd);
+        u = u0 + ww + (street ? 0.2 + rand() * 0.5 : 1.5 + rand() * 4.5);
+        done = true;
+        built++;
+        break;
+      }
+      if (!done) u += 5;
+    }
+    if (!built) return;
+    if (first) plotBuilt++;
+    // the rest of the plot behind the row: a car park if there is room (connectLots gives it a drive)
+    const vb = vBack + 1.2;
+    let vEnd = vb;
+    while (vEnd + 2 < depth - 0.6 && span(vb, vEnd + 2)) vEnd += 2;
+    const back = span(vb, vEnd);
+    if (!street && back && vEnd - vb >= 13 && back[1] - back[0] >= 15) {
+      const pk = PR(back[0] + 0.6, back[1] - back[0] - 1.2, vEnd - vb, vb);
+      if (!blocked(pk.poly, 0.3)) {
+        addLot(pk.poly, 'parking', 'parking');
+        parkCars(pk.poly, 0.45);
+      }
+    }
+    };
+    rowOn(fronts[0].f, fronts[0].L, true);
+    if (!special) for (const x of fronts.slice(1, 3)) if (x.f.len >= 14) rowOn(x.f, x.L, false);
+  };
+  for (const blk of plottedBlocks) {
+    const z = zoneAt(centroid(blk.pts));
+    const o = PLOT_OPTS[z];
+    if (!o) continue;
+    const state = { plaza: false };
+    for (const pl of splitPlots(blk, o, rand)) placePlot(pl, z, state);
+  }
+  if (PLOTTED.size) console.log(`plots: ${plotCount} in ${plottedBlocks.size} blocks, ${plotBuilt} used`);
+
   for (const L of lines) {
     if (L.up || L.r.kind === 'alley' || L.r.kind === 'highway') continue;
     for (const side of [1, -1] as const) {
@@ -561,7 +899,7 @@ export function populate(data: MapData, net: Net, seed: number, areas: Areas): v
       while (s < L.line.length - 8) {
         const here = L.line.at(s).p;
         const z = zoneAt(here);
-        if (z === 'park' || !TYPES[z].length) {
+        if (z === 'park' || !TYPES[z].length || plotted.contains(add(here, mul(right(L.line.at(s).t), side * (L.half + 4))))) {
           s += 30;
           continue;
         }
@@ -624,120 +962,7 @@ export function populate(data: MapData, net: Net, seed: number, areas: Areas): v
           if (s + w > L.line.length - 4) break;
           const r = frontRect(L, s, side, w, dd, d.set);
           if (blocked(r.poly, 0.3)) continue;
-          const extra: Partial<Building> = {};
-          if (t === 'house' && rand() < (z === 'villas' || z === 'grove' || z === 'gables' ? 0.85 : 0.55)) extra.roof = 'terracotta';
-          // modern villas: flat white roofs
-          if (t === 'house' && (z === 'villas' || z === 'gables') && rand() < 0.3) extra.roof = 'membrane';
-          // glass towers; painted roofs in the beach quarter
-          if ((t === 'office' || t === 'apartment' || t === 'hotel') && d.floors >= 12 && rand() < 0.7) extra.roof = 'glass';
-          else if (z === 'deco' && t !== 'house') extra.roof = 'pastel';
-          else if ((z === 'resort' || z === 'condo' || z === 'havana' || z === 'grove') && t !== 'house' && rand() < 0.35) extra.roof = 'pastel';
-          const fp = footprint(t, z === 'villas' || (t === 'house' && w > 18), w, dd, d.floors, rand);
-          const { W: toW, b: bld } = addShaped(r, w, dd, fp, t, d.floors, extra);
-          const lrect = (q: [number, number, number, number]) => [toW([q[0], q[1]]), toW([q[2], q[1]]), toW([q[2], q[3]]), toW([q[0], q[3]])];
-          if (fp.garage) {
-            // a driveway from the garage door to the street, often with the car on it
-            const [g0, g1] = fp.garage;
-            const dw = lrect([Math.min(g0[0], g1[0]) - 0.3, -d.set + 0.05, Math.max(g0[0], g1[0]) + 0.3, g0[1]]);
-            addLot(dw, 'generic', t === 'house' ? driveSurf(z) : 'concrete');
-            apron(L, toW([(g0[0] + g1[0]) / 2, -d.set]), side, Math.abs(g1[0] - g0[0]) / 2 + 0.6, 'concrete');
-            const mid = toW([(g0[0] + g1[0]) / 2, g0[1] - 3]);
-            prop('parked_car', mid, Math.atan2(r.n[1], r.n[0]), rand() < 0.45 ? {} : { vacant: true });
-          }
-          // no garage: a concrete drive down the side of the house, usually with the car on it
-          let driveU: number | undefined;
-          if (t === 'house' && !fp.garage && (FARM.has(z) || rand() < 0.8)) {
-            const v1 = Math.min(dd * 0.5, dd - 1.5);
-            for (const [a, b2] of [[w + 0.5, w + 3.5], [-3.5, -0.5]] as const) {
-              const dw = lrect([a, -d.set + 0.05, b2, v1]);
-              // (tested from just inside the sidewalk's edge: the road's own clearance ends there)
-              if (blocked(lrect([a, -d.set + 0.7, b2, v1]), 0.2)) continue;
-              addLot(dw, 'generic', FARM.has(z) ? 'gravel' : driveSurf(z));
-              driveU = (a + b2) / 2;
-              apron(L, toW([driveU, -d.set]), side, 2, 'concrete');
-              // (in the island, villa and grove districts some people get about in a golf cart instead)
-              if ((z === 'island' || z === 'villas' || z === 'grove' || z === 'gables') && rand() < 0.14) prop('extra', toW([driveU, v1 - 1.8]), Math.atan2(r.n[1], r.n[0]) + Math.PI / 2, { sp: 'golf_cart' });
-              else prop('parked_car', toW([driveU, v1 - 2.7]), Math.atan2(r.n[1], r.n[0]), rand() < 0.72 ? {} : { vacant: true });
-              break;
-            }
-          }
-          if (fp.court && t === 'motel') {
-            const c = fp.court;
-            const pk = lrect([c[0] + 0.5, 0.2, c[2] - 0.5, c[3] - 0.5]);
-            addLot(pk, 'parking', 'parking', false);
-            // cars nose-in along the rooms
-            for (let u = c[0] + 2; u < c[2] - 2; u += 2.7) if (rand() < 0.5) prop('parked_car', toW([u, c[3] - 3.2]), Math.atan2(-r.n[1], -r.n[0]) + Math.PI);
-          }
-          if (fp.court && t === 'house') {
-            // a pool in the villa's courtyard, on a travertine deck
-            const c = fp.court;
-            const m = 1.6;
-            if (c[2] - c[0] > 5 && c[3] - c[1] > 5) {
-              addLot(lrect([c[0] + 0.1, c[1] + 0.1, c[2] - 0.1, c[3] - 0.1]), 'generic', 'travertine', false);
-              addLot(lrect([c[0] + m, c[1] + m, c[2] - m, c[3] - m]), 'water', 'water', false);
-            }
-          }
-          dressBuilding(L, r, w, dd, d.set, fp, toW, bld, t, z, driveU);
-          if ((t === 'warehouse' || t === 'workshop' || t === 'garage') && FARM.has(z) && d.set > 2.5) {
-            // the farm drive: gravel from the road to the barn doors
-            const du0 = w * 0.5 - 3;
-            if (!blocked(lrect([du0, -d.set + 0.7, du0 + 6, -0.4]), 0.1)) {
-              addLot(lrect([du0, -d.set + 0.05, du0 + 6, -0.05]), 'generic', 'gravel');
-              apron(L, toW([du0 + 3, -d.set]), side, 3.2, 'concrete');
-            }
-          }
-          if (t === 'warehouse' && IND.has(z) && d.set > 7) {
-            // the truck yard in front: worn concrete, a trailer or two at the dock, a wide curb cut
-            const yd = frontRect(L, s, side, w, d.set - 0.3, 0.15);
-            addLot(yd.poly, 'generic', 'slab', false);
-            apron(L, L.line.at(s + w * 0.5).p, side, Math.min(7, w * 0.25), 'concrete');
-            const ang = Math.atan2(r.t[1], r.t[0]);
-            const nT = w > 55 && rand() < 0.6 ? 2 : rand() < 0.75 ? 1 : 0;
-            for (let k = 0; k < nT; k++) dress.push({ type: 'extra', p: add(yd.center, add(mul(r.t, (k - (nT - 1) / 2) * 16 + (rand() - 0.5) * 4), mul(r.n, (d.set - 0.3) / 2 - 2.6))), rot: ang, r: 1.4, walk: true, extra: { sp: 'trailer' } });
-            // dock bumpers along the front wall, a box truck backed up to one bay, a guard at the gate
-            edges.push({ kind: 'bumpers', pts: [add(r.center, add(mul(r.t, -w * 0.4), mul(r.n, -dd / 2 - 0.3))), add(r.center, add(mul(r.t, w * 0.4), mul(r.n, -dd / 2 - 0.3)))] });
-            if (rand() < 0.55) dress.push({ type: 'extra', p: add(r.center, add(mul(r.t, (rand() - 0.5) * w * 0.6), mul(r.n, -dd / 2 - 4.4))), rot: Math.atan2(-r.n[1], -r.n[0]), r: 1.4, walk: true, extra: { sp: 'box_truck' } });
-            if (w > 40 && d.set > 12 && rand() < 0.6) {
-              const g = add(L.line.at(s + w * 0.5 + Math.min(7, w * 0.25) + 3).p, mul(right(L.line.at(s + w * 0.5).t), side * (L.half + L.r.sidewalk + 3.2)));
-              dress.push({ type: 'extra', p: g, rot: ang, r: 1.2, walk: true, extra: { sp: 'guard_booth' } });
-            }
-            for (let k = 0; k < 3; k++) if (rand() < 0.5) dress.push({ type: 'decal', p: add(yd.center, add(mul(r.t, (rand() - 0.5) * w * 0.8), mul(r.n, (rand() - 0.5) * (d.set - 2)))), rot: rand() * 6, r: 0.1, walk: true, extra: { sp: 'oil', w: 1.4 + rand() } });
-          }
-          // (back yards, pools included, are planned in dressBuilding)
-          if (rand() < (TREES[z] ?? 0.15)) yard.push([rand() < 0.55 ? 'palm' : 'tree', add(add(r.center, mul(r.n, dd / 2 + 6 + rand() * 6)), mul(r.t, (rand() - 0.5) * w))]);
-          if (((t === 'store' || t === 'restaurant' || t === 'office') && rand() < 0.12) || (t === 'apartment' && !URBAN.has(z) && rand() < 0.5)) {
-            // a car park out back, with a drive down the side of the building to the street (on
-            // whichever side is free); no way in, no car park
-            const back = d.set + dd + 1;
-            for (const right of [true, false]) {
-              const u0 = right ? s + w + 0.4 : s - 4.2;
-              const pk = frontRect(L, right ? s : s - 4.6, side, Math.max(14, w + 4.6), 16, back);
-              const drive = frontRect(L, u0, side, 3.8, back + 0.6, 0);
-              if (blocked(pk.poly, 0.4) || blocked(frontRect(L, u0, side, 3.8, back - 0.1, 0.7).poly, 0.3)) continue;
-              addLot(pk.poly, 'parking', 'parking');
-              addLot(drive.poly, 'generic', 'asphalt');
-              apron(L, L.line.at(u0 + 1.9).p, side, 2.7, 'asphalt');
-              parkCars(pk.poly, 0.35);
-              if (t === 'apartment') {
-                // covered parking: a solar canopy over the far row (the cars under it are hidden by its roof)
-                const P = pk.poly;
-                let bi = 0, bd = -1;
-                for (let i = 0; i < 4; i++) {
-                  const a = P[i], b2 = P[(i + 1) % 4];
-                  if (dist(a, b2) < 12) continue;
-                  const m = dist(mul(add(a, b2), 0.5), r.center);
-                  if (m > bd) [bd, bi] = [m, i];
-                }
-                const a = P[bi], b2 = P[(bi + 1) % 4];
-                const inw = norm(sub(centroid(P), mul(add(a, b2), 0.5)));
-                const along = norm(sub(b2, a));
-                const p0 = add(add(a, mul(inw, 2.5)), mul(along, 1)), p1 = add(add(b2, mul(inw, 2.5)), mul(along, -1));
-                edges.push({ kind: 'canopy', pts: [p0, p1] });
-                for (let i = props.length - 1; i >= 0; i--) if (props[i].type === 'parked_car' && segDist([props[i].x, props[i].y], p0, p1) < 2.6) props.splice(i, 1);
-              }
-              break;
-            }
-          }
+          raise(L, side, s, z, t, d, w, dd, r, (x, ww, d2, sb) => frontRect(L, x, side, ww, d2, sb), (x) => L.line.at(x).p);
           s += w + d.gap;
           placed = true;
           break;
@@ -1019,7 +1244,7 @@ export function populate(data: MapData, net: Net, seed: number, areas: Areas): v
         while (s < L.line.length - 14) {
           const z = zoneAt(L.line.at(s).p);
           const list = INFILL[z];
-          if (!list) {
+          if (!list || plotted.contains(add(L.line.at(s).p, mul(right(L.line.at(s).t), side * (L.half + 4))))) {
             s += 20;
             continue;
           }
@@ -1409,7 +1634,14 @@ export function populate(data: MapData, net: Net, seed: number, areas: Areas): v
         break;
       }
       // no way in at all: the car park goes back to lawn (an island of parked cars reads as a bug)
+      // (in town the space goes back to the block, for the interior pass to fill)
       if (!linked) {
+        for (let i = props.length - 1; i >= 0; i--) if (props[i].type === 'parked_car' && pointInPoly([props[i].x, props[i].y], lot.poly)) props.splice(i, 1);
+        if (URBAN.has(zoneAt(centroid(lot.poly)))) {
+          lots.splice(lots.indexOf(lot), 1);
+          passable.add(lot.poly);
+          continue;
+        }
         lot.kind = 'generic';
         lot.surface = 'grass';
         for (let i = props.length - 1; i >= 0; i--) if (props[i].type === 'parked_car' && pointInPoly([props[i].x, props[i].y], lot.poly)) props.splice(i, 1);

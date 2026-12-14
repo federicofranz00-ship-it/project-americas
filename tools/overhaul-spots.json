@@ -3,6 +3,7 @@
   "spots": [
     ["downtown", 3480, 3700, 240],
     ["downtown_wide", 3480, 3700, 480],
+    ["midtown", 3125, 2375, 240],
     ["suburb", 1080, 6150, 240],
     ["industrial", 1950, 1950, 240],
     ["industrial_wide", 1950, 1950, 480]

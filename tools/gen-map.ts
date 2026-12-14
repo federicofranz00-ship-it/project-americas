@@ -16,7 +16,7 @@ if (existsSync(out) && !process.argv.includes('--force')) {
   process.exit(1);
 }
 const t0 = performance.now();
-const { net: _net, ...map } = generateCity(11, { streetsOnly: process.argv.includes('--streets') });
+const { net: _net, ...map } = generateCity(11, { streetsOnly: process.argv.includes('--streets'), plots: !process.argv.includes('--no-plots') });
 void _net;
 const t1 = performance.now();
 const geo = buildMap(map);

@@ -213,6 +213,8 @@ export interface Building {
   /** Hand-made key building (interior authored by hand in Step 4). */
   key?: boolean;
   name?: string;
+  /** Placed on its own plot (city overhaul Phase 2), squared to the plot's street. */
+  plot?: boolean;
 }
 
 export type PropType =

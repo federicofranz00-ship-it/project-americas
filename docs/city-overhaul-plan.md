@@ -458,3 +458,35 @@ Three spare ground variants already on disk are published too (`tex_asphalt_b`, 
 **Checks:** tsc and build pass. check-detail is unchanged (flat roofs with no equipment: 0). check:interiors is OK.
 
 **Pictures:** `docs/review/overhaul/phase1/` has the after pictures plus `compare_<spot>.jpg` (before left, after right).
+
+### 2026-12-14: Phase 2 (plots first) done for downtown, financial and midtown
+
+**What changed** (`src/map/gen/city/plots.ts`, the plot pass in `blocks.ts`):
+- **Plots:** each block in these three districts is split into plots before any building is placed. The split is recursive and follows the block's own shape, with off-centre cuts. Every plot keeps a street frontage. Target sizes:
+  - downtown: 1300–3900 m²
+  - financial: 1500–4300 m²
+  - midtown: 650–1950 m²
+- **Rows:** each plot gets a row of buildings squared to its street, standing on the district's setback line and kept clear of every road's carriageway and sidewalks.
+  - Downtown and financial: shoulder to shoulder, nearly to the plot's back line, so they form a street wall. Some 14+ floor towers stand further back.
+  - Midtown: small gaps between buildings. Most run deep into the plot; the rest leave a back yard or car park.
+  - Corner plots: rows on both streets, so the corner is built.
+- **Specials:** at most one plaza per block (downtown and financial), and the odd car park on a plot.
+- **Block middles:** the interior pass (parks, patios, service yards) now runs on plotted blocks too.
+- **Car parks:** a town car park with no drive is removed and its space goes back to the block, instead of becoming a bare green rectangle.
+- **Other districts:** they still use the frontage walk. `npx tsx tools/gen-map.ts --no-plots` gives the old placement everywhere.
+
+**Counts:**
+- 1,400 plots in 163 blocks.
+- Buildings: downtown 258 → about 440; financial 234 → about 330; midtown about 990.
+- The map has 26,421 buildings in all.
+
+**Checks:**
+- New `tools/check-plots.ts`: 86 overlapping buildings, map-wide (85 before). About 200 plot buildings are more than 3° off their nearest street; most are corner buildings measured against the other street, or buildings on curved streets.
+- `check-roads`: same as the baseline.
+- `check-detail`: no new problems.
+- `check-overlaps`: OK.
+- `check:interiors`: OK.
+
+**Pictures:** `docs/review/overhaul/phase2/` and `compare2_*.jpg` (before on the left).
+
+**Still open for this phase:** the suburbs (house plots), the industrial districts (yards with truck courts) and the other town districts (havana, deco, resort and so on).
