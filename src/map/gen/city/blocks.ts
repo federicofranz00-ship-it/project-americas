@@ -6,6 +6,24 @@ import type { Net } from './streets';
 import { WORLD, districtAt, naturalShore, type Zone } from './geo';
 import { footprint, type Footprint } from './shapes';
 import { angWorld, frameFor, toWorld, type LotTemplate, type TemplateKind } from './templates';
+
+/** Building types that are sometimes a whole painted lot instead: the template kind and the chance. */
+const TPL_BY_TYPE: Partial<Record<BuildingType, [TemplateKind, number]>> = {
+  motel: ['motel', 0.75],
+  fastfood: ['fastfood', 0.6],
+  bank: ['bank', 0.6],
+  pharmacy: ['pharmacy', 0.6],
+  minimarket: ['minimart', 0.6],
+  nightclub: ['nightclub', 0.5],
+  hotel: ['hotel', 0.4],
+  laundromat: ['pad', 0.4],
+  electronics: ['pad', 0.4],
+  bar: ['pad', 0.35],
+  barber: ['pad', 0.35],
+  gym: ['pad', 0.25],
+  restaurant: ['pad', 0.2],
+  store: ['pad', 0.1],
+};
 import { frontFrame, spanAt, splitPlots, type Plot, type PlotOpts } from './plots';
 
 /**
@@ -281,22 +299,25 @@ export function populate(data: MapData, net: Net, seed: number, areas: Areas, op
    * along n: the picture, its buildings, props, parked cars, trees and lamps, driveways over L's
    * sidewalk. False if anything is in the way.
    */
-  const placeTpl = (tpl: LotTemplate, a: Vec, t: Vec, n: Vec, w: number, d: number, flip: boolean, L: L | null, side: 1 | -1): boolean => {
+  const placeTpl = (tpl: LotTemplate, a: Vec, t: Vec, n: Vec, w: number, d: number, flip: boolean, L: L | null, side: 1 | -1, asType: BuildingType = 'store'): boolean => {
     const f = frameFor(a, t, n, w, d, tpl.size, flip);
     const W = (x: number, y: number) => toWorld(f, x, y);
     const [sw, sd] = tpl.size;
     const outline = clockwise([W(0, 0), W(sw, 0), W(sw, sd), W(0, sd)]);
     if (blocked(outline, 0.3)) return false;
     addLot(outline, 'generic', (tpl.surface ?? 'concrete') as Lot['surface']);
-    lots[lots.length - 1].tpl = { name: tpl.name, size: tpl.size, m: [f.ux[0], f.ux[1], f.uy[0], f.uy[1], f.o[0], f.o[1]] };
+    const lot = lots[lots.length - 1];
+    lot.tpl = { name: tpl.name, size: tpl.size, m: [f.ux[0], f.ux[1], f.uy[0], f.uy[1], f.o[0], f.o[1]] };
+    if (tpl.solid?.length) lot.solid = tpl.solid.map((s) => clockwise(s.map(([x, y]) => W(x, y))));
     tplYards.push(outline);
     for (const b of tpl.buildings) {
       const poly = clockwise(b.poly.map(([x, y]) => W(x, y)));
       const facing = b.door ? norm(sub(W(b.door[0], b.door[1]), centroid(poly))) : mul(n, -1);
-      addBuilding(poly, b.type, b.floors, facing, { ...(b.name ? { name: b.name } : {}), ...(b.type === 'gas_store' ? { key: true } : {}) });
+      const type = b.type === '*' ? asType : b.type;
+      addBuilding(poly, type, b.floors, facing, { ...(b.name ? { name: b.name } : {}), ...(type === 'gas_store' ? { key: true } : {}) });
     }
     for (const [type, x, y, ang, extra] of tpl.props ?? []) prop(type as Prop['type'], W(x, y), angWorld(f, ang), (extra ?? {}) as Partial<Prop>);
-    for (const [x, y, ang] of tpl.parking ?? []) if (rand() < 0.55) prop('parked_car', W(x, y), angWorld(f, ang), rand() < 0.8 ? {} : { vacant: true });
+    for (const [x, y, ang] of tpl.parking ?? []) if (rand() < (tpl.fill ?? 0.55)) prop('parked_car', W(x, y), angWorld(f, ang), rand() < 0.8 ? {} : { vacant: true });
     for (const [type, x, y] of tpl.trees ?? []) prop(type, W(x, y));
     for (const [x, y] of tpl.lights ?? []) prop('parking_light', W(x, y), angWorld(f, 0));
     if (L) for (const [x0, x1] of tpl.drives ?? []) apron(L, W((x0 + x1) / 2, sd + 0.5), side, (Math.abs(x1 - x0) * w) / sw / 2, 'concrete');
@@ -304,7 +325,7 @@ export function populate(data: MapData, net: Net, seed: number, areas: Areas, op
     return true;
   };
   /** A template on road L's side, its frontage from s: false if none of the kind fits. */
-  const tplOnStreet = (kind: TemplateKind, L: L, s: number, side: 1 | -1, set = 0.5): number => {
+  const tplOnStreet = (kind: TemplateKind, L: L, s: number, side: 1 | -1, set = 0.5, asType?: BuildingType): number => {
     for (const tp of tplFor(kind, L.line.at(s).p)) {
       const [w, d] = tp.size;
       if (s + w > L.line.length - 4) continue;
@@ -321,7 +342,7 @@ export function populate(data: MapData, net: Net, seed: number, areas: Areas, op
         const handed = fr.n[0] * fr.t[1] - fr.n[1] * fr.t[0] > 0;
         flip = endA ? !handed : handed;
       }
-      if (placeTpl(tp, a, fr.t, fr.n, w, d, flip, L, side)) return w;
+      if (placeTpl(tp, a, fr.t, fr.n, w, d, flip, L, side, asType)) return w;
     }
     return 0;
   };
@@ -779,6 +800,8 @@ export function populate(data: MapData, net: Net, seed: number, areas: Areas, op
   const streetSet = new Map<L, [number, number]>();
   /** The house lots, for the interior pass to leave alone. */
   const homeYards: Vec[][] = [];
+  /** Private villa docks so far (the area each takes on the water). */
+  const privateDocks: Vec[][] = [];
   /** Lot lines already fenced (samples 1 m apart): the neighbour's side of a shared line is skipped. */
   const fencedAt = new Hash<Vec>(16);
   const fencedNear = (p: Vec) => [...fencedAt.query(p[0] - 0.7, p[1] - 0.7, p[0] + 0.7, p[1] + 0.7)].some((q) => dist(p, q) < 0.7);
@@ -962,8 +985,10 @@ export function populate(data: MapData, net: Net, seed: number, areas: Areas, op
     const fill = z === 'downtown' || z === 'financial';
     const front = span(1, 10);
     if (!front) return;
-    if (first && (z === 'downtown' || z === 'financial' || z === 'midtown') && TEMPLATES.length && rand() < 0.12) {
-      for (const tp of tplFor('plaza', o)) {
+    const rowKinds: TemplateKind[] = z === 'downtown' || z === 'financial' || z === 'midtown' ? ['plaza', 'plaza', 'hotel', 'hotel', 'pocket'] : z === 'resort' || z === 'deco' ? ['hotel', 'hotel', 'pocket'] : [];
+    if (first && rowKinds.length && TEMPLATES.length && rand() < 0.22) {
+      const rk = rowKinds[Math.floor(rand() * rowKinds.length)];
+      for (const tp of tplFor(rk, o)) {
         const sp = span(1, tp.size[1] + 1);
         if (!sp || sp[1] - sp[0] < tp.size[0] + 1) continue;
         const u0 = (sp[0] + sp[1]) / 2 - tp.size[0] / 2;
@@ -1092,8 +1117,10 @@ export function populate(data: MapData, net: Net, seed: number, areas: Areas, op
         }
         if ((SUBURB.has(z) || z === 'westside' || z === 'mixed' || z === 'havana') && big4 && roll < 0.1) {
           // a strip mall: a car park in front, a row of shops behind it (mostly a painted template)
-          if (TEMPLATES.length && rand() < 0.65) {
-            const tw = tplOnStreet('stripmall', L, s, side);
+          if (TEMPLATES.length && rand() < 0.75) {
+            const r2 = rand();
+            let tw = 0;
+            for (const k of (r2 < 0.55 ? ['stripmall', 'cardealer', 'carwash'] : r2 < 0.8 ? ['cardealer', 'stripmall'] : ['carwash', 'stripmall']) as TemplateKind[]) if (!tw) tw = tplOnStreet(k, L, s, side);
             if (tw) {
               s += tw + 3;
               continue;
@@ -1207,8 +1234,9 @@ export function populate(data: MapData, net: Net, seed: number, areas: Areas, op
           }
         }
         const t = pick(z);
-        if (t === 'motel' && TEMPLATES.length && rand() < 0.75) {
-          const tw = tplOnStreet('motel', L, s, side, 1);
+        const tk = TPL_BY_TYPE[t];
+        if (tk && TEMPLATES.length && rand() < tk[1]) {
+          const tw = tplOnStreet(tk[0], L, s, side, t === 'motel' ? 1 : 0.5, t);
           if (tw) {
             s += tw + 3;
             continue;
@@ -2172,7 +2200,11 @@ export function populate(data: MapData, net: Net, seed: number, areas: Areas, op
         const Ld = 6 + rand() * 6;
         let open = v0 > 0;
         for (let v = v0 + 1; open && v <= v0 + Ld + 7; v += 2) for (const uu of [du - 6, du, du + 6]) if (!wet(at(uu, v))) open = false;
+        // (and clear of a neighbour's dock, lift and boat)
+        const dockArea = open ? rect(du - 7, v0 - 3, du + 7, v0 + Ld + 6) : [];
+        if (open && privateDocks.some((o) => o.some((q) => pointInPoly(q, dockArea)) || dockArea.some((q) => pointInPoly(q, o)))) open = false;
         if (open) {
+          privateDocks.push(dockArea);
           const headV = v0 + Ld;
           lots.push({ id: `l${lid++}`, kind: 'land', surface: 'boardwalk', poly: clockwise(round(rect(du - 0.9, v0 - 2.5, du + 0.9, headV))) });
           lots.push({ id: `l${lid++}`, kind: 'land', surface: 'boardwalk', poly: clockwise(round(rect(du - 3.5, headV, du + 3.5, headV + 2.6))) });

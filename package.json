@@ -10,7 +10,8 @@
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "gen:map": "tsx tools/gen-map.ts",
-    "check:interiors": "tsx tools/check-interiors.ts"
+    "check:interiors": "tsx tools/check-interiors.ts",
+    "check:templates": "tsx tools/check-templates.ts"
   },
   "dependencies": {
     "earcut": "^3.2.4",

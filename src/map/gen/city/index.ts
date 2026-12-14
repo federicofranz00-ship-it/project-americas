@@ -257,6 +257,9 @@ export function generateCity(seed = 11, opts: CityOptions = {}): MapData & { net
   if (!opts.streetsOnly) {
     const nLots = data.lots.length;
     populate(data, net, seed, { airport: AIRPORT, golf: GOLF, parks: PARKS, islands: g.islands, stadium: STADIUM, wetland: g.wetland }, { plots: opts.plots ?? true, templates: opts.templates });
+    // a villa's boat lift that a pier built later runs over goes (its own dock walk is beside it, never under it)
+    const piers = data.lots.filter((l) => l.surface === 'boardwalk');
+    data.props = data.props.filter((p) => !(p.type === 'extra' && p.sp && /^boat_(lift|console|pontoon)$/.test(p.sp) && piers.some((l) => Math.abs(l.poly[0][0] - p.x) < 80 && pointInPoly([p.x, p.y], l.poly))));
     // farm lines stop at whatever was built on the parcels, and at ponds
     const obst: Vec[][] = [...data.buildings.map((b) => b.poly), ...data.lots.slice(nLots).filter((l) => l.kind !== 'field').map((l) => l.poly), ...g.lakes];
     const grid = new Map<string, Vec[][]>();

@@ -22,6 +22,12 @@
     ["tpl_stripmall", 3403, -64, 110],
     ["tpl_plaza", 3568, 3461, 90],
     ["tpl_motel", 2564, 154, 100],
-    ["tpl_corner", 3113, -747, 70]
+    ["tpl_corner", 3113, -747, 70],
+    ["tpl_fastfood", 2574, -1213, 90],
+    ["tpl_bank", 2230, 124, 80],
+    ["tpl_pharmacy", 3292, 198, 90],
+    ["tpl_cardealer", 3147, -452, 110],
+    ["tpl_hotel", 5180, 2859, 100],
+    ["tpl_pocket", 3573, 3847, 70]
   ]
 }

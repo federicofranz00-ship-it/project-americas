@@ -6,7 +6,22 @@
  */
 import type { BuildingType, Vec } from '../../types';
 
-export type TemplateKind = 'gas' | 'stripmall' | 'plaza' | 'motel' | 'corner';
+export type TemplateKind =
+  | 'gas'
+  | 'stripmall'
+  | 'plaza'
+  | 'motel'
+  | 'corner'
+  | 'fastfood'
+  | 'bank'
+  | 'pharmacy'
+  | 'minimart'
+  | 'pad'
+  | 'cardealer'
+  | 'carwash'
+  | 'nightclub'
+  | 'hotel'
+  | 'pocket';
 
 export interface LotTemplate {
   /** Folder name under public/assets/lots/. */
@@ -22,11 +37,14 @@ export interface LotTemplate {
   mirror?: boolean;
   /** Ground under the picture if the art is missing. */
   surface?: string;
-  buildings: { type: BuildingType; poly: Vec[]; floors: number; door?: Vec; name?: string }[];
+  /** '*': the building type the generator was about to place (the small-shop pad). */
+  buildings: { type: BuildingType | '*'; poly: Vec[]; floors: number; door?: Vec; name?: string }[];
   /** Low obstacles (pump islands, planters, fountain rims). */
   solid?: Vec[][];
   /** Live props: type, x, y, turn (radians in template space: 0 = +x, pi/2 = +y), extra fields. */
   props?: [string, number, number, number, Record<string, unknown>?][];
+  /** Share of stalls with a car in them (default 0.55). */
+  fill?: number;
   /** Parking stalls: x, y, heading (template space). */
   parking?: [number, number, number][];
   trees?: ['palm' | 'tree', number, number][];

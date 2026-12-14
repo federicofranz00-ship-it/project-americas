@@ -87,6 +87,7 @@ export class MapWorld {
     // water: solid shore lines (bridges get railings instead), walls and fences
     for (const e of this.geo.shore.edges) putLine(e, (p) => P.staticChain(p, false, CAT.STATIC, 0xffff, { kind: 'water' }));
     for (const r of this.geo.shore.rails) putLine(r, (p) => P.staticChain(p, false, CAT.STATIC, 0xffff, { kind: 'rail' }));
+    for (const l of data.lots) for (const s of l.solid ?? []) put(mid(s)[0], mid(s)[1], () => P.staticPolygon(s, { kind: 'solid' }));
     for (const w of data.walls ?? []) putLine(w.pts, (p) => P.staticChain(p, false, CAT.STATIC, 0xffff, { kind: 'wall', id: w.id }));
     // elevated roads: deck railings (upper level only), ramp embankments and pillars (ground)
     const { elev } = this.geo;

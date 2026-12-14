@@ -651,3 +651,38 @@ They are saved as `public/assets/lots/<kind>_1/ground.webp` (1600 px). Each `lot
 **Checks:** nothing overlaps, every building has an interior, and roads are at the baseline.
 
 **Not yet:** painted crates, dumpsters, benches and fountains have no collision (the `solid` outlines are not wired in). With one template per kind, repeats are only kept 400 m apart.
+
+### 2026-12-14: Phase 3, batch 2 (commercial and downtown)
+
+**Templates:** there are 20 now, placed on 195 lots.
+- **Second versions** of the first five: gas_2, stripmall_2, plaza_2, motel_2, corner_2.
+- **New kinds** (prompts in `docs/lot-templates.md`, "Batch 2"):
+  - fast food with a drive-through (2);
+  - bank with drive-through lanes (1; the painting was cropped to remove a white margin);
+  - pharmacy (1);
+  - car dealer (2);
+  - hotel with a porte-cochère (2);
+  - pocket plaza (2).
+- **Failed in Flow:** mini-mart, small-shop pad, car wash and nightclub ("failed to generate"). The resubmit was then stopped by the permission check. Their placement hooks are in, so they only need paintings.
+
+**Placement:**
+- **Building types.** A table maps building types to a kind and a chance:
+  - motel 75%;
+  - fast food, bank, pharmacy, mini-mart 60%;
+  - nightclub 50%;
+  - hotel 40%;
+  - laundromat and electronics 40%; bar and barber 35%; gym 25%; restaurant 20%; store 10%. All of these use the small-shop pad (`"type": "*"` takes the type the generator was about to place).
+- **Main roads.** The strip mall branch now also places car dealers and car washes.
+- **Rows.** First rows place office plazas, hotels and pocket plazas: downtown, financial and midtown get all three; resort and deco get hotels and pocket plazas.
+- **Parked cars.** `fill` sets how full the stalls are. Dealers use 0.9, with cars in every other painted stall, because the painted display stalls are narrower than a car.
+
+**Solids:** painted pump islands, planters, fountain rims, benches, kiosks, crates, dumpsters and the corner shop's chain-link fence are now collision outlines (`Lot.solid`). They are physics only and are not drawn.
+
+**New check:** `npm run check:templates` flags anything outside the painted size, doors off their building, stalls or solids inside a building, a picture whose shape doesn't match its size, and an `index.json` out of step with the folders.
+
+**Fixes along the way:**
+- The bank's entrance bump broke its interior; the footprint is now a plain rectangle.
+- A villa boat lift that a later marina pier ran over is now dropped.
+- Private villa docks now keep clear of each other.
+
+**Checks:** nothing overlaps, every building has an interior, and roads are at the baseline.

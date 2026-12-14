@@ -162,6 +162,8 @@ export interface Lot {
    * painted size (m) and the map from template metres to world, [ux.x, ux.y, uy.x, uy.y, o.x, o.y].
    */
   tpl?: { name: string; size: [number, number]; m: [number, number, number, number, number, number] };
+  /** Low solid outlines painted into the template (pump islands, planters, fountain rims): physics only, not drawn. */
+  solid?: Vec[][];
 }
 
 export type BuildingType =

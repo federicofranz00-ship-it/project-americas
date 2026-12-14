@@ -70,3 +70,38 @@ Settings: **Nano Banana 3, 2K**, two versions per prompt.
 **motel:** A two-storey roadside motel in a 1960s style. An L-shaped building wraps the top edge and the right edge of the lot, about 9 m deep, with a covered walkway along the inner sides where the room doors face into the lot. The courtyard inside the L is an asphalt parking court with white nose-in stall lines along the building fronts. In the top-left corner, a small kidney-shaped swimming pool of clear turquoise water on a pale concrete deck behind a low white fence. A small lawn with a few tropical shrubs along the left edge, and a driveway opening on the bottom edge. Slightly faded, sun-bleached paint and worn asphalt.
 
 **corner:** A small corner shop on a street corner: the bottom edge and the left edge of the image are both street frontages. A single-storey shop building about 14 m by 11 m sits in the bottom-left corner, close to both edges, with a narrow paved apron along its two street sides. Behind it, in the top and right parts of the lot, a side yard of compacted gravel behind a chain-link fence, with stacked crates, a small dumpster pad and a bench. A strip of scruffy grass, weeds and a few low shrubs along the right and top edges. A side driveway from the bottom edge into the yard on the right.
+
+## Batch 2: commercial and downtown
+
+| Name | Aspect | Size (m) | Building |
+|---|---|---|---|
+| fastfood | 4:3 | 48 × 36 | fastfood |
+| bank | 4:3 | 44 × 33 | bank |
+| pharmacy | 4:3 | 48 × 36 | pharmacy |
+| minimart | 4:3 | 40 × 30 | minimarket |
+| pad | 4:3 | 32 × 24 | any small shop (bar, laundromat, barber, electronics, gym, restaurant, store) |
+| cardealer | 16:9 | 64 × 36 | store ("Car dealer") |
+| carwash | 4:3 | 40 × 30 | workshop ("Car wash") |
+| nightclub | 4:3 | 44 × 33 | nightclub |
+| hotel | 1:1 | 48 × 48 | hotel |
+| pocket | 1:1 | 24 × 24 | none (pocket plaza) |
+
+**fastfood:** A single-storey fast-food restaurant on its own lot. The building, about 16 m wide and 12 m deep, stands in the upper middle of the lot. A one-lane drive-through lane of asphalt, with painted arrows but no writing, wraps around the left side and back of the building and comes out on its right side past a small pick-up window bay. A short menu-board kiosk pad stands beside the lane. In front of the building, down to the bottom edge, an asphalt car park with about ten white-lined stalls. A small patio of pavers with three round tables by the front door. Planting strips of mulch, low palms and grasses along the edges, and two driveway openings on the bottom edge.
+
+**bank:** A small single-storey bank branch. The building, about 18 m wide and 12 m deep, stands at the back left of the lot, with a pale stone entrance plaza and two planters in front of its door. On its right side, a drive-through: three parallel lanes under a flat canopy roof about 10 m by 8 m, with small teller kiosks on raised islands between the lanes. An asphalt car park with white-lined stalls in front, down to the bottom edge. Neat lawns, clipped hedges and a few royal palms around the edges.
+
+**pharmacy:** A single-storey chain-style pharmacy. A square building about 22 m by 18 m stands at the back right of the lot. A covered drive-through window lane runs down its left side. The rest of the lot, down to the bottom edge, is an asphalt car park with two rows of white-lined stalls and a central drive aisle. Concrete sidewalks with ramps along the building front. Landscaped islands at the row ends with palms and mulch, and a hedge strip along the left and right edges.
+
+**minimart:** A small convenience store lot. A single-storey store about 18 m wide and 10 m deep stands across the back of the lot with a covered entrance walk. Its front has an ice chest pad and a propane cage pad. In front, down to the bottom edge, a concrete forecourt with six white-lined nose-in stalls along the store and room to turn. A small dumpster corral of block walls at one back corner. Thin planting strips with weeds and a couple of scruffy palms along the sides, and a wide driveway opening along most of the bottom edge.
+
+**pad:** A small standalone shop on its own little lot. A single-storey building about 14 m wide and 10 m deep stands at the back of the lot, its front door facing down. In front, down to the bottom edge, a small asphalt car park with five white-lined stalls in one row. A narrow concrete walk along the shop front with two planters. Planting strips with low shrubs and one palm on each side, and one driveway opening on the bottom edge.
+
+**cardealer:** A car dealership lot. A modern single-storey showroom about 24 m wide and 14 m deep, with a glass front, stands at the back left of the lot. A covered service drop-off lane runs along its right side to a small service garage. The rest of the lot, down to the bottom edge, is a smooth display forecourt of pale concrete, marked out in neat rows of white-lined display stalls angled at 45 degrees, all empty. Thin flagpoles with plain coloured pennants (no writing) line the bottom edge. Small lawn islands with palms break up the rows.
+
+**carwash:** An automatic car wash. A long narrow single-storey wash tunnel building about 24 m long and 6 m wide runs left to right across the upper middle of the lot. An entrance lane with guide rails and an exit lane lead in and out of its two ends. Along the bottom part of the lot, a row of six vacuum bays with white lines and small vacuum post pads. A pay-station island stands at the tunnel entrance. Wet concrete with water streaks and soap puddles near the tunnel exit, and planting strips with palms along the edges.
+
+**nightclub:** A nightclub lot. A windowless single-storey club building about 26 m wide and 16 m deep stands across the back of the lot. In front of its entrance, a drop-off lane of dark pavers loops in from the bottom edge for valet parking. A roped queue area with stanchions runs along the building front, and up-lit royal palms in square planters flank the door. A small asphalt car park with white-lined stalls fills the right part of the lot. Glossy dark paving and neon-tinted reflections in puddles, still in daylight.
+
+**hotel:** The ground level of a mid-rise hotel. The tower footprint, a block about 30 m wide and 20 m deep, stands at the top of the lot (plain flat roof). In front of it, a porte-cochère: a flat canopy roof about 14 m by 8 m over a one-way drop-off loop of patterned pavers that enters and leaves at the bottom edge. In the centre of the loop, an oval island with a low fountain and flowering plants. Lawns with lines of royal palms and clipped hedges fill the sides, with a few white-lined guest stalls on the right.
+
+**pocket:** A small urban pocket plaza with no building. Warm patterned pavers fill the lot, with a small round central planter holding one shade tree, four long benches around it, two smaller raised planters with tropical plants, a tiny coffee kiosk pad, and a strip of lawn with flowers along the back edge. Clean and inviting, with fallen leaves in places.
