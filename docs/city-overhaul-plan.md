@@ -557,3 +557,24 @@ Three spare ground variants already on disk are published too (`tex_asphalt_b`, 
 **Pictures:** `docs/review/overhaul/phase2v/` and `compare2_villas.jpg`, `compare2_island.jpg` (before on the left).
 
 **Phase 2 still open:** farms, and the other town districts (havana, deco, resort, condo, uptown).
+
+### 2026-12-14: Phase 2, the other town districts
+
+**What changed:** Havana, the beach quarter (deco), resort and condo blocks are now split into plots, the same way as downtown. Uptown houses get house lots, the same way as the suburbs.
+- **Havana:** narrow plots with walk-ups built to the sidewalk. Behind each row is an open courtyard with pavers, a shade tree or palm, and tables.
+- **Deco:** hotels and apartments built to the street line, with a courtyard behind.
+- **Resort and condo:** big plots. Behind each tower is a travertine pool deck with a long pool, loungers along it, palms at the corners and a patio umbrella.
+
+**Test spots:** I added five to `tools/overhaul-spots.json`: havana, deco, resort, condo and uptown.
+
+**Counts (buildings on plots):** condo 2,024 of 2,026; resort 536 of 540; deco 689 of 762; havana 1,229 of 1,494; uptown 400 of 1,357.
+
+**Checks:**
+- `check-detail`: no new problems.
+- `check-overlaps`: OK, nothing on top of anything else.
+- `check-roads`: same as the baseline.
+- `check:interiors`: OK.
+
+**Pictures:** `docs/review/overhaul/phase2t/` and `compare2_<district>.jpg` (before on the left).
+
+**Phase 2 still open:** farms.

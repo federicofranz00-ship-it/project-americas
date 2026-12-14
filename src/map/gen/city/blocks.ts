@@ -685,15 +685,22 @@ export function populate(data: MapData, net: Net, seed: number, areas: Areas, op
   const TREES: Partial<Record<Z, number>> = { suburb: 0.6, gables: 0.75, grove: 0.85, westside: 0.5, villas: 0.9, northside: 0.4, tilted: 0.4, uptown: 0.4, island: 0.5 };
   // --- plots first (city overhaul Phase 2): block -> plots -> one building per plot ------------------
   /** Districts laid out plot by plot (the rest still walk along their streets). */
-  const PLOTTED = new Set<Z>(opts.plots ? ['downtown', 'financial', 'midtown'] : []);
+  const PLOTTED = new Set<Z>(opts.plots ? ['downtown', 'financial', 'midtown', 'havana', 'deco', 'resort', 'condo'] : []);
   const PLOT_OPTS: Partial<Record<Z, PlotOpts>> = {
     downtown: { area: () => 1300 + rand() * 2600, depth: 52, minFront: 16, minArea: 450 },
     financial: { area: () => 1500 + rand() * 2800, depth: 55, minFront: 18, minArea: 500 },
     midtown: { area: () => 650 + rand() * 1300, depth: 42, minFront: 12, minArea: 280 },
+    // Little Havana: narrow plots, walk-ups to the sidewalk, courtyards behind
+    havana: { area: () => 280 + rand() * 420, depth: 30, minFront: 8, minArea: 150 },
+    // the beach quarter: deco hotels and apartments along the street
+    deco: { area: () => 450 + rand() * 650, depth: 36, minFront: 12, minArea: 240 },
+    // resort hotels and condo towers, a pool deck behind each
+    resort: { area: () => 1500 + rand() * 2200, depth: 55, minFront: 22, minArea: 700 },
+    condo: { area: () => 1300 + rand() * 2000, depth: 52, minFront: 20, minArea: 600 },
   };
   // --- house lots (home districts): each house's lot runs from the street back to the line halfway to
   // the street behind (the back yards meet there), its side lines halfway between neighbours
-  const HOMES = new Set<Z>(opts.plots ? ['suburb', 'westside', 'northside', 'tilted', 'grove', 'gables', 'villas', 'island'] : []);
+  const HOMES = new Set<Z>(opts.plots ? ['suburb', 'westside', 'northside', 'tilted', 'grove', 'gables', 'villas', 'island', 'uptown'] : []);
   /** Industrial districts: each shed or workshop on its own lot, a court in front, a fenced work yard behind. */
   const WORKS = new Set<Z>(opts.plots ? ['industrial', 'port', 'mixed'] : []);
   const WORK_TYPES = new Set<BuildingType>(['warehouse', 'workshop', 'garage']);
@@ -878,7 +885,10 @@ export function populate(data: MapData, net: Net, seed: number, areas: Areas, op
     // the buildings: a row along the plot's street, each squared to it on the district's setback
     // line. Downtown they stand shoulder to shoulder (a street wall of varied widths and heights),
     // elsewhere with gaps between; a tower may take the whole plot.
-    const street = z === 'downtown' || z === 'financial';
+    // (Havana and the beach quarter too: walk-ups and deco fronts to the sidewalk, but only the core
+    // fills its plots to the back line; their courtyards stay open)
+    const street = z === 'downtown' || z === 'financial' || z === 'havana' || z === 'deco';
+    const fill = z === 'downtown' || z === 'financial';
     const front = span(1, 10);
     if (!front) return;
     let u = front[0] + (street ? 0.3 : 0.8 + rand() * 2);
@@ -892,8 +902,8 @@ export function populate(data: MapData, net: Net, seed: number, areas: Areas, op
       const room = depth - set - 0.6;
       if (room < 8) break;
       // downtown fills its plots nearly to the back line; elsewhere deep plots keep room behind
-      let dd = street ? Math.max(12, Math.min(room - 1.5 - rand() * 3, big ? 58 : 30)) : Math.min(d.d, room);
-      if (!street && room > d.d + 16) dd = d.d;
+      let dd = fill ? Math.max(12, Math.min(room - 1.5 - rand() * 3, big ? 58 : 30)) : Math.min(d.d, room);
+      if (!fill && room > d.d + 16) dd = d.d;
       // midtown: most buildings run deep into their plot (shops with stores and flats behind), the rest
       // leave a back yard
       if (z === 'midtown' && rand() < 0.6) dd = Math.max(dd, Math.min(room - 2 - rand() * 5, 40));
@@ -928,8 +938,31 @@ export function populate(data: MapData, net: Net, seed: number, areas: Areas, op
     let vEnd = vb;
     while (vEnd + 2 < depth - 0.6 && span(vb, vEnd + 2)) vEnd += 2;
     const back = span(vb, vEnd);
-    if (!street && back && vEnd - vb >= 13 && back[1] - back[0] >= 15) {
-      const pk = PR(back[0] + 0.6, back[1] - back[0] - 1.2, vEnd - vb, vb);
+    const BW = back ? back[1] - back[0] - 1.2 : 0, BD = vEnd - vb;
+    const B = (u: number, v: number): Vec => add(o, add(mul(tt, (back ? back[0] : 0) + 0.6 + u), mul(n, vF + vb + v)));
+    if (back && (z === 'havana' || z === 'deco') && BD >= 7 && BW >= 8) {
+      // a courtyard: pavers, a shade tree, tables
+      const cy = PR(back[0] + 0.6, BW, BD, vb);
+      if (!blocked(cy.poly, 0.3)) {
+        addLot(cy.poly, 'generic', rand() < 0.6 ? 'pavers' : 'plaza');
+        prop(rand() < 0.5 ? 'tree' : 'palm', B(BW * (0.3 + rand() * 0.4), BD * (0.4 + rand() * 0.2)));
+        for (let k = 0; k < 1 + Math.floor(rand() * 2); k++) dress.push({ type: 'patio_set', p: B(1.5 + rand() * (BW - 3), 1.5 + rand() * (BD - 3)), rot: rand(), r: 1.1, walk: true });
+        if (rand() < 0.4) dress.push({ type: 'extra', p: B(BW - 1, BD - 1), rot: ang, r: 0.6, walk: true, extra: { sp: 'pot_cluster' } });
+      }
+    } else if (back && (z === 'resort' || z === 'condo') && BD >= 14 && BW >= 16) {
+      // the pool deck: travertine, a long pool, loungers along it, palms at the corners
+      const dk = PR(back[0] + 0.6, BW, BD, vb);
+      if (!blocked(dk.poly, 0.3)) {
+        addLot(dk.poly, 'generic', 'travertine');
+        const pw = Math.min(BW - 7, 26), pd = Math.min(BD - 7, 11);
+        const pu = (BW - pw) / 2, pv = 2.5 + rand() * Math.max(0, BD - pd - 6);
+        addLot(PR(back[0] + 0.6 + pu, pw, pd, vb + pv).poly, 'water', 'water');
+        for (let u = pu + 1; u < pu + pw - 1; u += 2.4) if (rand() < 0.8) dress.push({ type: 'extra', p: B(u, pv + pd + 1.6), rot: ang + Math.PI, r: 1, walk: true, extra: { sp: 'lounger_pair' } });
+        for (const [u, v] of [[1.5, 1.5], [BW - 1.5, 1.5], [1.5, BD - 1.5], [BW - 1.5, BD - 1.5]] as const) prop('palm', B(u, v));
+        if (rand() < 0.7) dress.push({ type: 'extra', p: B(pu - 2, pv + pd / 2), rot: rand() * 6, r: 1.2, walk: true, extra: { sp: 'umbrella_patio_teal' } });
+      }
+    } else if (!street && back && BD >= 13 && BW >= 14) {
+      const pk = PR(back[0] + 0.6, BW, BD, vb);
       if (!blocked(pk.poly, 0.3)) {
         addLot(pk.poly, 'parking', 'parking');
         parkCars(pk.poly, 0.45);
