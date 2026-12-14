@@ -5,6 +5,7 @@ import { PolySet, waterTest } from '../../water';
 import type { Net } from './streets';
 import { WORLD, districtAt, naturalShore, type Zone } from './geo';
 import { footprint, type Footprint } from './shapes';
+import { angWorld, frameFor, toWorld, type LotTemplate, type TemplateKind } from './templates';
 import { frontFrame, spanAt, splitPlots, type Plot, type PlotOpts } from './plots';
 
 /**
@@ -51,7 +52,7 @@ const TYPES: Record<Z, [BuildingType, number][]> = {
 
 const POOL_ZONES: Partial<Record<Z, number>> = { suburb: 0.4, gables: 0.45, grove: 0.35, westside: 0.25, villas: 0.85, condo: 0.2, island: 0.2, uptown: 0.12 };
 
-export function populate(data: MapData, net: Net, seed: number, areas: Areas, opts: { plots?: boolean } = {}): void {
+export function populate(data: MapData, net: Net, seed: number, areas: Areas, opts: { plots?: boolean; templates?: LotTemplate[] } = {}): void {
   const rand = rng(seed * 101 + 3);
   const { lots, buildings, props } = data;
   const walls: Wall[] = (data.walls = []);
@@ -261,6 +262,68 @@ export function populate(data: MapData, net: Net, seed: number, areas: Areas, op
     for (const k of [-1, 1]) prop('road_closed', add(p, mul(right(t), k * 7.5)), ang, { w: 12 });
   }
 
+  // --- painted lot templates (city overhaul Phase 3, docs/lot-templates.md) ---------------------------
+  const TEMPLATES = opts.templates ?? [];
+  const tplUsed: { name: string; p: Vec }[] = [];
+  /** Lots laid from templates, for the interior pass to leave alone. */
+  const tplYards: Vec[][] = [];
+  /** The templates of a kind not used within 400 m of p, in random order. */
+  const tplFor = (kind: TemplateKind, p: Vec): LotTemplate[] => {
+    const c = TEMPLATES.filter((t) => t.kind === kind && !tplUsed.some((u) => u.name === t.name && dist(u.p, p) < 400));
+    for (let i = c.length - 1; i > 0; i--) {
+      const j = Math.floor(rand() * (i + 1));
+      [c[i], c[j]] = [c[j], c[i]];
+    }
+    return c;
+  };
+  /**
+   * Lays a template on the lot whose street edge starts at a (along unit t, w m) and reaches d m in
+   * along n: the picture, its buildings, props, parked cars, trees and lamps, driveways over L's
+   * sidewalk. False if anything is in the way.
+   */
+  const placeTpl = (tpl: LotTemplate, a: Vec, t: Vec, n: Vec, w: number, d: number, flip: boolean, L: L | null, side: 1 | -1): boolean => {
+    const f = frameFor(a, t, n, w, d, tpl.size, flip);
+    const W = (x: number, y: number) => toWorld(f, x, y);
+    const [sw, sd] = tpl.size;
+    const outline = clockwise([W(0, 0), W(sw, 0), W(sw, sd), W(0, sd)]);
+    if (blocked(outline, 0.3)) return false;
+    addLot(outline, 'generic', (tpl.surface ?? 'concrete') as Lot['surface']);
+    lots[lots.length - 1].tpl = { name: tpl.name, size: tpl.size, m: [f.ux[0], f.ux[1], f.uy[0], f.uy[1], f.o[0], f.o[1]] };
+    tplYards.push(outline);
+    for (const b of tpl.buildings) {
+      const poly = clockwise(b.poly.map(([x, y]) => W(x, y)));
+      const facing = b.door ? norm(sub(W(b.door[0], b.door[1]), centroid(poly))) : mul(n, -1);
+      addBuilding(poly, b.type, b.floors, facing, { ...(b.name ? { name: b.name } : {}), ...(b.type === 'gas_store' ? { key: true } : {}) });
+    }
+    for (const [type, x, y, ang, extra] of tpl.props ?? []) prop(type as Prop['type'], W(x, y), angWorld(f, ang), (extra ?? {}) as Partial<Prop>);
+    for (const [x, y, ang] of tpl.parking ?? []) if (rand() < 0.55) prop('parked_car', W(x, y), angWorld(f, ang), rand() < 0.8 ? {} : { vacant: true });
+    for (const [type, x, y] of tpl.trees ?? []) prop(type, W(x, y));
+    for (const [x, y] of tpl.lights ?? []) prop('parking_light', W(x, y), angWorld(f, 0));
+    if (L) for (const [x0, x1] of tpl.drives ?? []) apron(L, W((x0 + x1) / 2, sd + 0.5), side, (Math.abs(x1 - x0) * w) / sw / 2, 'concrete');
+    tplUsed.push({ name: tpl.name, p: centroid(outline) });
+    return true;
+  };
+  /** A template on road L's side, its frontage from s: false if none of the kind fits. */
+  const tplOnStreet = (kind: TemplateKind, L: L, s: number, side: 1 | -1, set = 0.5): number => {
+    for (const tp of tplFor(kind, L.line.at(s).p)) {
+      const [w, d] = tp.size;
+      if (s + w > L.line.length - 4) continue;
+      const fr = frontRect(L, s, side, w, d, set);
+      const a = sub(sub(fr.center, mul(fr.t, w / 2)), mul(fr.n, d / 2));
+      let flip = tp.mirror !== false && rand() < 0.5;
+      if (tp.corner) {
+        // the picture's left edge goes on the end of the frontage nearer the cross street
+        const nearEnd = (q: Vec) => [...segs.query(q[0] - 14, q[1] - 14, q[0] + 14, q[1] + 14)].some((sg) => sg.L !== L && sg.a !== sg.b && segDist(q, sg.a, sg.b) < 14);
+        const endA = nearEnd(sub(a, mul(fr.t, 2))), endB = nearEnd(add(add(a, mul(fr.t, w)), mul(fr.t, 2)));
+        if (!endA && !endB) continue;
+        const handed = fr.n[0] * fr.t[1] - fr.n[1] * fr.t[0] > 0;
+        flip = endA ? !handed : handed;
+      }
+      if (placeTpl(tp, a, fr.t, fr.n, w, d, flip, L, side)) return w;
+    }
+    return 0;
+  };
+
   // --- key places -------------------------------------------------------------------------------------
   const mid = lines.map((L) => L.line.at(L.line.length / 2).p);
   /** Tries road sides near `target` (nearest first) until `fit` succeeds. */
@@ -286,6 +349,7 @@ export function populate(data: MapData, net: Net, seed: number, areas: Areas, op
 
   const gasStation = (target: Vec) =>
     near(target, bigRoad, (L, s, side) => {
+      if (tplFor('gas', target).length) return tplOnStreet('gas', L, s, side) > 0;
       const lot = frontRect(L, s, side, 46, 36, 0.5);
       if (blocked(lot.poly, 0.5)) return false;
       addLot(lot.poly, 'gas_station', 'concrete');
@@ -896,6 +960,17 @@ export function populate(data: MapData, net: Net, seed: number, areas: Areas, op
     const fill = z === 'downtown' || z === 'financial';
     const front = span(1, 10);
     if (!front) return;
+    if (first && (z === 'downtown' || z === 'financial' || z === 'midtown') && TEMPLATES.length && rand() < 0.12) {
+      for (const tp of tplFor('plaza', o)) {
+        const sp = span(1, tp.size[1] + 1);
+        if (!sp || sp[1] - sp[0] < tp.size[0] + 1) continue;
+        const u0 = (sp[0] + sp[1]) / 2 - tp.size[0] / 2;
+        if (placeTpl(tp, add(o, add(mul(tt, u0), mul(n, vF + 1))), tt, n, tp.size[0], tp.size[1], tp.mirror !== false && rand() < 0.5, null, 1)) {
+          plotBuilt++;
+          return;
+        }
+      }
+    }
     let u = front[0] + (street ? 0.3 : 0.8 + rand() * 2);
     const uEnd = front[1] - (street ? 0.3 : 0.8);
     let vBack = 0, built = 0;
@@ -1014,7 +1089,14 @@ export function populate(data: MapData, net: Net, seed: number, areas: Areas, op
           }
         }
         if ((SUBURB.has(z) || z === 'westside' || z === 'mixed' || z === 'havana') && big4 && roll < 0.1) {
-          // a strip mall: a car park in front, a row of shops behind it
+          // a strip mall: a car park in front, a row of shops behind it (mostly a painted template)
+          if (TEMPLATES.length && rand() < 0.65) {
+            const tw = tplOnStreet('stripmall', L, s, side);
+            if (tw) {
+              s += tw + 3;
+              continue;
+            }
+          }
           const nShops = 3 + Math.floor(rand() * 4), sw = 9 + rand() * 4, W2 = nShops * sw, lotD = 20 + rand() * 6, shopD = 14 + rand() * 4;
           const whole = frontRect(L, s, side, W2, lotD + shopD, 0.5);
           if (s + W2 < L.line.length - 4 && !blocked(whole.poly, 0.4)) {
@@ -1113,7 +1195,23 @@ export function populate(data: MapData, net: Net, seed: number, areas: Areas, op
           s += 12;
           continue;
         }
+        // a corner shop on the first lot of a street side, now and then (a painted template)
+        if (lastLine === null && s < 14 && TEMPLATES.length && (SUBURB.has(z) || z === 'westside' || z === 'havana' || z === 'mixed') && rand() < 0.1) {
+          let tw = 0;
+          for (let s0 = 3; s0 < 20 && !tw; s0 += 1.5) tw = tplOnStreet('corner', L, s0, side);
+          if (tw) {
+            s += tw + 4;
+            continue;
+          }
+        }
         const t = pick(z);
+        if (t === 'motel' && TEMPLATES.length && rand() < 0.75) {
+          const tw = tplOnStreet('motel', L, s, side, 1);
+          if (tw) {
+            s += tw + 3;
+            continue;
+          }
+        }
         const d = dims(z, t);
         const works = WORK_TYPES.has(t) && WORKS.has(z);
         const lotted = (t === 'house' && HOMES.has(z)) || works;
@@ -2345,7 +2443,7 @@ export function populate(data: MapData, net: Net, seed: number, areas: Areas, op
     const TOWN = new Set<Z>(['midtown', 'havana', 'deco', 'resort', 'condo', 'uptown']);
     const C = 3.5;
     const yards = new Hash<Vec[]>(48);
-    for (const y of homeYards) {
+    for (const y of [...homeYards, ...tplYards]) {
       const xs = y.map((p) => p[0]), ys = y.map((p) => p[1]);
       yards.add(y, Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys));
     }

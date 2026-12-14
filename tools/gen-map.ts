@@ -5,7 +5,8 @@
  *   add --streets for streets and ground only (no buildings or props)
  *   add --out file to write somewhere else
  */
-import { existsSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import type { LotTemplate } from '../src/map/gen/city/templates.ts';
 import { generateCity } from '../src/map/gen/city/index.ts';
 import { buildMap } from '../src/map/build.ts';
 
@@ -15,8 +16,13 @@ if (existsSync(out) && !process.argv.includes('--force')) {
   console.error(`${out} exists (it may have editor changes). Use --force to regenerate.`);
   process.exit(1);
 }
+// painted lot templates (docs/lot-templates.md); --no-templates: all procedural
+const templates: LotTemplate[] = [];
+if (!process.argv.includes('--no-templates') && existsSync('public/assets/lots'))
+  for (const n of readdirSync('public/assets/lots'))
+    if (existsSync(`public/assets/lots/${n}/lot.json`)) templates.push({ ...JSON.parse(readFileSync(`public/assets/lots/${n}/lot.json`, 'utf8')), name: n });
 const t0 = performance.now();
-const { net: _net, ...map } = generateCity(11, { streetsOnly: process.argv.includes('--streets'), plots: !process.argv.includes('--no-plots') });
+const { net: _net, ...map } = generateCity(11, { streetsOnly: process.argv.includes('--streets'), plots: !process.argv.includes('--no-plots'), templates });
 void _net;
 const t1 = performance.now();
 const geo = buildMap(map);

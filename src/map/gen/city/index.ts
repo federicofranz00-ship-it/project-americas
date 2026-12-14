@@ -1,4 +1,5 @@
 import type { Edge, Lot, MapData, Vec } from '../../types';
+import type { LotTemplate } from './templates';
 import { add, centroid, cross, dist, mul, norm, pointInPoly, polyArea, rectPoly, right, rng, sub } from '../../geom';
 import { WORLD, BEACH_W, OCEAN_DRIVE, blob, fbm, geography, naturalShore, simplifyRing } from './geo';
 import { buildNet, type Net } from './streets';
@@ -29,6 +30,8 @@ export interface CityOptions {
   plots?: boolean;
   /** Streets and ground only (no buildings or props). */
   streetsOnly?: boolean;
+  /** Painted lot templates (Phase 3); none: every lot is procedural. */
+  templates?: LotTemplate[];
 }
 
 const onWorldEdge = (a: Vec, b: Vec) =>
@@ -253,7 +256,7 @@ export function generateCity(seed = 11, opts: CityOptions = {}): MapData & { net
   };
   if (!opts.streetsOnly) {
     const nLots = data.lots.length;
-    populate(data, net, seed, { airport: AIRPORT, golf: GOLF, parks: PARKS, islands: g.islands, stadium: STADIUM, wetland: g.wetland }, { plots: opts.plots ?? true });
+    populate(data, net, seed, { airport: AIRPORT, golf: GOLF, parks: PARKS, islands: g.islands, stadium: STADIUM, wetland: g.wetland }, { plots: opts.plots ?? true, templates: opts.templates });
     // farm lines stop at whatever was built on the parcels, and at ponds
     const obst: Vec[][] = [...data.buildings.map((b) => b.poly), ...data.lots.slice(nLots).filter((l) => l.kind !== 'field').map((l) => l.poly), ...g.lakes];
     const grid = new Map<string, Vec[][]>();

@@ -157,6 +157,11 @@ export interface Lot {
   poly: Vec[];
   /** Turns the surface texture (crop rows), radians. */
   rot?: number;
+  /**
+   * A painted lot template drawn over the lot (docs/lot-templates.md): its folder name, its
+   * painted size (m) and the map from template metres to world, [ux.x, ux.y, uy.x, uy.y, o.x, o.y].
+   */
+  tpl?: { name: string; size: [number, number]; m: [number, number, number, number, number, number] };
 }
 
 export type BuildingType =

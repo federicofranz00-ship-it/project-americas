@@ -15,6 +15,7 @@ export class MapArt {
   private variantLists = new Map<string, Texture[]>();
   private blends = new Map<string, Texture | undefined>();
   private wears = new Map<string, Texture>();
+  private lots = new Map<string, Texture>();
 
   static async load(base = import.meta.env.BASE_URL): Promise<MapArt> {
     const art = new MapArt();
@@ -49,7 +50,28 @@ export class MapArt {
     } catch (e) {
       console.warn('textures not loaded', e);
     }
+    try {
+      // painted lot templates (public/assets/lots/<name>/ground.webp)
+      const index = (await (await fetch(`${root}lots/index.json`)).json()) as { names: string[] };
+      const loaded = await Promise.all(index.names.map((n) => Assets.load<Texture>(`${root}lots/${n}/ground.webp`).catch(() => null)));
+      index.names.forEach((n, i) => {
+        const t = loaded[i];
+        if (!t) return;
+        t.source.style.mipmapFilter = 'linear';
+        t.source.style.update();
+        t.source.autoGenerateMipmaps = true;
+        t.source.updateMipmaps();
+        art.lots.set(n, t);
+      });
+    } catch (e) {
+      console.warn('lot templates not loaded', e);
+    }
     return art;
+  }
+
+  /** A painted lot template's picture. */
+  lot(name: string): Texture | undefined {
+    return this.lots.get(name);
   }
 
   sprite(id: string): Texture | undefined {

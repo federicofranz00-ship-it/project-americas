@@ -607,3 +607,23 @@ Three spare ground variants already on disk are published too (`tex_asphalt_b`, 
 **Pictures:** `docs/review/overhaul/phase2f/` and `compare2_farm*.jpg`, `compare2_rural.jpg` (before on the left).
 
 **Phase 2 is done.**
+
+### 2026-12-14: Phase 3 started (templates: format, drawing and placement)
+
+**Written:**
+- **The format and the style guide.** `docs/lot-templates.md` holds the template format, the style block that opens every Flow prompt, and the prompts for the first five templates (gas, stripmall, plaza, motel, corner).
+- **The map format.** A lot can now carry a painted picture (`Lot.tpl`). The ground drawing maps that picture onto the lot. If the picture is missing, the lot's own surface shows instead.
+- **Loading.** The game loads `public/assets/lots/<name>/ground.webp` for every name in `public/assets/lots/index.json`. The generator reads each `lot.json` (switch it off with `--no-templates`).
+- **Placement** (`placeTpl`, in `blocks.ts`). It lays a lot's buildings (with interiors, as usual), props, parked cars, trees, lamps and driveways. It does not reuse a template within 400 m. The picture keeps its handedness unless the template may be mirrored. A corner template turns so its side street edge meets the cross street.
+- **Where templates go.**
+  - Gas stations: always, when a template exists.
+  - Strip malls: 65% of them.
+  - Motels: 75%.
+  - Corner shops: the first lot of a street side, 10% of the time, in the suburbs, westside, Havana and mixed.
+  - Office plazas: 12% of the first plots in downtown, financial and midtown.
+
+**Tested:** a stand-in gas picture (a grid with marked edges) put on all 17 gas stations. The picture lands the right way round on the lot, with the store over its footprint, a canopy over the pump islands, cars, palms and driveways.
+
+**With no templates the map is byte-for-byte the same as before.**
+
+**Waiting on:** the Flow art for the five proof templates. Claude in Chrome was not connected when the batch was sent.

@@ -293,6 +293,16 @@ class ChunkPlane {
     const b = shapeBox(s);
     const pts = b.x0 >= x0 && b.y0 >= y0 && b.x1 <= x1 && b.y1 <= y1 ? s.pts : clipRect(s.pts, x0, y0, x1, y1);
     if (pts.length < 3) return;
+    if (s.img) {
+      // a painted lot template: the picture mapped onto the lot (its surface shows if the art is missing)
+      const tex = this.art.lot(s.img.name);
+      if (tex) {
+        const [ax, ay, bx, by, ox, oy] = s.img.m;
+        const kx = s.img.size[0] / tex.width, ky = s.img.size[1] / tex.height;
+        g.poly(pts.flat()).fill({ texture: tex, textureSpace: 'global', matrix: new Matrix(ax * kx, ay * kx, bx * ky, by * ky, ox, oy) });
+        return;
+      }
+    }
     const m = MATS[s.mat] ?? { color: 0xff00ff };
     const blend = !s.uv && m.tex && BLENDED.has(s.mat);
     const tex = m.tex ? (blend ? this.art.blended(m.tex, BLEND_REPS) : this.art.texture(m.tex)) : undefined;

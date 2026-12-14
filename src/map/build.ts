@@ -53,6 +53,8 @@ export interface Shape {
   deck?: boolean;
   /** Turns a tiled texture (crop rows), radians. */
   rot?: number;
+  /** A painted lot template filling the shape (see Lot.tpl). */
+  img?: { name: string; size: [number, number]; m: [number, number, number, number, number, number] };
   /**
    * A strip texture laid along a line: [origin x, origin y, tangent x, tangent y, width m, distance
    * along the line at the origin m]. The texture's height spans the width; it repeats along.
@@ -259,7 +261,7 @@ export function buildMap(data: MapData): MapGeometry {
     // small water lots are swimming pools; the rest of the inland water is darker than the sea
     const mat = lot.kind === 'water' ? (Math.abs(polyArea(lot.poly)) < 400 ? 'pool' : 'lake') : lot.surface;
     // curb cuts: a drive or a car park's mouth paved across the sidewalk, over the kerb
-    for (const pts of tiled(lot.poly)) shapes.push({ layer: lot.kind === 'apron' ? LAYER.CURB : LAYER.LOT, mat, pts, ...(lot.rot ? { rot: lot.rot } : {}) });
+    for (const pts of tiled(lot.poly)) shapes.push({ layer: lot.kind === 'apron' ? LAYER.CURB : LAYER.LOT, mat, pts, ...(lot.rot ? { rot: lot.rot } : {}), ...(lot.tpl ? { img: lot.tpl } : {}) });
     // stone coping round a pool, straddling its edge
     if (mat === 'pool') stripShapes([...lot.poly, lot.poly[0]], 'e_coping', 0.5, LAYER.LOT, shapes);
   }
