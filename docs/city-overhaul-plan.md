@@ -533,3 +533,27 @@ Three spare ground variants already on disk are published too (`tex_asphalt_b`, 
 **Pictures:** `docs/review/overhaul/phase2i/` and `compare2_industrial*.jpg` (before on the left).
 
 **Phase 2 still open:** farms, villas and islands, and the other town districts (havana, deco, resort, condo, uptown).
+
+### 2026-12-14: Phase 2, villas and islands
+
+**What changed:** villas and island houses get house lots, the same way as the suburbs.
+- **Setbacks:** one setback per street side. Villas sit 8–13 m back, which leaves room for a forecourt and fountain. Island houses sit 6–9 m back.
+- **Waterfront lots:** they run down to the water. Their side lines are hedged or walled to just short of the shore, and the shore itself stays open. The private dock, the boat on a lift or alongside, and the kayak all sit within the lot.
+- **Shallow lots:** a villa lot needs at least 12 m of garden behind the house, so the pool and its deck fit. Otherwise the villa goes in the old way.
+- **Gardens:** palms down the side lines, more often than not, and one to three palms or trees on the lawn.
+
+**Test spots:** I added two to `tools/overhaul-spots.json`:
+- `villas` (4375, 4875), 300 m: inland villas.
+- `island` (4125, 1875), 300 m: a bay island with a causeway, which is in the villas district.
+
+**Counts:** about the same number of villas as before (741 against 705). 433 of 746 villa-district buildings stand on lots.
+
+**Checks:**
+- `check-detail`: no new problems.
+- `check-overlaps`: OK, nothing on top of anything else.
+- `check-roads`: same as the baseline.
+- `check:interiors`: OK.
+
+**Pictures:** `docs/review/overhaul/phase2v/` and `compare2_villas.jpg`, `compare2_island.jpg` (before on the left).
+
+**Phase 2 still open:** farms, and the other town districts (havana, deco, resort, condo, uptown).

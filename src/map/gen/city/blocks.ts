@@ -564,7 +564,7 @@ export function populate(data: MapData, net: Net, seed: number, areas: Areas, op
    * A house on its own lot (Phase 2, home districts): the yard runs back to the lot's back line
    * (backV, from the house front), and the lot lines are fenced through fence() (once per line).
    */
-  let plotYard: { backV: number; yard?: Vec[]; failed?: boolean; fence: (kind: Wall['kind'], style: string | undefined) => void } | null = null;
+  let plotYard: { backV: number; uL?: number; uR?: number; yard?: Vec[]; failed?: boolean; fence: (kind: Wall['kind'], style: string | undefined) => void } | null = null;
   const raise = (L: L, side: 1 | -1, s: number, z: Z, t: BuildingType, d: ReturnType<typeof dims>, w: number, dd: number, r: FrontR, FR: (x: number, w: number, d: number, sb: number) => FrontR, atS: (x: number) => Vec): Building => {
       const extra: Partial<Building> = {};
       if (t === 'house' && rand() < (z === 'villas' || z === 'grove' || z === 'gables' ? 0.85 : 0.55)) extra.roof = 'terracotta';
@@ -693,7 +693,7 @@ export function populate(data: MapData, net: Net, seed: number, areas: Areas, op
   };
   // --- house lots (home districts): each house's lot runs from the street back to the line halfway to
   // the street behind (the back yards meet there), its side lines halfway between neighbours
-  const HOMES = new Set<Z>(opts.plots ? ['suburb', 'westside', 'northside', 'tilted', 'grove', 'gables'] : []);
+  const HOMES = new Set<Z>(opts.plots ? ['suburb', 'westside', 'northside', 'tilted', 'grove', 'gables', 'villas', 'island'] : []);
   /** Industrial districts: each shed or workshop on its own lot, a court in front, a fenced work yard behind. */
   const WORKS = new Set<Z>(opts.plots ? ['industrial', 'port', 'mixed'] : []);
   const WORK_TYPES = new Set<BuildingType>(['warehouse', 'workshop', 'garage']);
@@ -1022,7 +1022,8 @@ export function populate(data: MapData, net: Net, seed: number, areas: Areas, op
         const lotted = (t === 'house' && HOMES.has(z)) || works;
         if (lotted && !works) {
           let ss = streetSet.get(L);
-          const base = () => (LUSH.has(z) ? 4.5 : 3.5) + rand() * 3;
+          // (villas stand well back behind a walled forecourt)
+          const base = () => (z === 'villas' ? 8 + rand() * 5 : z === 'island' ? 6 + rand() * 3 : LUSH.has(z) ? 4.5 + rand() * 3 : 3.5 + rand() * 3);
           if (!ss) streetSet.set(L, (ss = [base(), base()]));
           d.set = ss[side > 0 ? 0 : 1] + (rand() - 0.5) * 1.2;
         }
@@ -1033,12 +1034,12 @@ export function populate(data: MapData, net: Net, seed: number, areas: Areas, op
           if (s + w > L.line.length - 4) break;
           let lot: { xL: number; xR: number; b: number[] } | null = null;
           if (lotted) {
-            const xL: number = lastLine !== null && s - lastLine < 7 ? lastLine : s - 1.5;
+            const xL: number = lastLine !== null && s - lastLine < (z === 'villas' ? 14 : 7) ? lastLine : s - 1.5;
             const xR = Math.min(L.line.length, s + w + d.gap / 2);
             const v0 = L.half + d.set + 6;
             const b = [backAt(L, side, xL, v0), backAt(L, side, (xL + xR) / 2, v0), backAt(L, side, xR, v0)];
             // (too shallow for a yard of its own: the house goes in the old way, its yard a set depth)
-            const dl = Math.min(dd, Math.min(...b) - 0.8 - L.half - d.set - (works ? 6 : 3));
+            const dl = Math.min(dd, Math.min(...b) - 0.8 - L.half - d.set - (works ? 6 : z === 'villas' ? 12 : 3));
             if (dl >= 7) {
               dd = dl;
               lot = { xL, xR, b };
@@ -1060,8 +1061,19 @@ export function populate(data: MapData, net: Net, seed: number, areas: Areas, op
               // the front court, paved from the sidewalk to the back of the building, side to side
               addLot(clockwise([P(xL + 0.3, L.half + 0.2), P(xR - 0.3, L.half + 0.2), P(xR - 0.3, vB), P(xL + 0.3, vB)]), 'generic', t === 'warehouse' ? 'slab' : 'concrete', false);
             }
+            // a waterfront lot runs down to the water: its side lines are fenced, the shore is left open
+            const toWater = xs.some((x, k) => wet(P(x, b[k] + 3)));
+            const fencePts = toWater ? null : [P(xL, vClip), ...xs.map((x, k) => P(x, b[k])), P(xR, vClip)];
             plotYard = {
-              yard: works ? clockwise([P(xL + 0.3, vB), P(xR - 0.3, vB), P(xR - 0.3, b[2] - 0.5), P((xL + xR) / 2, b[1] - 0.5), P(xL + 0.3, b[0] - 0.5)]) : undefined, backV: Math.min(...b) - 0.8 - L.half - d.set, fence: (kind, style) => fenceLine([P(xL, vClip), ...xs.map((x, k) => P(x, b[k])), P(xR, vClip)], kind, style) };
+              uL: xL - s,
+              uR: xR - s,
+              yard: works ? clockwise([P(xL + 0.3, vB), P(xR - 0.3, vB), P(xR - 0.3, b[2] - 0.5), P((xL + xR) / 2, b[1] - 0.5), P(xL + 0.3, b[0] - 0.5)]) : undefined, backV: Math.min(...b) - 0.8 - L.half - d.set, fence: (kind, style) => {
+                if (fencePts) fenceLine(fencePts, kind, style);
+                else {
+                  fenceLine([P(xL, vClip), P(xL, b[0] - 1.5)], kind, style);
+                  fenceLine([P(xR, b[2] - 1.5), P(xR, vClip)], kind, style);
+                }
+              } };
           }
           const bld = raise(L, side, s, z, t, d, w, dd, r, (x, ww, d2, sb) => frontRect(L, x, side, ww, d2, sb), (x) => L.line.at(x).p);
           // (a works lot whose yard did not fit gives its ground back to the block)
@@ -1935,6 +1947,13 @@ export function populate(data: MapData, net: Net, seed: number, areas: Areas, op
         else X(sp, u, v, sp === 'hot_tub' || sp === 'fire_pit' || sp === 'birdbath' ? rand() * 6 : face(rand() < 0.5 ? 1 : 0, rand() < 0.5 ? 0 : 1), rad);
       }
       if (rand() < 0.25) D('shed', rand() < 0.5 ? 1.9 : w - 1.9, backV - 2.1, ang + (rand() < 0.5 ? 0 : Math.PI / 2), 1.8);
+      // a villa garden on its own lot: palms down the side lines, a few trees on the lawn
+      if (villa && plotYard?.uL !== undefined && plotYard.uR !== undefined) {
+        const { uL, uR } = plotYard;
+        const palmRow = rand() < 0.6;
+        for (const u of [uL + 1.8, uR - 1.8]) for (let v = dd * 0.7; v < backV - 2; v += 6 + rand() * 2) if (rand() < (palmRow ? 0.8 : 0.3)) yard.push(['palm', at(u, v)]);
+        for (let k = 0; k < 1 + Math.floor(rand() * 3); k++) yard.push([rand() < 0.5 ? 'palm' : 'tree', at(uL + 4 + rand() * Math.max(0, uR - uL - 8), busyV + 3 + rand() * Math.max(0, backV - busyV - 6))]);
+      }
       // a waterfront garden ends in a private dock: a walk out to a T head, a boat on a lift or alongside
       if (z === 'villas' || z === 'island' || villa) {
         const heading = (du: number, dv: number) => {
