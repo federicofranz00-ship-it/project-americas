@@ -188,7 +188,7 @@ export function generateCity(seed = 11, opts: CityOptions = {}): MapData & { net
     if (n > -0.15) parcels(b.pts);
   }
   // the dense districts are paved from street to street (the suburbs keep their lawns)
-  const PAVED: Record<string, Lot['surface']> = { downtown: 'concrete', financial: 'concrete', midtown: 'concrete', havana: 'concrete', deco: 'concrete', mixed: 'concrete', industrial: 'concrete' };
+  const PAVED: Record<string, Lot['surface']> = { downtown: 'concrete', financial: 'concrete', midtown: 'concrete', havana: 'concrete', deco: 'concrete', mixed: 'concrete', industrial: opts.plots === false ? 'concrete' : 'lawn_dry' };
   // (not on the bay islands: their villas keep their gardens)
   const onIsle = (p: Vec) => g.islands.some((i) => i.name !== 'port' && pointInPoly(p, i.poly));
   for (const b of net.blocks) if (b.zone && PAVED[b.zone] && !b.reserved && b.tags.some((t) => t.k === 'road') && !onIsle(centroid(b.pts))) lot('generic', PAVED[b.zone], b.pts);

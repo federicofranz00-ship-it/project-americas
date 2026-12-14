@@ -564,7 +564,7 @@ export function populate(data: MapData, net: Net, seed: number, areas: Areas, op
    * A house on its own lot (Phase 2, home districts): the yard runs back to the lot's back line
    * (backV, from the house front), and the lot lines are fenced through fence() (once per line).
    */
-  let plotYard: { backV: number; fence: (kind: Wall['kind'], style: string | undefined) => void } | null = null;
+  let plotYard: { backV: number; yard?: Vec[]; failed?: boolean; fence: (kind: Wall['kind'], style: string | undefined) => void } | null = null;
   const raise = (L: L, side: 1 | -1, s: number, z: Z, t: BuildingType, d: ReturnType<typeof dims>, w: number, dd: number, r: FrontR, FR: (x: number, w: number, d: number, sb: number) => FrontR, atS: (x: number) => Vec): Building => {
       const extra: Partial<Building> = {};
       if (t === 'house' && rand() < (z === 'villas' || z === 'grove' || z === 'gables' ? 0.85 : 0.55)) extra.roof = 'terracotta';
@@ -694,6 +694,9 @@ export function populate(data: MapData, net: Net, seed: number, areas: Areas, op
   // --- house lots (home districts): each house's lot runs from the street back to the line halfway to
   // the street behind (the back yards meet there), its side lines halfway between neighbours
   const HOMES = new Set<Z>(opts.plots ? ['suburb', 'westside', 'northside', 'tilted', 'grove', 'gables'] : []);
+  /** Industrial districts: each shed or workshop on its own lot, a court in front, a fenced work yard behind. */
+  const WORKS = new Set<Z>(opts.plots ? ['industrial', 'port', 'mixed'] : []);
+  const WORK_TYPES = new Set<BuildingType>(['warehouse', 'workshop', 'garage']);
   /** One setback a street side (varied a metre or so house to house). */
   const streetSet = new Map<L, [number, number]>();
   /** The house lots, for the interior pass to leave alone. */
@@ -999,7 +1002,12 @@ export function populate(data: MapData, net: Net, seed: number, areas: Areas, op
           const w = 26 + rand() * 14, dd = 24 + rand() * 10;
           const fr = frontRect(L, s, side, w, dd, 3);
           if (s + w < L.line.length - 4 && !blocked(fr.poly, 0.5)) {
-            addLot(fr.poly, 'generic', 'concrete');
+            addLot(fr.poly, 'generic', opts.plots ? 'gravel' : 'concrete');
+            // the bund: a low concrete wall round the tanks, to hold a spill
+            if (opts.plots) {
+              const bund = rectPoly(fr.center, w - 4, dd - 5, Math.atan2(fr.t[1], fr.t[0]));
+              fences.push({ kind: 'barrier', pts: [...bund, bund[0]] });
+            }
             const n = 1 + Math.floor(rand() * 3);
             for (let k = 0; k < n; k++) dress.push({ type: 'tank', p: add(fr.center, mul(fr.t, ((k + 0.5) / n - 0.5) * w)), rot: 0, r: 0.5, walk: true });
             const [a, b, c2, d2] = fr.poly;
@@ -1010,8 +1018,9 @@ export function populate(data: MapData, net: Net, seed: number, areas: Areas, op
         }
         const t = pick(z);
         const d = dims(z, t);
-        const lotted = t === 'house' && HOMES.has(z);
-        if (lotted) {
+        const works = WORK_TYPES.has(t) && WORKS.has(z);
+        const lotted = (t === 'house' && HOMES.has(z)) || works;
+        if (lotted && !works) {
           let ss = streetSet.get(L);
           const base = () => (LUSH.has(z) ? 4.5 : 3.5) + rand() * 3;
           if (!ss) streetSet.set(L, (ss = [base(), base()]));
@@ -1029,7 +1038,7 @@ export function populate(data: MapData, net: Net, seed: number, areas: Areas, op
             const v0 = L.half + d.set + 6;
             const b = [backAt(L, side, xL, v0), backAt(L, side, (xL + xR) / 2, v0), backAt(L, side, xR, v0)];
             // (too shallow for a yard of its own: the house goes in the old way, its yard a set depth)
-            const dl = Math.min(dd, Math.min(...b) - 0.8 - L.half - d.set - 3);
+            const dl = Math.min(dd, Math.min(...b) - 0.8 - L.half - d.set - (works ? 6 : 3));
             if (dl >= 7) {
               dd = dl;
               lot = { xL, xR, b };
@@ -1046,9 +1055,17 @@ export function populate(data: MapData, net: Net, seed: number, areas: Areas, op
             const xs = [xL, (xL + xR) / 2, xR];
             const vClip = L.half + d.set + dd * 0.55;
             homeYards.push(clockwise([P(xL, L.half), ...xs.map((x, k) => P(x, b[k])), P(xR, L.half)]));
-            plotYard = { backV: Math.min(...b) - 0.8 - L.half - d.set, fence: (kind, style) => fenceLine([P(xL, vClip), ...xs.map((x, k) => P(x, b[k])), P(xR, vClip)], kind, style) };
+            const vB = L.half + d.set + dd + 0.3;
+            if (works) {
+              // the front court, paved from the sidewalk to the back of the building, side to side
+              addLot(clockwise([P(xL + 0.3, L.half + 0.2), P(xR - 0.3, L.half + 0.2), P(xR - 0.3, vB), P(xL + 0.3, vB)]), 'generic', t === 'warehouse' ? 'slab' : 'concrete', false);
+            }
+            plotYard = {
+              yard: works ? clockwise([P(xL + 0.3, vB), P(xR - 0.3, vB), P(xR - 0.3, b[2] - 0.5), P((xL + xR) / 2, b[1] - 0.5), P(xL + 0.3, b[0] - 0.5)]) : undefined, backV: Math.min(...b) - 0.8 - L.half - d.set, fence: (kind, style) => fenceLine([P(xL, vClip), ...xs.map((x, k) => P(x, b[k])), P(xR, vClip)], kind, style) };
           }
           const bld = raise(L, side, s, z, t, d, w, dd, r, (x, ww, d2, sb) => frontRect(L, x, side, ww, d2, sb), (x) => L.line.at(x).p);
+          // (a works lot whose yard did not fit gives its ground back to the block)
+          if (lot && plotYard?.failed) homeYards.pop();
           plotYard = null;
           if (lot) {
             bld.plot = true;
@@ -2059,11 +2076,13 @@ export function populate(data: MapData, net: Net, seed: number, areas: Areas, op
     }
     // work yards behind warehouses and workshops
     if ((t === 'warehouse' || t === 'workshop' || t === 'garage') && (IND.has(z) || FARM.has(z))) {
-      const Y = 10 + rand() * 10;
-      const yardPoly = [at(-1, dd + 0.3), at(w + 1, dd + 0.3), at(w + 1, dd + Y), at(-1, dd + Y)];
+      const Y = plotYard?.yard ? Math.max(3, plotYard.backV - dd - 0.5) : 10 + rand() * 10;
+      const yardPoly = plotYard?.yard ?? [at(-1, dd + 0.3), at(w + 1, dd + 0.3), at(w + 1, dd + Y), at(-1, dd + Y)];
+      if (plotYard?.yard && blocked(yardPoly, 0.3)) plotYard.failed = true;
       if (!blocked(yardPoly, 0.3)) {
-        addLot(yardPoly, 'generic', FARM.has(z) ? 'dirt' : 'concrete');
-        if (rand() < 0.7) fences.push({ kind: FARM.has(z) ? 'fence' : 'chainlink', pts: [at(-1.3, dd * 0.4), at(-1.3, dd + Y + 0.3), at(w + 1.3, dd + Y + 0.3), at(w + 1.3, dd * 0.4)] });
+        addLot(yardPoly, 'generic', FARM.has(z) ? 'dirt' : plotYard?.yard ? (rand() < 0.45 ? 'gravel' : rand() < 0.7 ? 'concrete' : 'asphalt_old') : 'concrete');
+        if (plotYard?.yard) plotYard.fence('chainlink', undefined);
+        else if (rand() < 0.7) fences.push({ kind: FARM.has(z) ? 'fence' : 'chainlink', pts: [at(-1.3, dd * 0.4), at(-1.3, dd + Y + 0.3), at(w + 1.3, dd + Y + 0.3), at(w + 1.3, dd * 0.4)] });
         const spot = () => [1.5 + rand() * (w - 3), dd + 1.5 + rand() * (Y - 3)] as const;
         if (FARM.has(z)) {
           // the barn: a red tin roof; silos, a coop and a greenhouse round the yard

@@ -511,3 +511,25 @@ Three spare ground variants already on disk are published too (`tex_asphalt_b`, 
 - `check:interiors`: OK.
 
 **Pictures:** `docs/review/overhaul/phase2s/` and `compare2_suburb.jpg` (before on the left).
+
+### 2026-12-14: Phase 2, industrial districts (industrial, port, mixed)
+
+**What changed:**
+- **Lots:** each warehouse, workshop or garage gets a lot the same way houses do. The lot runs back to the line where another street is just as near, and its side lines sit halfway between neighbours.
+  - **Front court:** paved from the sidewalk to the back of the building, side to side. Warehouses get slab, the rest concrete.
+  - **Work yard:** fills the lot behind the building, in gravel, concrete or old asphalt, with a chain-link fence along the lot's side and back lines. It holds the existing yard dressing: pallets, crates, a forklift, a generator, a transformer.
+- **Shallow lots:** where a lot is too shallow for a 6 m yard, the building goes in the old way. If a yard hits something, its ground goes back to the block for the interior pass.
+- **Tank farms:** gravel, with a low concrete bund wall round the tanks inside the chain-link fence.
+- **Ground:** industrial districts are no longer paved from street to street. The ground is dry scrub (`lawn_dry`), and concrete appears only where a lot uses it. Block middles that no lot reaches get the interior pass's tree stands and yards. `--no-plots` keeps the old concrete.
+
+**Counts:** 810 of 1,344 buildings in the industrial district stand on lots, and 184 of 738 in the mixed district.
+
+**Checks:**
+- `check-detail`: no new problems.
+- `check-overlaps`: 1 item, as before.
+- `check-roads`: same as the baseline.
+- `check:interiors`: OK.
+
+**Pictures:** `docs/review/overhaul/phase2i/` and `compare2_industrial*.jpg` (before on the left).
+
+**Phase 2 still open:** farms, villas and islands, and the other town districts (havana, deco, resort, condo, uptown).
