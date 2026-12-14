@@ -477,9 +477,11 @@ export function populate(data: MapData, net: Net, seed: number, areas: Areas, op
       case 'house':
         if (z === 'villas') return { w: 20 + rand() * 12, d: 16 + rand() * 8, set: 10 + rand() * 8, gap: 12 + rand() * 12, floors: rand() < 0.6 ? 2 : 1 };
         if (z === 'rural') return { w: 12 + rand() * 6, d: 10 + rand() * 5, set: 15 + rand() * 25, gap: 50 + rand() * 120, floors: 1 };
+        if (z === 'farm' && opts.plots) return { w: 12 + rand() * 6, d: 10 + rand() * 5, set: 8 + rand() * 12, gap: 25 + rand() * 50, floors: rand() < 0.3 ? 2 : 1 };
         return { w: 10 + rand() * 6, d: 9 + rand() * 6, set: 3.5 + rand() * 3, gap: 2.5 + rand() * 4, floors: rand() < 0.3 ? 2 : 1 };
       case 'warehouse':
         if (z === 'rural') return { w: 18 + rand() * 12, d: 14 + rand() * 8, set: 20 + rand() * 30, gap: 90 + rand() * 160, floors: 1 };
+        if (z === 'farm' && opts.plots) return { w: 20 + rand() * 14, d: 14 + rand() * 8, set: 15 + rand() * 20, gap: 30 + rand() * 60, floors: 1 };
         // big sheds with a truck yard in front
         if (IND.has(z)) return { w: 40 + rand() * 40, d: 30 + rand() * 24, set: 9 + rand() * 6, gap: 3 + rand() * 4, floors: 1 };
         return { w: 26 + rand() * 30, d: 22 + rand() * 20, set: 3 + rand() * 3, gap: 2.5 + rand() * 4, floors: 1 };
@@ -564,6 +566,8 @@ export function populate(data: MapData, net: Net, seed: number, areas: Areas, op
    * A house on its own lot (Phase 2, home districts): the yard runs back to the lot's back line
    * (backV, from the house front), and the lot lines are fenced through fence() (once per line).
    */
+  /** Set while a farmstead's buildings go up (the farmhouse gets a garden fence, the lot fence is drawn already). */
+  let farmstead = false;
   let plotYard: { backV: number; uL?: number; uR?: number; yard?: Vec[]; failed?: boolean; fence: (kind: Wall['kind'], style: string | undefined) => void } | null = null;
   const raise = (L: L, side: 1 | -1, s: number, z: Z, t: BuildingType, d: ReturnType<typeof dims>, w: number, dd: number, r: FrontR, FR: (x: number, w: number, d: number, sb: number) => FrontR, atS: (x: number) => Vec): Building => {
       const extra: Partial<Building> = {};
@@ -574,7 +578,8 @@ export function populate(data: MapData, net: Net, seed: number, areas: Areas, op
       if ((t === 'office' || t === 'apartment' || t === 'hotel') && d.floors >= 12 && rand() < 0.7) extra.roof = 'glass';
       else if (z === 'deco' && t !== 'house') extra.roof = 'pastel';
       else if ((z === 'resort' || z === 'condo' || z === 'havana' || z === 'grove') && t !== 'house' && rand() < 0.35) extra.roof = 'pastel';
-      const fp = footprint(t, z === 'villas' || (t === 'house' && w > 18), w, dd, d.floors, rand);
+      // (a farmstead's barn is a plain long box under its tin roof)
+      const fp = footprint((farmstead || (opts.plots && FARM.has(z))) && t === 'warehouse' ? 'garage' : t, z === 'villas' || (t === 'house' && w > 18), w, dd, d.floors, rand);
       const { W: toW, b: bld } = addShaped(r, w, dd, fp, t, d.floors, extra);
       const lrect = (q: [number, number, number, number]) => [toW([q[0], q[1]]), toW([q[2], q[1]]), toW([q[2], q[3]]), toW([q[0], q[3]])];
       if (fp.garage) {
@@ -736,11 +741,11 @@ export function populate(data: MapData, net: Net, seed: number, areas: Areas, op
     for (const x of sm) if (x.keep) fencedAt.add(x.p, x.p[0], x.p[1], x.p[0], x.p[1]);
   };
   /** How far back from road L's centre line (on that side, at x) the lot reaches: where another road is as near. */
-  const backAt = (L: L, side: 1 | -1, x: number, v0: number) => {
+  const backAt = (L: L, side: 1 | -1, x: number, v0: number, max = 80) => {
     const a = L.line.at(Math.max(0, Math.min(L.line.length, x)));
     const nn = mul(right(a.t), side);
     let v = v0;
-    for (; v < 80; v += 2) {
+    for (; v < max; v += 2) {
       const q = add(a.p, mul(nn, v));
       if (wet(q)) return v - 2;
       let near = Infinity;
@@ -1048,6 +1053,65 @@ export function populate(data: MapData, net: Net, seed: number, areas: Areas, op
             s += w + 4;
             continue;
           }
+        }
+        if (opts.plots && FARM.has(z) && rand() < (z === 'farm' ? 0.75 : 0.55)) {
+          // a farmstead: the farmhouse near the road, the barn behind it to one side with a gravel
+          // farmyard in front and its work yard behind, the whole lot fenced post-and-rail; open
+          // fields between one farm and the next
+          const F = 70 + rand() * 50;
+          const P = (x: number, v: number): Vec => {
+            const a = L.line.at(x);
+            return add(a.p, mul(right(a.t), side * v));
+          };
+          let done = false;
+          if (s + F < L.line.length - 6) {
+            const hw = 12 + rand() * 5, hd = 10 + rand() * 4, hs = 12 + rand() * 12;
+            const left = rand() < 0.5;
+            const bw = 20 + rand() * 12, bd = 14 + rand() * 6, bs = hs + hd + 16 + rand() * 10;
+            const hu = left ? 6 + rand() * 6 : F - hw - 6 - rand() * 6;
+            const bu = Math.max(4, Math.min(F - bw - 4, left ? hu + hw + 8 + rand() * 12 : hu - bw - 8 - rand() * 12));
+            const xs = [s, s + F / 2, s + F];
+            const need = L.half + bs + bd + 24;
+            const b = xs.map((x) => backAt(L, side, x, L.half + 10, 170));
+            const withBarn = Math.min(...b) >= need + 2 && (left ? bu >= hu + hw + 6 : bu + bw <= hu - 6);
+            const backV = withBarn ? need : Math.min(...b, L.half + hs + hd + 30) - 1;
+            const hr = frontRect(L, s + hu, side, hw, hd, hs);
+            const br = frontRect(L, s + bu, side, bw, bd, bs);
+            if (backV > L.half + hs + hd + 9 && !blocked(hr.poly, 0.5) && (!withBarn || !blocked(br.poly, 0.5))) {
+              const ground = clockwise([P(s, L.half + 0.5), P(s + F, L.half + 0.5), P(s + F, backV), P(s + F / 2, backV), P(s, backV)]);
+              homeYards.push(ground);
+              // (the crops run up to the yards; only the house garden is lawn)
+              const gu0 = Math.max(1, hu - 7), gu1 = Math.min(F - 1, hu + hw + 7);
+              addLot(clockwise([P(s + gu0, L.half + 1), P(s + gu1, L.half + 1), P(s + gu1, L.half + hs + hd + 9), P(s + gu0, L.half + hs + hd + 9)]), 'generic', 'lawn_dry', false);
+              fenceLine([P(s, L.half + 1.5), P(s, backV), P(s + F / 2, backV), P(s + F, backV), P(s + F, L.half + 1.5)], 'fence', 'wood');
+              const FRf = (x: number, ww: number, d2: number, sb: number) => frontRect(L, x, side, ww, d2, sb);
+              const atF = (x: number) => L.line.at(x).p;
+              farmstead = true;
+              const dh = { w: hw, d: hd, set: hs, gap: 0, floors: rand() < 0.4 ? 2 : 1 };
+              raise(L, side, s + hu, z, 'house', dh, hw, hd, hr, FRf, atF).plot = true;
+              farmstead = false;
+              if (withBarn) {
+                // the farmyard in front of the barn: gravel, a pickup, a trailer of hay
+                const fy = frontRect(L, s + bu - 4, side, bw + 8, 11, bs - 11.3);
+                addLot(fy.poly, 'generic', rand() < 0.5 ? 'gravel' : 'dirt', false);
+                const ang = Math.atan2(fy.t[1], fy.t[0]);
+                if (rand() < 0.6) prop('parked_car', add(fy.center, mul(fy.t, (rand() - 0.5) * bw * 0.6)), ang + (rand() < 0.5 ? 0 : Math.PI));
+                for (let k = 0; k < 2 + Math.floor(rand() * 3); k++) dress.push({ type: 'hay_bale', p: add(fy.center, add(mul(fy.t, (rand() - 0.5) * (bw + 4)), mul(fy.n, (rand() - 0.5) * 7))), rot: 0, r: 0.9, walk: true });
+                const db = { w: bw, d: bd, set: bs, gap: 0, floors: 1 };
+                farmstead = true;
+                raise(L, side, s + bu, z, 'warehouse', db, bw, bd, br, FRf, atF).plot = true;
+                farmstead = false;
+              }
+              // a row of trees along the lot's back fence (a windbreak), now and then
+              if (rand() < 0.5) for (let x = s + 4; x < s + F - 3; x += 7 + rand() * 4) yard.push(['tree', P(x, backV - 3)]);
+              s += F + (z === 'rural' ? 70 + rand() * 160 : 25 + rand() * 90);
+              lastLine = null;
+              done = true;
+            }
+          }
+          if (done) continue;
+          s += 12;
+          continue;
         }
         const t = pick(z);
         const d = dims(z, t);
@@ -1813,7 +1877,12 @@ export function populate(data: MapData, net: Net, seed: number, areas: Areas, op
 
     if (t === 'house' && FARM.has(z)) {
       // the farmhouse: a wood fence round the house yard
-      fences.push({ kind: 'fence', style: 'wood', pts: [at(-3, -set + 0.8), at(-3, dd + 8), at(w + 3, dd + 8), at(w + 3, -set + 0.8)] });
+      if (farmstead) {
+        // a garden fence round the house, a gate in front; a shade tree, a washing line
+        const f = Math.min(set - 1, 5);
+        fences.push({ kind: 'fence', style: 'wood', pts: [at(w / 2 - 1.3, -f), at(-4, -f), at(-4, dd + 7), at(w + 4, dd + 7), at(w + 4, -f), at(w / 2 + 1.3, -f)] });
+        yard.push(['tree', at(rand() < 0.5 ? -8 : w + 8, dd * 0.3 + rand() * 6)]);
+      } else fences.push({ kind: 'fence', style: 'wood', pts: [at(-3, -set + 0.8), at(-3, dd + 8), at(w + 3, dd + 8), at(w + 3, -set + 0.8)] });
       if (rand() < 0.5) D('tractor', w + 6, dd * 0.5, rand() * 6, 2.3);
     }
     if (t === 'house' && !FARM.has(z)) {
@@ -2126,6 +2195,8 @@ export function populate(data: MapData, net: Net, seed: number, areas: Areas, op
       if (set >= 9 && w >= 20) D('fountain', w * (rand() < 0.5 ? 0.28 : 0.72), -set / 2, 0, 3.1);
       for (let u = 4; u < w - 3; u += 9) if (rand() < 0.6) D('bench', u, -1.6, ang, 1);
     }
+    // a barn in the country: a red tin roof (whether or not there is room for its yard)
+    if (t === 'warehouse' && FARM.has(z) && b.poly.length === 4) b.roofSprite = 'prop_barn_roof';
     // work yards behind warehouses and workshops
     if ((t === 'warehouse' || t === 'workshop' || t === 'garage') && (IND.has(z) || FARM.has(z))) {
       const Y = plotYard?.yard ? Math.max(3, plotYard.backV - dd - 0.5) : 10 + rand() * 10;
@@ -2138,7 +2209,6 @@ export function populate(data: MapData, net: Net, seed: number, areas: Areas, op
         const spot = () => [1.5 + rand() * (w - 3), dd + 1.5 + rand() * (Y - 3)] as const;
         if (FARM.has(z)) {
           // the barn: a red tin roof; silos, a coop and a greenhouse round the yard
-          if (t === 'warehouse' && b.poly.length === 4) b.roofSprite = 'prop_barn_roof';
           if (rand() < 0.7) D('extra', w + 5.5, dd * 0.5, ang, 3.5, { walk: true, extra: { sp: 'silos' } });
           if (rand() < 0.5) D('extra', ...spot(), ang, 1.6, { walk: true, extra: { sp: 'chicken_coop' } });
           for (let k = 0; k < 3 + Math.floor(rand() * 5); k++) D('hay_bale', ...spot(), 0, 0.9, { walk: true });

@@ -578,3 +578,32 @@ Three spare ground variants already on disk are published too (`tex_asphalt_b`, 
 **Pictures:** `docs/review/overhaul/phase2t/` and `compare2_<district>.jpg` (before on the left).
 
 **Phase 2 still open:** farms.
+
+### 2026-12-14: Phase 2, farms
+
+**Before:** the farm district used the suburb spacing. Houses stood 3–6 m apart along every road, with big L-shaped sheds between them that had flat roofs and rooftop units.
+
+**What changed:**
+- **Farmsteads:** a lot 70–120 m wide, fenced post-and-rail.
+  - The farmhouse sits 12–24 m back, in a fenced garden with a shade tree.
+  - Behind it, to one side, a barn: a plain long box under the red tin roof.
+  - A gravel or dirt farmyard sits in front of the barn, with a pickup and hay bales. A gravel lane runs from the road to the barn doors. The work yard behind the barn has silos, a coop, hay and a tractor.
+  - About half the farmsteads have a windbreak row of trees along the back fence.
+  - Crops run up to the yards.
+  - The lot reaches up to 170 m back, so there is room for the barn.
+- **Between farmsteads:** 25–115 m of open field in the farm district, and 70–230 m in the countryside west of town.
+- **Other buildings:** the farm district's remaining houses and barns are spaced like the countryside. Every country barn now gets the red tin roof, whether or not there is room for its yard.
+
+**Counts:** farm-district houses went from 878 to about 300. This is deliberate: it is farmland now, not a suburb. The city has 413 red barns (106 before).
+
+**Test spots:** I added four to `tools/overhaul-spots.json`: farm (2625, -1875), farm_south (875, 7375), rural (375, 2375) and farmstead (3520, -2800).
+
+**Checks:**
+- `check-detail`: no new problems.
+- `check-overlaps`: OK, nothing on top of anything else.
+- `check-roads`: same as the baseline.
+- `check:interiors`: OK.
+
+**Pictures:** `docs/review/overhaul/phase2f/` and `compare2_farm*.jpg`, `compare2_rural.jpg` (before on the left).
+
+**Phase 2 is done.**
