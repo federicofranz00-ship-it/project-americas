@@ -324,6 +324,8 @@ export function populate(data: MapData, net: Net, seed: number, areas: Areas, op
     const lot = lots[lots.length - 1];
     lot.tpl = { name: tpl.name, size: tpl.size, m: [f.ux[0], f.ux[1], f.uy[0], f.uy[1], f.o[0], f.o[1]] };
     if (tpl.solid?.length) lot.solid = tpl.solid.map((s) => clockwise(s.map(([x, y]) => W(x, y))));
+    // fences the game draws over the picture (breakable)
+    for (const fc of tpl.fences ?? []) walls.push({ id: `w${wid++}`, kind: fc.kind, ...(fc.style ? { style: fc.style } : {}), pts: fc.pts.map(([x, y]) => W(x, y).map((v) => Math.round(v * 100) / 100) as Vec) });
     tplYards.push(outline);
     for (const b of tpl.buildings) {
       const poly = clockwise(b.poly.map(([x, y]) => W(x, y)));

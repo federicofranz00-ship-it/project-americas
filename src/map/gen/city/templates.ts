@@ -58,6 +58,8 @@ export interface LotTemplate {
   buildings: { type: BuildingType | '*'; poly: Vec[]; floors: number; door?: Vec; name?: string }[];
   /** Low obstacles (pump islands, planters, fountain rims). */
   solid?: Vec[][];
+  /** Fences the game draws (not painted in the picture), so a car can flatten them. */
+  fences?: { kind: 'fence' | 'chainlink' | 'hedge'; style?: string; pts: Vec[] }[];
   /** Live props: type, x, y, turn (radians in template space: 0 = +x, pi/2 = +y), extra fields. */
   props?: [string, number, number, number, Record<string, unknown>?][];
   /** Share of stalls with a car in them (default 0.55). */
