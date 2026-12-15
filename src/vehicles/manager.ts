@@ -3,6 +3,7 @@ import { makeStorage } from '../inventory/storage';
 import type { Grid } from '../inventory/grid';
 import type { Body, Contact } from 'planck';
 import { knocked } from '../map/knocked';
+import { PANEL_BREAK, type Panel } from '../map/panels';
 import type { Game } from '../game/Game';
 import type { Entity } from '../engine/ecs';
 import type { Vec } from '../map/types';
@@ -63,6 +64,8 @@ export class VehicleManager {
   private hits: Hit[] = [];
   /** Poles, hydrants and bins hit by a car this step (knocked over after it). */
   private knocks: { car: Body; prop: Body; id: string }[] = [];
+  /** Fence and hedge panels rammed this step. */
+  private flattened: { car: Body; body: Body; panel: Panel; gid: string }[] = [];
   /** Broken hydrants still spraying water. */
   private sprays: { x: number; y: number; t: number }[] = [];
   /** Called for every damaging impact on a car (the traffic AI reacts to crashes). */
@@ -82,6 +85,26 @@ export class VehicleManager {
     game.physics.world.on('pre-solve', (c: Contact) => {
       const ua = c.getFixtureA().getBody().getUserData() as { kind?: string; boat?: boolean; id?: string } | undefined;
       const ub = c.getFixtureB().getBody().getUserData() as { kind?: string; boat?: boolean; id?: string } | undefined;
+      // a car driving square into a fence, chain-link or hedge fast enough flattens that panel
+      if (ua?.kind === 'panel' || ub?.kind === 'panel') {
+        const pA = ua?.kind === 'panel';
+        const pu = pA ? ua : ub, ou = pA ? ub : ua;
+        if (ou?.kind !== 'vehicle' || !pu?.id) return;
+        const wm = c.getWorldManifold(null);
+        const hit = wm?.points[0];
+        const panel = hit ? this.game.map?.panelAt(pu.id, hit.x, hit.y) : undefined;
+        const spec = panel && PANEL_BREAK[panel.wall.kind];
+        if (!panel || !spec) return;
+        const car = (pA ? c.getFixtureB() : c.getFixtureA()).getBody();
+        const v = car.getLinearVelocity();
+        const n = wm?.normal;
+        // scraping along it doesn't: only the speed into it counts
+        const into = n ? Math.abs(v.x * n.x + v.y * n.y) : Math.hypot(v.x, v.y);
+        if (into < spec.speed) return;
+        c.setEnabled(false);
+        if (!this.flattened.some((k) => k.panel === panel)) this.flattened.push({ car, body: (pA ? c.getFixtureA() : c.getFixtureB()).getBody(), panel, gid: pu.id });
+        return;
+      }
       // a car at speed knocks poles, signal masts, hydrants and bins over instead of stopping dead
       if (ua?.kind === 'prop' || ub?.kind === 'prop') {
         const propA = ua?.kind === 'prop';
@@ -317,6 +340,10 @@ export class VehicleManager {
     const { ecs } = this.game;
     for (const k of this.knocks) this.knockOver(k.car, k.prop, k.id);
     this.knocks.length = 0;
+    // one per fence group a step (its body is rebuilt by the first)
+    const groups = new Set<string>();
+    for (const k of this.flattened) if (!groups.has(k.gid)) groups.add(k.gid), this.flatten(k.car, k.body, k.panel, k.gid);
+    this.flattened.length = 0;
     const seen = new Map<Entity, Hit>();
     for (const h of this.hits) {
       const prev = seen.get(h.e);
@@ -382,6 +409,27 @@ export class VehicleManager {
         rumble(Math.min(1, dv / 9), Math.min(1, dv / 6), 120 + dv * 25);
         if (dv > 3) this.drift.crash();
       }
+    }
+  }
+
+  /** A car rammed a fence, chain-link or hedge panel: down it goes, the car slowed a little. */
+  private flatten(car: Body, body: Body, panel: Panel, gid: string): void {
+    const map = this.game.map;
+    const spec = PANEL_BREAK[panel.wall.kind];
+    if (!map || !spec) return;
+    const v = car.getLinearVelocity();
+    const sp = Math.hypot(v.x, v.y);
+    map.breakPanel(gid, panel, Math.atan2(v.y, v.x), body);
+    car.setLinearVelocity({ x: v.x * spec.keep, y: v.y * spec.keep });
+    const [x, y] = panel.pts[Math.floor(panel.pts.length / 2)];
+    const hedge = panel.wall.kind === 'hedge';
+    this.effects.emit(hedge ? 'dust' : 'debris', x, y, v.x * 0.4, v.y * 0.4, hedge ? 4 : 7);
+    if (panel.wall.kind === 'chainlink') this.effects.emit('spark', x, y, v.x * 0.3, v.y * 0.3, 3);
+    this.audio.hit(panel.wall.kind === 'chainlink' ? 'crash' : 'thud', Math.min(0.7, sp / 20), x, y);
+    const ud = car.getUserData() as { entity?: Entity } | undefined;
+    if (ud?.entity !== undefined && this.boarding.vehicle === ud.entity && this.boarding.driving) {
+      this.game.camera.shake(hedge ? 0.08 : 0.12);
+      rumble(0.25, 0.2, 90);
     }
   }
 

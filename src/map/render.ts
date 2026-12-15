@@ -1,6 +1,7 @@
 import { Container, Graphics, Matrix, RenderTexture, Sprite, type Renderer } from 'pixi.js';
 import type { MapGeometry, Shape } from './build';
-import { shapeBox } from './build';
+import { shapeBox, wreckShapes } from './build';
+import { broken, type Panel } from './panels';
 import { clipRect, centroid } from './geom';
 import type { MapArt } from './art';
 import { wearPatches, WearField, type WearDraw } from './groundwear';
@@ -169,6 +170,15 @@ export class MapRenderer {
     this.objects.update(view);
   }
 
+  /** A stretch of fence or hedge was flattened: drop it from the ground and lay its wreck there. */
+  breakPanel(p: Panel, fall: number): void {
+    const wreck = wreckShapes(p, fall);
+    const plane = this.planes[0];
+    plane.add(wreck);
+    const xs = [...p.pts, ...wreck.flatMap((s) => s.pts)].map((q) => q[0]), ys = [...p.pts, ...wreck.flatMap((s) => s.pts)].map((q) => q[1]);
+    plane.refresh(Math.min(...xs) - 2, Math.min(...ys) - 2, Math.max(...xs) + 2, Math.max(...ys) + 2);
+  }
+
   /** Redraw a prop (it was knocked over). */
   redrawProp(p: Prop): void {
     this.objects.redraw(p);
@@ -201,7 +211,28 @@ class ChunkPlane {
     /** Ground wear hot spots (the ground plane only). */
     private wear?: WearField,
   ) {
-    shapes.forEach((s, i) => {
+    shapes.forEach((s, i) => this.indexShape(s, i));
+  }
+
+  /** Adds shapes after the start (a wrecked fence); `refresh` the area to show them. */
+  add(list: Shape[]): void {
+    for (const s of list) {
+      this.shapes.push(s);
+      this.indexShape(s, this.shapes.length - 1);
+    }
+  }
+
+  /** Re-bakes the cached chunks touching this box (something on the ground changed). */
+  refresh(x0: number, y0: number, x1: number, y1: number): void {
+    for (let cx = Math.floor(x0 / CHUNK); cx <= Math.floor(x1 / CHUNK); cx++)
+      for (let cy = Math.floor(y0 / CHUNK); cy <= Math.floor(y1 / CHUNK); cy++) {
+        const c = this.chunks.get(`${cx},${cy}`);
+        if (c?.rt) this.bake(c.key, cx, cy, c.level);
+      }
+  }
+
+  private indexShape(s: Shape, i: number): void {
+    {
       const b = shapeBox(s);
       for (let cx = Math.floor(b.x0 / INDEX); cx <= Math.floor(b.x1 / INDEX); cx++)
         for (let cy = Math.floor(b.y0 / INDEX); cy <= Math.floor(b.y1 / INDEX); cy++) {
@@ -210,7 +241,7 @@ class ChunkPlane {
           if (!l) this.index.set(k, (l = []));
           l.push(i);
         }
-    });
+    }
   }
 
   get size(): number {
@@ -257,6 +288,8 @@ class ChunkPlane {
     const pad = 1 / level;
     const bx0 = x0 - pad, by0 = y0 - pad, bx1 = x0 + CHUNK + pad, by1 = y0 + CHUNK + pad;
     const list = (this.index.get(`${Math.floor(x0 / INDEX)},${Math.floor(y0 / INDEX)}`) ?? []).filter((i) => {
+      const brk = this.shapes[i].brk;
+      if (brk && broken.has(brk)) return false;
       const b = shapeBox(this.shapes[i]);
       return b.x1 > bx0 && b.x0 < bx1 && b.y1 > by0 && b.y0 < by1;
     });

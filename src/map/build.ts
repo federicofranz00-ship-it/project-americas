@@ -1,4 +1,5 @@
 import type { Building, Control, Edge, MapData, MapNode, Prop, Road, Vec, Wall } from './types';
+import { type Panel, wallPanels } from './panels';
 import { worldParts } from './shape';
 import { EMBANK_AT, LevelIndex, RAIL_AT, SegHash, type Elevation } from './levels';
 import { waterEdges, waterTest, type Shoreline } from './water';
@@ -52,6 +53,8 @@ export interface Shape {
   deck?: boolean;
   /** Turns a tiled texture (crop rows), radians. */
   rot?: number;
+  /** Part of a breakable panel (fence, chain-link, hedge): not drawn once that panel is knocked down. */
+  brk?: string;
   /** A painted lot template filling the shape (see Lot.tpl). */
   img?: { name: string; size: [number, number]; m: [number, number, number, number, number, number] };
   /**
@@ -165,6 +168,8 @@ export interface MapGeometry {
   levels: LevelIndex;
   /** Solid water edges and bridge railings. */
   shore: Shoreline;
+  /** Breakable stretches of fences, chain-link and hedges, by id. */
+  panels: Map<string, Panel>;
 }
 
 const CROSSWALK = 3.4; // zebra length along the road
@@ -267,7 +272,18 @@ export function buildMap(data: MapData): MapGeometry {
   for (const lot of data.lots) if (lot.kind === 'parking') shapes.push(...parkingStalls(lot.poly));
   for (const lot of data.lots) if (lot.kind === 'runway') shapes.push(...runwayPaint(lot.poly));
   for (const e of data.edges ?? []) edgeShapes(e, shapes);
-  for (const w of data.walls ?? []) wallShapes(w.pts, w.kind, shapes, w.style);
+  const panels = new Map<string, Panel>();
+  for (const w of data.walls ?? []) {
+    const ps = wallPanels(w);
+    if (!ps.length) {
+      wallShapes(w.pts, w.kind, shapes, w.style);
+      continue;
+    }
+    for (const p of ps) {
+      panels.set(p.id, p);
+      wallShapes(p.pts, w.kind, { push: (...l: Shape[]) => shapes.push(...l.map((x) => ({ ...x, brk: p.id }))) }, w.style, p.s0);
+    }
+  }
 
   const lvl = (id: string) => nodeById.get(id)?.level ?? 0;
   const deckSink = (s: Shape) => shapes.push({ ...s, deck: true });
@@ -318,7 +334,7 @@ export function buildMap(data: MapData): MapGeometry {
   const busStops = placeBusStops(roads, lanes, decor, data.props).filter((b) => !levels.covered(b.p, 3));
   const shore = waterEdges(data, roads);
 
-  return { data, shapes, roads, nodes, lanes, decor, busStops, elev, levels, shore };
+  return { data, shapes, roads, nodes, lanes, decor, busStops, elev, levels, shore, panels };
 }
 
 /** Ramps are drawn on the ground up to this share of their length from the low end. */
@@ -353,8 +369,8 @@ function deckEdges(rg: RoadGeom, sa: number, sb: number, shapes: Shape[]): void 
  * A strip texture along a polyline: one quad per segment, each carrying its texture frame so the
  * pattern runs on round corners without a jump. Segments overlap by half the width at the joints.
  */
-export function stripShapes(pts: Vec[], mat: string, w: number, layer: number, shapes: { push: (...l: Shape[]) => void }): void {
-  let s = 0;
+export function stripShapes(pts: Vec[], mat: string, w: number, layer: number, shapes: { push: (...l: Shape[]) => void }, s0 = 0): void {
+  let s = s0;
   for (let i = 0; i + 1 < pts.length; i++) {
     const a = pts[i], b = pts[i + 1];
     const len = dist(a, b);
@@ -405,16 +421,16 @@ const WALL_LOOK: Record<string, [string, number]> = {
   chainlink: ['s_chainlink', 0.22],
 };
 
-function wallShapes(pts: Vec[], kind: Wall['kind'], shapes: Shape[], style?: string): void {
+export function wallShapes(pts: Vec[], kind: Wall['kind'], shapes: { push: (...l: Shape[]) => void }, style?: string, s0 = 0): void {
   if (pts.length < 2) return;
   const look = WALL_LOOK[style ? `${kind}:${style}` : kind] ?? WALL_LOOK[kind];
   // a fence or wall casts a thin shadow on the ground, so it reads as standing up
   if (kind === 'fence' || kind === 'chainlink' || kind === 'wall') {
     const sw = kind === 'wall' ? 0.7 : kind === 'chainlink' ? 0.35 : 0.5;
-    stripShapes(pts.map(([x, y]) => [x + sw * 0.6, y + sw * 0.6] as Vec), 'shadow', sw, LAYER.SHADOW, shapes);
+    stripShapes(pts.map(([x, y]) => [x + sw * 0.6, y + sw * 0.6] as Vec), 'shadow', sw, LAYER.SHADOW, shapes, s0);
   }
   if (look) {
-    stripShapes(pts, look[0], look[1], LAYER.PAINT, shapes);
+    stripShapes(pts, look[0], look[1], LAYER.PAINT, shapes, s0);
     return;
   }
   const line = new Polyline(pts);
@@ -432,6 +448,43 @@ function wallShapes(pts: Vec[], kind: Wall['kind'], shapes: Shape[], style?: str
       const { p, t } = line.at(s);
       shapes.push({ layer: LAYER.PAINT, mat: 'fence_post', pts: [add(p, mul(t, -0.12)), add(add(p, mul(t, -0.12)), mul(right(t), 0.2)), add(add(p, mul(t, 0.12)), mul(right(t), 0.2)), add(p, mul(t, 0.12))].map((q) => add(q, mul(right(t), -0.1))) });
     }
+}
+
+/**
+ * What is left of a flattened panel: fence boards or chain-link lying in two or three pieces where
+ * the car pushed them, or a hedge crushed to a low ragged strip with torn clumps thrown ahead.
+ */
+export function wreckShapes(p: Panel, fall: number): Shape[] {
+  const w = p.wall;
+  const look = WALL_LOOK[w.style ? `${w.kind}:${w.style}` : w.kind] ?? WALL_LOOK[w.kind];
+  if (!look) return [];
+  const out: Shape[] = [];
+  let h = 0x2545f491;
+  for (let i = 0; i < p.id.length; i++) h = Math.imul(h ^ p.id.charCodeAt(i), 0x5bd1e995);
+  const rnd = () => {
+    h = (Math.imul(h ^ (h >>> 15), 0x2c1b3c6d) + 0x9e3779b9) | 0;
+    return ((h >>> 8) & 0xffffff) / 0x1000000;
+  };
+  const line = new Polyline(p.pts);
+  const L = line.length;
+  const f: Vec = [Math.cos(fall), Math.sin(fall)];
+  const piece = (c: Vec, ang: number, len: number, width: number) => {
+    const t: Vec = [Math.cos(ang), Math.sin(ang)];
+    stripShapes([add(c, mul(t, -len / 2)), add(c, mul(t, len / 2))], look[0], width, LAYER.PAINT, out, rnd() * 10);
+  };
+  if (w.kind === 'hedge') {
+    stripShapes(p.pts, look[0], look[1] * 0.45, LAYER.PAINT, out, p.s0);
+    for (let k = 0; k < 5; k++) piece(add(line.at(L * (0.1 + 0.2 * k)).p, mul(f, 0.6 + rnd() * 1.8)), rnd() * Math.PI, 0.3 + rnd() * 0.3, look[1] * (0.3 + rnd() * 0.2));
+    return out;
+  }
+  const n = L > 2 ? 3 : 2;
+  for (let k = 0; k < n; k++) {
+    const a = line.at((L * k) / n).p, b = line.at((L * (k + 1)) / n).p;
+    const ang = Math.atan2(b[1] - a[1], b[0] - a[0]) + (rnd() - 0.5) * 1.1;
+    // lying flat it shows its face, so it reads wider than the standing strip
+    piece(add(mul(add(a, b), 0.5), mul(f, 0.4 + rnd() * 1.3)), ang, dist(a, b) * 0.9, look[1] * 2.2);
+  }
+  return out;
 }
 
 /** Runway paint on a runway lot (a long rectangle): centre dashes, edge lines, threshold bars. */

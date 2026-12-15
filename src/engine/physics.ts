@@ -121,6 +121,19 @@ export class Physics {
     return b;
   }
 
+  /** One static body holding several open chains (null if none is long enough). */
+  staticChains(runs: [number, number][][], category: number = CAT.STATIC, mask = 0xffff, userData?: unknown): Body | null {
+    const clean = runs
+      .map((pts) => pts.filter((p, i) => i === 0 || Math.hypot(p[0] - pts[i - 1][0], p[1] - pts[i - 1][1]) > 0.08))
+      .filter((r) => r.length >= 2);
+    if (!clean.length) return null;
+    const [cx, cy] = clean[0][0];
+    const b = this.world.createBody({ type: 'static', position: { x: cx, y: cy }, userData });
+    for (const r of clean)
+      b.createFixture({ shape: new Chain(r.map(([x, y]) => ({ x: x - cx, y: y - cy })), false), friction: 0.5, filterCategoryBits: category, filterMaskBits: mask });
+    return b;
+  }
+
   staticCircle(x: number, y: number, r: number, userData?: unknown): Body {
     const b = this.world.createBody({ type: 'static', position: { x, y }, userData });
     b.createFixture({ shape: new Circle(r), friction: 0.6, filterCategoryBits: CAT.STATIC });

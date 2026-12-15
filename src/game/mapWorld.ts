@@ -4,10 +4,11 @@ import type { Game } from './Game';
 import { buildMap, type MapGeometry } from '../map/build';
 import { MapArt } from '../map/art';
 import { MapRenderer } from '../map/render';
-import { rectPoly } from '../map/geom';
-import { CAT } from '../engine/physics';
+import { rectPoly, segDist } from '../map/geom';
+import { CAT, type Physics } from '../engine/physics';
 import type { MapData, Prop } from '../map/types';
 import { BREAKABLE, knocked } from '../map/knocked';
+import { broken, type Panel } from '../map/panels';
 
 /** The loaded map: data + generated geometry + art + renderer. */
 export class MapWorld {
@@ -21,6 +22,9 @@ export class MapWorld {
   private loaded = new Map<number, Body[]>();
   private centre = '';
   showLanes = false;
+  /** Breakable fence and hedge colliders: group id -> its panels, how to build it, its cell. */
+  private groups = new Map<string, { panels: Panel[]; make: () => Body | null; cell: number }>();
+  private physics: Physics | null = null;
   /** Street furniture a car can knock over, by prop id. */
   readonly breakable = new Map<string, Prop>();
 
@@ -88,7 +92,35 @@ export class MapWorld {
     for (const e of this.geo.shore.edges) putLine(e, (p) => P.staticChain(p, false, CAT.STATIC, 0xffff, { kind: 'water' }));
     for (const r of this.geo.shore.rails) putLine(r, (p) => P.staticChain(p, false, CAT.STATIC, 0xffff, { kind: 'rail' }));
     for (const l of data.lots) for (const s of l.solid ?? []) put(mid(s)[0], mid(s)[1], () => P.staticPolygon(s, { kind: 'solid' }));
-    for (const w of data.walls ?? []) putLine(w.pts, (p) => P.staticChain(p, false, CAT.STATIC, 0xffff, { kind: 'wall', id: w.id }));
+    // fences, chain-link and hedges: a collider per group of a few panels (one chain per unbroken run),
+    // rebuilt without a panel when a car flattens it (a body per panel would be ~10x the colliders)
+    this.physics = P;
+    let group: Panel[] = [];
+    const flush = () => {
+      if (!group.length) return;
+      const gid = `g${this.groups.size}`, panels = group;
+      const [mx, my] = panels[Math.floor(panels.length / 2)].pts[0];
+      const cell = cellKey(Math.floor(mx / STREAM_CELL), Math.floor(my / STREAM_CELL));
+      const make = () => {
+        const runs: [number, number][][] = [];
+        let cur: [number, number][] | null = null;
+        for (const p of panels) {
+          if (broken.has(p.id)) cur = null;
+          else if (!cur) runs.push((cur = [...p.pts]));
+          else cur.push(...p.pts.slice(1));
+        }
+        return P.staticChains(runs, CAT.STATIC, 0xffff, { kind: 'panel', id: gid });
+      };
+      this.groups.set(gid, { panels, make, cell });
+      put(mx, my, make);
+      group = [];
+    };
+    for (const p of this.geo.panels.values()) {
+      if (group.length && (group[0].wall !== p.wall || group.length >= 8)) flush();
+      group.push(p);
+    }
+    flush();
+    for (const w of data.walls ?? []) if (!this.geo.panels.has(`${w.id}:0`)) putLine(w.pts, (p) => P.staticChain(p, false, CAT.STATIC, 0xffff, { kind: 'wall', id: w.id }));
     // elevated roads: deck railings (upper level only), ramp embankments and pillars (ground)
     const { elev } = this.geo;
     for (const r of elev.rails) putLine(r, (p) => P.staticChain(p, false, CAT.RAIL, CAT.UP, { kind: 'rail' }));
@@ -104,6 +136,35 @@ export class MapWorld {
     P.staticBox((x0 + x1) / 2, y1 + t / 2, x1 - x0 + 2 * t, t);
     P.staticBox(x0 - t / 2, (y0 + y1) / 2, t, y1 - y0);
     P.staticBox(x1 + t / 2, (y0 + y1) / 2, t, y1 - y0);
+  }
+
+  /** The unbroken panel of a fence group nearest a point (where a car hit it). */
+  panelAt(gid: string, x: number, y: number): Panel | undefined {
+    let best: Panel | undefined, bd = Infinity;
+    for (const p of this.groups.get(gid)?.panels ?? []) {
+      if (broken.has(p.id)) continue;
+      for (let i = 0; i + 1 < p.pts.length; i++) {
+        const d = segDist([x, y], p.pts[i], p.pts[i + 1]);
+        if (d < bd) (bd = d), (best = p);
+      }
+    }
+    return best;
+  }
+
+  /** A car flattened a stretch of fence or hedge: its group's collider is rebuilt without it, it is drawn knocked down. */
+  breakPanel(gid: string, p: Panel, fall: number, body: Body): void {
+    if (broken.has(p.id)) return;
+    broken.set(p.id, fall);
+    const g = this.groups.get(gid);
+    const list = g && this.loaded.get(g.cell);
+    const i = list ? list.indexOf(body) : -1;
+    if (g && list && i >= 0 && this.physics) {
+      this.physics.remove(body);
+      const nb = g.make();
+      if (nb) list[i] = nb;
+      else list.splice(i, 1);
+    } else body.setActive(false);
+    this.renderer.breakPanel(p, fall);
   }
 
   /** A car knocked a pole (hydrant, bin...) over: its collider goes, it is drawn lying down. */
