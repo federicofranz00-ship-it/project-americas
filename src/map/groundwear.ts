@@ -121,9 +121,18 @@ export interface WearDraw {
 
 /** A small integer hash, 0..1. */
 function hash(i: number, j: number, k: number): number {
-  let h = Math.imul(i, 374761393) ^ Math.imul(j, 668265263) ^ Math.imul(k, 2147483647);
-  h = Math.imul(h ^ (h >>> 13), 1274126177);
-  h ^= h >>> 16;
+  // (each input folded in and mixed in turn, then a full avalanche: a weaker mix showed the same stain
+  // repeating on a regular grid)
+  let h = 0x9e3779b9 ^ k;
+  for (const v of [i, j]) {
+    h = Math.imul(h ^ v, 0x85ebca6b);
+    h ^= h >>> 13;
+    h = Math.imul(h, 0xc2b2ae35);
+    h ^= h >>> 16;
+  }
+  h = Math.imul(h ^ (h >>> 15), 0x2c1b3c6d);
+  h = Math.imul(h ^ (h >>> 12), 0x297a2d39);
+  h ^= h >>> 15;
   return (h >>> 0) / 4294967296;
 }
 

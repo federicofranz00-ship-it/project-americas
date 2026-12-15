@@ -2739,6 +2739,9 @@ export function populate(data: MapData, net: Net, seed: number, areas: Areas, op
           }
           if (!linked) use = IND.has(z) ? 'grove' : 'park';
         }
+        // a big leftover is a green, not an acre of paving (Dec 2026 review: plazas 60-130 m across)
+        const huge = Math.max(Wm, Hm) > 30 || area > 900;
+        if (huge && (use === 'plaza' || use === 'patio')) use = choose([['park', 3], ['common', 2]]);
         /** The plot with its corners rounded off (and its edge a little ragged), for greens and stands of trees. */
         const soft = (jit: number, ex = 0.4) => {
           const pts: Vec[] = [];
@@ -2751,7 +2754,8 @@ export function populate(data: MapData, net: Net, seed: number, areas: Areas, op
         };
         const D = (type: Prop['type'], p: Vec, rot: number, r: number, extra?: Partial<Prop>) => dress.push({ type, p, rot, r, walk: true, extra });
         // Calle Vieja: the block centres are cobbled courtyards round a fountain (Session 6)
-        if (z === 'havana' && Wm > 9 && Hm > 9) {
+        if (z === 'havana' && Wm > 9 && Hm > 9 && huge) use = choose([['common', 3], ['park', 2], ['grove', 1]]);
+        else if (z === 'havana' && Wm > 9 && Hm > 9) {
           // Calle Vieja: the block centres are cobbled courtyards round a fountain (Session 6). Since the
           // Dec 2026 review less of a square stamp: the corners cut off and planted, smooth paving paths in
           // from the middle of each side, benches along them, planters by the path mouths.

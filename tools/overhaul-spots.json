@@ -59,6 +59,7 @@
     ["zone_resort", 5120, 2147, 70],
     ["zone_suburb", 1180, 6188, 70],
     ["zone_parking", 2878, 2108, 70],
-    ["zone_junction", 3407, 2228, 70]
+    ["zone_junction", 3407, 2228, 70],
+    ["havana_plaza", 2502, 3924, 200]
   ]
 }
