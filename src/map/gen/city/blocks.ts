@@ -432,7 +432,9 @@ export function populate(data: MapData, net: Net, seed: number, areas: Areas, op
     prop('parked_car', p, rot(b.t), { variant: 'van' });
     return true;
   };
-  const miniMarket = withParking('minimarket', 18, 12, { key: true, roofSprite: 'bld_minimarket_roof', name: 'Mini-market' }, anyStreet);
+  const miniMarketPlain = withParking('minimarket', 18, 12, { key: true, roofSprite: 'bld_minimarket_roof', name: 'Mini-market' }, anyStreet);
+  /** A mini-market: the painted lot where one fits near the target, else the plain store with its car park. */
+  const miniMarket = (target: Vec) => (tplFor('minimart', target).length > 0 && near(target, anyStreet, (L, s, side) => tplOnStreet('minimart', L, s, side, 0.5, 'minimarket') > 0 && !!(buildings[buildings.length - 1].key = true))) || miniMarketPlain(target);
   const gunShop = withParking('gunshop', 15, 12, { key: true, name: 'Gun shop' }, anyStreet);
   const police = withParking('police', 34, 24, { floors: 3, name: 'Police station', roofSprite: 'hero_police_station' }, bigRoad, policeKit);
   const clinic = withParking('clinic', 26, 18, { floors: 2, name: 'Clinic', roofSprite: 'hero_clinic' }, anyStreet);
@@ -985,7 +987,7 @@ export function populate(data: MapData, net: Net, seed: number, areas: Areas, op
     const fill = z === 'downtown' || z === 'financial';
     const front = span(1, 10);
     if (!front) return;
-    const rowKinds: TemplateKind[] = z === 'downtown' || z === 'financial' || z === 'midtown' ? ['plaza', 'plaza', 'hotel', 'hotel', 'pocket'] : z === 'resort' || z === 'deco' ? ['hotel', 'hotel', 'pocket'] : [];
+    const rowKinds: TemplateKind[] = z === 'downtown' || z === 'financial' || z === 'midtown' ? ['plaza', 'plaza', 'hotel', 'hotel', 'pocket', 'nightclub'] : z === 'resort' || z === 'deco' ? ['hotel', 'hotel', 'pocket', 'nightclub', 'nightclub'] : [];
     if (first && rowKinds.length && TEMPLATES.length && rand() < 0.22) {
       const rk = rowKinds[Math.floor(rand() * rowKinds.length)];
       for (const tp of tplFor(rk, o)) {
@@ -2203,6 +2205,8 @@ export function populate(data: MapData, net: Net, seed: number, areas: Areas, op
         // (and clear of a neighbour's dock, lift and boat)
         const dockArea = open ? rect(du - 7, v0 - 3, du + 7, v0 + Ld + 6) : [];
         if (open && privateDocks.some((o) => o.some((q) => pointInPoly(q, dockArea)) || dockArea.some((q) => pointInPoly(q, o)))) open = false;
+        // (and off a marina's walks and slips)
+        if (open) { const c0 = dockArea[0]; if (lots.some((l) => l.surface === 'boardwalk' && Math.abs(l.poly[0][0] - c0[0]) < 80 && Math.abs(l.poly[0][1] - c0[1]) < 80 && convexOverlap(l.poly, dockArea))) open = false; }
         if (open) {
           privateDocks.push(dockArea);
           const headV = v0 + Ld;

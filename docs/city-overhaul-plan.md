@@ -686,3 +686,20 @@ They are saved as `public/assets/lots/<kind>_1/ground.webp` (1600 px). Each `lot
 - Private villa docks now keep clear of each other.
 
 **Checks:** nothing overlaps, every building has an interior, and roads are at the baseline.
+
+### 2026-12-15: Phase 3, batch 2 completed (the four missing kinds)
+
+The four kinds that failed in Flow were painted on a one-at-a-time retry, two versions each: mini-mart, small-shop pad, car wash and nightclub. There are now 28 templates on 283 lots.
+
+| Template | Lots | Notes |
+|---|---|---|
+| minimart_1, minimart_2 | 4 + 8 | The story mini-markets (the 12 key places) now use the painted lot where one fits near their target and fall back to the plain store elsewhere. Only those 12 are key, as before. |
+| pad_1, pad_2 | 35 + 35 | The building takes the type the generator picked: laundromat, electronics, bar, barber, gym, restaurant or store. |
+| carwash_1, carwash_2 | 11 + 11 | On main roads, with strip malls and car dealers. The tunnel is a workshop named "Car wash". |
+| nightclub_1, nightclub_2 | 3 + 4 | Nightclubs are 44 × 33 m, too deep for most downtown lots, so they now also take first-row slots: downtown, financial and midtown alongside plazas and hotels; deco and resort at double weight. |
+
+**Fixes:**
+- The mini-mart's entrance bump made its storeroom too small, so the footprint is now a plain rectangle.
+- A villa's private dock was built over a marina's boat slips. Private docks now also keep off marina walks and slips.
+
+**Checks:** nothing overlaps, every building has an interior, roads are at the baseline, and the template check passes.

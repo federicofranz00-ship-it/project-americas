@@ -28,6 +28,10 @@
     ["tpl_pharmacy", 3292, 198, 90],
     ["tpl_cardealer", 3147, -452, 110],
     ["tpl_hotel", 5180, 2859, 100],
-    ["tpl_pocket", 3573, 3847, 70]
+    ["tpl_pocket", 3573, 3847, 70],
+    ["tpl_minimart", 3165, 3286, 80],
+    ["tpl_pad", 3157, -1073, 70],
+    ["tpl_carwash", 3337, -160, 80],
+    ["tpl_nightclub", 2932, 3293, 90]
   ]
 }
