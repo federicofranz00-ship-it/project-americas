@@ -737,3 +737,26 @@ Eleven new kinds were painted in Flow, two versions each, prompts in `docs/lot-t
 **Checks:** nothing overlaps, every building has an interior, roads are at the baseline, and the template check passes.
 
 **Still to do:** a rural batch (farmyard, fruit stand, RV park, rest stop) and downtown leftovers (tower podium, parking garage, mall entrance).
+
+### 2026-12-15: Phase 3, batch 4 (rural and downtown leftovers), and roomier stalls
+
+Six new kinds, two versions each, prompts in `docs/lot-templates.md` under "Batch 4". There are now 62 templates on 705 lots.
+
+| Kind | Lots | Where |
+|---|---|---|
+| farmyard (farmhouse, red barn, silos) | 78 | about 3 in 10 farmsteads on farm and rural roads |
+| carpark (surface car park) | 11 | the downtown and midtown car-park slots |
+| podium (office tower on a plaza) | 3 | downtown and financial first rows, scaled to 40 m |
+| fruitstand | 3 | the country fruit-stand spots (only three ever find room) |
+| rvpark | 1 | the RV park |
+| reststop | 1 | the highway rest stop |
+
+The mall entrance is left out: the mall already has its own roof and car park.
+
+**First rows:** when the kind picked at random doesn't fit a plot, the district's other kinds are tried before giving up. Downtown has few big plots, and a miss wasted them. Plazas, podiums and nightclubs now show up downtown.
+
+**Stalls:** cars are real size, and ten paintings had stalls only 2.0–2.4 m wide. Eight were scaled up 7–30% so their stalls are about 2.5 m wide (the list is in `docs/lot-templates.md`, "Stall size check"). The two hotels keep their size but park no cars, since bigger hotels would never fit downtown.
+
+**Checks:** nothing overlaps, every building has an interior, roads are at the baseline, and the template check passes.
+
+That completes the templates planned in section 3.4.

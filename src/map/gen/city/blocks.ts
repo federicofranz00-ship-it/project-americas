@@ -976,6 +976,17 @@ export function populate(data: MapData, net: Net, seed: number, areas: Areas, op
     }
     // a car park now and then
     if (first && rand() < (z === 'midtown' ? 0.1 : 0.05) && area > 500) {
+      // the painted car park where one fits
+      for (const tp of TEMPLATES.length ? tplFor('carpark', o) : []) {
+        const sp = span(1, tp.size[1] + 1);
+        if (!sp || sp[1] - sp[0] < tp.size[0] + 1) continue;
+        const u0 = (sp[0] + sp[1]) / 2 - tp.size[0] / 2;
+        if (placeTpl(tp, add(o, add(mul(tt, u0), mul(n, vF + 1))), tt, n, tp.size[0], tp.size[1], tp.mirror !== false && rand() < 0.5, L, side)) {
+          plotBuilt++;
+          special = true;
+          return;
+        }
+      }
       const dz = Math.min(depth - 1, 30);
       const sp = span(0.4, dz);
       if (sp && sp[1] - sp[0] > 16 && dz > 14) {
@@ -1005,8 +1016,8 @@ export function populate(data: MapData, net: Net, seed: number, areas: Areas, op
     const rowKinds: TemplateKind[] =
       (
         {
-          downtown: ['plaza', 'plaza', 'hotel', 'hotel', 'pocket', 'nightclub'],
-          financial: ['plaza', 'plaza', 'hotel', 'hotel', 'pocket', 'nightclub'],
+          downtown: ['plaza', 'plaza', 'hotel', 'hotel', 'pocket', 'nightclub', 'podium', 'podium'],
+          financial: ['plaza', 'plaza', 'hotel', 'hotel', 'pocket', 'nightclub', 'podium', 'podium', 'podium'],
           midtown: ['plaza', 'hotel', 'pocket', 'nightclub', 'cafe', 'aptcourt'],
           resort: ['hotel', 'hotel', 'pocket', 'nightclub', 'aptcourt'],
           deco: ['hotel', 'pocket', 'nightclub', 'nightclub', 'cafe', 'cafe'],
@@ -1015,8 +1026,11 @@ export function populate(data: MapData, net: Net, seed: number, areas: Areas, op
         } as Partial<Record<Z, TemplateKind[]>>
       )[z] ?? [];
     if (first && rowKinds.length && TEMPLATES.length && rand() < (z === 'havana' ? 0.5 : 0.22)) {
+      // a kind picked at random first; where it won't fit the plot, the district's other kinds
+      // (downtown's big plots are few: a pick that misses them wasted them)
       const rk = rowKinds[Math.floor(rand() * rowKinds.length)];
-      for (const tp of tplFor(rk, o)) {
+      const order = [rk, ...[...new Set(rowKinds)].filter((k) => k !== rk).sort(() => rand() - 0.5)];
+      for (const tp of order.flatMap((k) => tplFor(k, o))) {
         const sp = span(1, tp.size[1] + 1);
         if (!sp || sp[1] - sp[0] < tp.size[0] + 1) continue;
         const u0 = (sp[0] + sp[1]) / 2 - tp.size[0] / 2;
@@ -1194,6 +1208,15 @@ export function populate(data: MapData, net: Net, seed: number, areas: Areas, op
           }
         }
         if (opts.plots && FARM.has(z) && rand() < (z === 'farm' ? 0.75 : 0.55)) {
+          // the painted farmyard now and then
+          if (TEMPLATES.length && rand() < 0.3) {
+            const fw = tplOnStreet('farmyard', L, s, side, 2, 'house');
+            if (fw) {
+              s += fw + (z === 'rural' ? 70 + rand() * 160 : 25 + rand() * 90);
+              lastLine = null;
+              continue;
+            }
+          }
           // a farmstead: the farmhouse near the road, the barn behind it to one side with a gravel
           // farmyard in front and its work yard behind, the whole lot fenced post-and-rail; open
           // fields between one farm and the next
@@ -1810,6 +1833,11 @@ export function populate(data: MapData, net: Net, seed: number, areas: Areas, op
       for (const side of [1, -1] as const) for (let s0 = 40; s0 < L.line.length - 110 && !restDone; s0 += 40) {
         const fr = frontRect(L, s0, side, 70, 36, 6);
         if (blockedBig(fr.poly, 0.5) || fr.poly.some((q) => wet(q))) continue;
+        // the painted rest stop where there is one
+        if (tplFor('reststop', fr.center).length) {
+          if (tplOnStreet('reststop', L, s0, side, 6, 'minimarket')) restDone = true;
+          continue;
+        }
         addLot(fr.poly, 'generic', 'asphalt');
         const ang = Math.atan2(fr.t[1], fr.t[0]);
         prop('extra', F(fr, 14, 6), ang, { sp: 'rest_pavilion' });
@@ -1825,6 +1853,7 @@ export function populate(data: MapData, net: Net, seed: number, areas: Areas, op
       if (near(tg, anyStreet, (L, s, side) => {
         const fr = frontRect(L, s, side, 84, 52, 3);
         if (blockedBig(fr.poly, 0.5) || fr.poly.some((q) => wet(q))) return false;
+        if (tplFor('rvpark', tg).length) return tplOnStreet('rvpark', L, s, side, 3) > 0;
         addLot(fr.poly, 'generic', 'grass');
         addLot(box(fr, 0, 0, 80, 6), 'generic', 'gravel', false);
         for (const v of [-13, 13]) for (let u = -36; u <= 36; u += 9) {
@@ -1874,6 +1903,14 @@ export function populate(data: MapData, net: Net, seed: number, areas: Areas, op
       near(tg, anyStreet, (L, s, side) => {
         const fr = frontRect(L, s, side, 12, 8, 1);
         if (blocked(fr.poly, 0.4)) return false;
+        if (tplFor('fruitstand', tg).length) {
+          const fr2 = frontRect(L, s, side, 20, 15, 1);
+          // (where the painted stand won't fit, the plain one goes in)
+          if (!fr2.poly.some((q) => wet(q)) && tplOnStreet('fruitstand', L, s, side, 1)) {
+            stands++;
+            return true;
+          }
+        }
         addLot(fr.poly, 'generic', 'dirt');
         prop('extra', F(fr, -2, 0), Math.atan2(fr.n[0] * -1, fr.n[1]), { sp: 'fruit_stand' });
         if (rand() < 0.7) prop('parked_car', F(fr, 3.5, 0), Math.atan2(fr.t[1], fr.t[0]));

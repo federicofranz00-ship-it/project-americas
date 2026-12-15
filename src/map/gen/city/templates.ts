@@ -32,7 +32,13 @@ export type TemplateKind =
   | 'workyard'
   | 'junkyard'
   | 'tankfarm'
-  | 'containeryard';
+  | 'containeryard'
+  | 'farmyard'
+  | 'fruitstand'
+  | 'rvpark'
+  | 'reststop'
+  | 'podium'
+  | 'carpark';
 
 export interface LotTemplate {
   /** Folder name under public/assets/lots/. */

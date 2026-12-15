@@ -143,3 +143,32 @@ Settings: **Nano Banana 3, 2K**, two versions per prompt.
 **tankfarm:** A small fuel storage depot. Four large round white storage tanks with flat tops and ladders, seen from straight above, stand inside a low rectangular concrete bund wall in the upper part of the lot. Pipe racks with silver pipes run from the tanks to a small loading bay of hazard-striped concrete near the bottom edge. Gravel ground, a small control hut pad, fire hydrant posts and a chain-link fence with barbed wire around all four edges and a gate on the bottom edge.
 
 **containeryard:** A container storage yard. Rows of stacked shipping containers in faded red, blue, green and white, seen from straight above as flat ribbed rectangles, in four long rows with wide lanes between them. A worn concrete surface with painted lane lines and oil stains. A small portable site office near the bottom right corner and a gatehouse barrier on the bottom edge. A chain-link fence around the left, right and top edges.
+
+## Batch 4: rural and downtown leftovers
+
+| Name | Aspect | Size (m) | Building | Where |
+|---|---|---|---|---|
+| farmyard | 4:3 | 64 × 48 | farmhouse (house) and barn (warehouse) | farm and rural roads, about 3 in 10 farmsteads |
+| fruitstand | 4:3 | 20 × 15 | none | the country fruit-stand spots |
+| rvpark | 16:9 | 64 × 36 | store ("RV park office") | the RV park |
+| reststop | 16:9 | 64 × 36 | minimarket ("Rest stop") | the highway rest stop |
+| podium | 1:1 | 48 × 48 (placed at 40 × 40) | office tower | downtown and financial first rows |
+| carpark | 4:3 | 40 × 30 | none | the downtown and midtown car-park slots |
+
+The mall entrance from the plan is left out: the mall already has its own hero roof and car park.
+
+**farmyard:** A working farmstead lot in subtropical countryside. A single-storey farmhouse about 14 m wide and 10 m deep with a pitched tin roof stands near the bottom left, with a small lawn garden, a porch and a gravel drive from the bottom edge. Behind it to the right, a big barn about 26 m wide and 16 m deep with a red corrugated tin roof, a gravel farmyard in front of it with a few hay bales and a water trough, and two round grain silos with conical metal tops beside the barn. A small equipment shed, a chicken coop, a vegetable patch and a few shade trees and palms. A post-and-rail wooden fence around the lot with a gate on the bottom edge, and pasture grass in the corners.
+
+**fruitstand:** A roadside fruit stand on a small dirt lot. An open wooden stall about 6 m wide and 3 m deep with a striped canvas canopy seen from above stands in the middle of the lot, with crates of oranges, mangoes, watermelons and coconuts on tables around it, a blank chalkboard easel, a few hay bales and one shade tree. A gravel pull-off area for cars runs in front of the stall down to the bottom edge.
+
+**rvpark:** A small RV park. A gravel loop drive enters from the bottom edge and runs around the lot. Along it, eight empty gravel RV pads with small concrete patios, each with a picnic table, a fire ring and a utility hookup post, separated by strips of lawn and palms. A small single-storey office about 10 m wide and 7 m deep with a flat roof near the bottom left by the entrance, a small laundry hut and a fenced dog run. Live oaks with hanging moss and palms around the edges.
+
+**reststop:** A highway rest stop. A single-storey rest stop building about 20 m wide and 10 m deep with restrooms and a small shop, with a flat roof and a covered front walk, stands near the top middle of the lot. In front of it, down to the bottom edge, an asphalt car park with two rows of white-lined stalls, and on the right side long angled bays for trucks. A picnic area of covered picnic shelters on concrete pads on the left, a grass pet-walking area, a vending alcove, and palms and shade trees on lawn islands.
+
+**podium:** A downtown office tower site. A tall office tower with a square plan about 26 m by 26 m stands in the upper middle of the lot; only its flat roof is visible, with rooftop mechanical units and a glass crown edge, no markings. Around its base, a stepped granite plaza with a long reflecting pool, rows of planters with clipped trees, benches, a wide entrance stair and a drop-off loop of pale pavers coming in from the bottom edge.
+
+**carpark:** A downtown surface car park. Smooth dark asphalt with crisp white-lined stalls in three rows and two drive aisles, all stalls empty. Landscaped islands with a shade tree at the end of each row, a small attendant booth with a barrier arm by the entrance on the bottom edge, a pay station, light poles, and a low hedge with a strip of palms along the left, right and top edges.
+
+## Stall size check (2026-12-15)
+
+Cars are real size (1.8–2.0 m wide, 4.4–5.4 m long), so a painted stall must be about 2.5 m wide. Measure the spacing of the parking spots you take from a painting. If it is under 2.45 m, scale the whole template up (picture, size, buildings, solids, parking, trees, lights, drives) until it is about 2.55 m. Scaled so far: bank_1 ×1.3, carpark_1 ×1.25, workyard_2 ×1.17, fastfood_1 ×1.15, pharmacy_1 ×1.12, aptcourt_1 ×1.12, aptcourt_2 ×1.08, fastfood_2 ×1.07. The hotels stay 48 m (bigger never fits downtown) and park no cars in their narrow stalls. The podiums are scaled down to 40 m so they fit downtown plots.

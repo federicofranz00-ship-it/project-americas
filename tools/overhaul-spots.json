@@ -42,6 +42,15 @@
     ["tpl_truckcourt", 4171, 3547, 110],
     ["tpl_containeryard", 2330, 2266, 110],
     ["tpl_junkyard", 2249, 2119, 90],
-    ["tpl_tankfarm", 1958, 1840, 80]
+    ["tpl_tankfarm", 1958, 1840, 80],
+    ["tpl_podium", 3105, 3421, 80],
+    ["tpl_carpark", 5441, 1225, 90],
+    ["tpl_farmyard", 1152, 7398, 110],
+    ["tpl_fruitstand", 409, 2046, 40],
+    ["tpl_rvpark", -1563, 3283, 110],
+    ["tpl_reststop", 1587, 8635, 110],
+    ["tpl_fastfood_big", 1454, 1, 95],
+    ["tpl_aptcourt_big", 788, -55, 90],
+    ["tpl_bank_big", 2457, 454, 90]
   ]
 }
