@@ -49,6 +49,9 @@ interface Hit {
 const HAIR = [0x1c1410, 0x2e1f14, 0x4a3020, 0x6b4a2a, 0xb08a50, 0x8a8a8a, 0x111111];
 const SHIRT = [0x2a3a5a, 0x6a2a2a, 0x2a5a3a, 0xd8d8d8, 0x3a3a40, 0x8a6a3a, 0x4a4a7a];
 
+/** How fast a car must be moving into a person (m/s, about 11 km/h) to knock them down. */
+const KNOCK_SPEED = 3;
+
 export class VehicleManager {
   readonly art: VehicleArt;
   readonly surface: SurfaceMap;
@@ -328,15 +331,20 @@ export class VehicleManager {
         // a person hit hard by something (usually a car): knocked down
         const rig = ecs.get(h.e, 'rig');
         const other = h.other as { kind?: string; entity?: Entity } | undefined;
-        if (rig && other?.kind === 'vehicle' && h.impulse > 260) {
+        const ob = other?.kind === 'vehicle' && other.entity !== undefined ? ecs.get(other.entity, 'body') : undefined;
+        const ov = ob?.getLinearVelocity();
+        const pb = body.getPosition();
+        // only the car's own speed into the person counts: the impulse is the same whoever is moving, so
+        // running into a parked or crawling car must not floor the runner
+        const into: Vec = [pb.x - h.point[0], pb.y - h.point[1]];
+        const il = Math.hypot(into[0], into[1]);
+        const closing = ov && il > 1e-3 ? (ov.x * into[0] + ov.y * into[1]) / il : 0;
+        if (rig && ob && h.impulse > 260 && closing > KNOCK_SPEED) {
           rig.fall(1.8);
-          this.game.peds?.hitByCar(h.e, other.entity, h.impulse);
+          this.game.peds?.hitByCar(h.e, other!.entity, h.impulse);
           // getting run over hurts (a lot, at speed)
-          const ob = other.entity !== undefined ? ecs.get(other.entity, 'body') : undefined;
-          const ov = ob?.getLinearVelocity();
-          const pb = body.getPosition();
           const dir: Vec = ov && Math.hypot(ov.x, ov.y) > 0.1 ? [ov.x / Math.hypot(ov.x, ov.y), ov.y / Math.hypot(ov.x, ov.y)] : [0, 0];
-          const by = other.entity !== undefined ? (ecs.get(other.entity, 'vehicle')?.driver ?? undefined) : undefined;
+          const by = other!.entity !== undefined ? (ecs.get(other!.entity!, 'vehicle')?.driver ?? undefined) : undefined;
           this.game.combat?.damage(h.e, Math.min(140, (h.impulse - 220) / 7), { from: by, dir, amount: 0, kind: 'car', point: [pb.x, pb.y] });
           this.audio.hit('thud', h.impulse / 800, h.point[0], h.point[1]);
           if (ecs.has(h.e, 'player')) this.game.camera.shake(0.25);
