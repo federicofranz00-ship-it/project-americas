@@ -3,6 +3,8 @@ import type { MapGeometry, Shape } from './build';
 import { shapeBox } from './build';
 import { clipRect, centroid } from './geom';
 import type { MapArt } from './art';
+import { wearPatches, WearField, type WearDraw } from './groundwear';
+import { pointInPoly } from './geom';
 import { awningView, buildingView, propView } from './views';
 import type { Building, Prop } from './types';
 
@@ -152,7 +154,7 @@ export class MapRenderer {
 
   constructor(renderer: Renderer, geo: MapGeometry, art: MapArt, objectLayer: Container) {
     this.planes = [
-      new ChunkPlane(renderer, geo.shapes.filter((s) => !s.deck), art, this.ground, false),
+      new ChunkPlane(renderer, geo.shapes.filter((s) => !s.deck), art, this.ground, false, new WearField(geo)),
       new ChunkPlane(renderer, geo.shapes.filter((s) => s.deck), art, this.deck, true),
     ];
     this.deck.zIndex = Z_DECK;
@@ -186,6 +188,8 @@ class ChunkPlane {
   private index = new Map<string, number[]>();
   private chunks = new Map<string, GroundChunk>();
   private frame = 0;
+  /** Wear patches of the layer being drawn. */
+  private pending: WearDraw[] = [];
 
   constructor(
     private renderer: Renderer,
@@ -194,6 +198,8 @@ class ChunkPlane {
     private layer: Container,
     /** Skip chunks with nothing in them (the deck covers little of the map). */
     private sparse: boolean,
+    /** Ground wear hot spots (the ground plane only). */
+    private wear?: WearField,
   ) {
     shapes.forEach((s, i) => {
       const b = shapeBox(s);
@@ -265,7 +271,25 @@ class ChunkPlane {
       c = undefined;
     }
     const g = new Graphics();
-    for (const i of list) this.drawShape(g, this.shapes[i], bx0, by0, bx1, by1);
+    // ground wear is held until its layer is drawn, then laid over it (still under markings and shadows),
+    // skipping a patch where a later shape of that layer in another material covers its centre
+    let layer: Shape[] = [];
+    const flush = () => {
+      for (const w of this.pending) {
+        const k = layer.indexOf(w.shape);
+        if (layer.some((o, j) => j > k && o.mat !== w.shape.mat && pointInPoly(w.c, o.pts))) continue;
+        g.poly(w.poly.flat()).fill({ texture: w.tex, alpha: w.alpha, textureSpace: 'global', matrix: w.matrix });
+      }
+      this.pending = [];
+      layer = [];
+    };
+    for (const i of list) {
+      const s = this.shapes[i];
+      if (layer.length && s.layer !== layer[0].layer) flush();
+      this.drawShape(g, s, bx0, by0, bx1, by1);
+      layer.push(s);
+    }
+    flush();
     const rt = c?.rt ?? RenderTexture.create({ width: px, height: px, antialias: true });
     this.renderer.render({
       container: g,
@@ -335,6 +359,7 @@ class ChunkPlane {
         const wear = this.art.wear('ground');
         g.poly(pts.flat()).fill({ texture: wear, textureSpace: 'global', matrix: new Matrix().scale(WEAR_TILE / wear.width, WEAR_TILE / wear.height) });
       }
+      if (this.wear) wearPatches(this.pending, s, pts, x0, y0, x1, y1, (set) => this.art.wearPatches(set), this.wear);
     } else g.fill({ color: m.color, alpha: m.alpha ?? 1 });
   }
 

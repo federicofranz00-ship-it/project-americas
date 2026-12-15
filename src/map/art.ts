@@ -1,5 +1,6 @@
 import { Assets, Texture, type Spritesheet } from 'pixi.js';
 import { blendVariants, wearTexture } from './wear';
+import type { WearPatch } from './groundwear';
 
 /** Suffixes of a texture's extra variants: tex_roof_gravel, tex_roof_gravel_b, _c ... */
 const VARIANT_SUFFIX = ['_b', '_c', '_d', '_e', '_f', '_g', '_h'];
@@ -16,6 +17,7 @@ export class MapArt {
   private blends = new Map<string, Texture | undefined>();
   private wears = new Map<string, Texture>();
   private lots = new Map<string, Texture>();
+  private wearSets = new Map<string, WearPatch[]>();
 
   static async load(base = import.meta.env.BASE_URL): Promise<MapArt> {
     const art = new MapArt();
@@ -66,7 +68,35 @@ export class MapArt {
     } catch (e) {
       console.warn('lot templates not loaded', e);
     }
+    try {
+      // ground wear patches (public/assets/wear/<set>_<n>.webp), city overhaul Phase 5
+      const index = (await (await fetch(`${root}wear/index.json`)).json()) as Record<string, { f: string; w: number; h: number }[]>;
+      await Promise.all(
+        Object.entries(index).map(async ([set, list]) => {
+          const loaded = await Promise.all(list.map((e) => Assets.load<Texture>(`${root}wear/${e.f}`).catch(() => null)));
+          const out: WearPatch[] = [];
+          list.forEach((e, i) => {
+            const t = loaded[i];
+            if (!t) return;
+            // clamped (the default), so a patch fill shows nothing past its transparent rim
+            t.source.style.mipmapFilter = 'linear';
+            t.source.style.update();
+            t.source.autoGenerateMipmaps = true;
+            t.source.updateMipmaps();
+            out.push({ tex: t, w: e.w, h: e.h });
+          });
+          art.wearSets.set(set, out);
+        }),
+      );
+    } catch (e) {
+      console.warn('ground wear not loaded', e);
+    }
     return art;
+  }
+
+  /** The ground wear patches of one set (asphalt, sidewalk, concrete, grass, dirt). */
+  wearPatches(set: string): WearPatch[] {
+    return this.wearSets.get(set) ?? [];
   }
 
   /** A painted lot template's picture. */

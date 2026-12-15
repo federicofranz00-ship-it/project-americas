@@ -1,0 +1,370 @@
+{
+ "asphalt": [
+  {
+   "f": "asphalt_0.webp",
+   "w": 4.41,
+   "h": 4.8
+  },
+  {
+   "f": "asphalt_1.webp",
+   "w": 4.69,
+   "h": 4.61
+  },
+  {
+   "f": "asphalt_2.webp",
+   "w": 4.96,
+   "h": 4.65
+  },
+  {
+   "f": "asphalt_3.webp",
+   "w": 5.45,
+   "h": 6
+  },
+  {
+   "f": "asphalt_4.webp",
+   "w": 5.74,
+   "h": 4.69
+  },
+  {
+   "f": "asphalt_5.webp",
+   "w": 4.61,
+   "h": 4.69
+  },
+  {
+   "f": "asphalt_6.webp",
+   "w": 5.39,
+   "h": 5.43
+  },
+  {
+   "f": "asphalt_7.webp",
+   "w": 4.57,
+   "h": 5
+  },
+  {
+   "f": "asphalt_8.webp",
+   "w": 5.23,
+   "h": 4.69
+  },
+  {
+   "f": "asphalt_9.webp",
+   "w": 5.82,
+   "h": 5.16
+  },
+  {
+   "f": "asphalt_10.webp",
+   "w": 4.49,
+   "h": 4.73
+  },
+  {
+   "f": "asphalt_11.webp",
+   "w": 5.86,
+   "h": 4.38
+  },
+  {
+   "f": "asphalt_12.webp",
+   "w": 5.09,
+   "h": 6
+  },
+  {
+   "f": "asphalt_13.webp",
+   "w": 5.78,
+   "h": 4.53
+  },
+  {
+   "f": "asphalt_14.webp",
+   "w": 4.41,
+   "h": 4.3
+  },
+  {
+   "f": "asphalt_15.webp",
+   "w": 5.94,
+   "h": 5.51
+  },
+  {
+   "f": "asphalt_16.webp",
+   "w": 5.31,
+   "h": 5.7
+  },
+  {
+   "f": "asphalt_17.webp",
+   "w": 5.66,
+   "h": 5.16
+  }
+ ],
+ "concrete": [
+  {
+   "f": "concrete_0.webp",
+   "w": 4.18,
+   "h": 4.13
+  },
+  {
+   "f": "concrete_1.webp",
+   "w": 3.83,
+   "h": 3.77
+  },
+  {
+   "f": "concrete_2.webp",
+   "w": 4.02,
+   "h": 3.77
+  },
+  {
+   "f": "concrete_3.webp",
+   "w": 3.94,
+   "h": 4.02
+  },
+  {
+   "f": "concrete_4.webp",
+   "w": 3.94,
+   "h": 3.88
+  },
+  {
+   "f": "concrete_5.webp",
+   "w": 3.83,
+   "h": 3.75
+  },
+  {
+   "f": "concrete_6.webp",
+   "w": 3.94,
+   "h": 3.96
+  },
+  {
+   "f": "concrete_7.webp",
+   "w": 3.64,
+   "h": 3.72
+  },
+  {
+   "f": "concrete_8.webp",
+   "w": 3.8,
+   "h": 3.83
+  },
+  {
+   "f": "concrete_9.webp",
+   "w": 3.83,
+   "h": 3.61
+  },
+  {
+   "f": "concrete_10.webp",
+   "w": 3.66,
+   "h": 3.53
+  },
+  {
+   "f": "concrete_11.webp",
+   "w": 3.39,
+   "h": 3.34
+  },
+  {
+   "f": "concrete_12.webp",
+   "w": 3.94,
+   "h": 4.16
+  },
+  {
+   "f": "concrete_13.webp",
+   "w": 3.86,
+   "h": 3.58
+  },
+  {
+   "f": "concrete_14.webp",
+   "w": 3.61,
+   "h": 3.53
+  },
+  {
+   "f": "concrete_15.webp",
+   "w": 3.77,
+   "h": 3.64
+  },
+  {
+   "f": "concrete_16.webp",
+   "w": 3.75,
+   "h": 3.53
+  },
+  {
+   "f": "concrete_17.webp",
+   "w": 4.02,
+   "h": 2.79
+  }
+ ],
+ "grass": [
+  {
+   "f": "grass_0.webp",
+   "w": 6,
+   "h": 5.77
+  },
+  {
+   "f": "grass_1.webp",
+   "w": 6,
+   "h": 5.62
+  },
+  {
+   "f": "grass_2.webp",
+   "w": 6,
+   "h": 5.29
+  },
+  {
+   "f": "grass_3.webp",
+   "w": 6,
+   "h": 5.76
+  },
+  {
+   "f": "grass_4.webp",
+   "w": 6,
+   "h": 5.68
+  },
+  {
+   "f": "grass_5.webp",
+   "w": 6,
+   "h": 5.92
+  },
+  {
+   "f": "grass_6.webp",
+   "w": 6,
+   "h": 5.88
+  },
+  {
+   "f": "grass_7.webp",
+   "w": 6,
+   "h": 5.71
+  },
+  {
+   "f": "grass_8.webp",
+   "w": 5.8,
+   "h": 5.29
+  },
+  {
+   "f": "grass_9.webp",
+   "w": 6,
+   "h": 5.44
+  },
+  {
+   "f": "grass_10.webp",
+   "w": 5.84,
+   "h": 5.67
+  },
+  {
+   "f": "grass_11.webp",
+   "w": 4.81,
+   "h": 4
+  },
+  {
+   "f": "grass_12.webp",
+   "w": 6,
+   "h": 5.96
+  },
+  {
+   "f": "grass_13.webp",
+   "w": 6,
+   "h": 5.35
+  },
+  {
+   "f": "grass_14.webp",
+   "w": 6,
+   "h": 5.8
+  },
+  {
+   "f": "grass_15.webp",
+   "w": 6,
+   "h": 5.65
+  },
+  {
+   "f": "grass_16.webp",
+   "w": 6,
+   "h": 5.49
+  },
+  {
+   "f": "grass_17.webp",
+   "w": 5.2,
+   "h": 4.9
+  }
+ ],
+ "sidewalk": [
+  {
+   "f": "sidewalk_0.webp",
+   "w": 2.37,
+   "h": 2.23
+  },
+  {
+   "f": "sidewalk_1.webp",
+   "w": 2.16,
+   "h": 2.29
+  },
+  {
+   "f": "sidewalk_2.webp",
+   "w": 1.81,
+   "h": 1.76
+  },
+  {
+   "f": "sidewalk_3.webp",
+   "w": 2.32,
+   "h": 2.2
+  },
+  {
+   "f": "sidewalk_4.webp",
+   "w": 2.04,
+   "h": 2.34
+  },
+  {
+   "f": "sidewalk_5.webp",
+   "w": 1.88,
+   "h": 1.99
+  },
+  {
+   "f": "sidewalk_6.webp",
+   "w": 1.86,
+   "h": 2.41
+  },
+  {
+   "f": "sidewalk_7.webp",
+   "w": 2.34,
+   "h": 2.02
+  },
+  {
+   "f": "sidewalk_8.webp",
+   "w": 1.67,
+   "h": 1.46
+  },
+  {
+   "f": "sidewalk_9.webp",
+   "w": 2.51,
+   "h": 2.32
+  },
+  {
+   "f": "sidewalk_10.webp",
+   "w": 2.44,
+   "h": 2.11
+  },
+  {
+   "f": "sidewalk_11.webp",
+   "w": 2.16,
+   "h": 2.3
+  },
+  {
+   "f": "sidewalk_12.webp",
+   "w": 2.21,
+   "h": 2.3
+  },
+  {
+   "f": "sidewalk_13.webp",
+   "w": 2.32,
+   "h": 2.23
+  },
+  {
+   "f": "sidewalk_14.webp",
+   "w": 2.11,
+   "h": 2.3
+  },
+  {
+   "f": "sidewalk_15.webp",
+   "w": 2.07,
+   "h": 2.11
+  },
+  {
+   "f": "sidewalk_16.webp",
+   "w": 2.41,
+   "h": 2.3
+  },
+  {
+   "f": "sidewalk_17.webp",
+   "w": 1.56,
+   "h": 1.51
+  }
+ ]
+}

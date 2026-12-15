@@ -783,3 +783,29 @@ That completes the templates planned in section 3.4.
 **Checks:** nothing overlaps, every building has an interior, roads are at the baseline, the template check passes, and tsc is clean. The street close-ups before and after are in `docs/review/overhaul/phase4_before` and `phase4` (spots `zone_*`).
 
 **Not done:** "most of finishHomes" from step 4.4 stays. It plants bare lawns and hedges yards, which adds things rather than fixing them, so it isn't patchwork.
+
+### 2026-12-15: Phase 5 done (ground wear)
+
+**Art:** four Flow sheets (Nano Banana 3, 2K, two each), with nine wear patches each on a plain background, in `assets/raw/wear/`:
+- **asphalt:** oil drips and stains, tyre scuffs, sealed cracks, repair patches, crazing, faded and damp spots, grit;
+- **sidewalk:** water marks, gum, a coffee spill, rust drips, footfall grime, leaf prints, efflorescence;
+- **concrete:** hairline cracks, spalling, repairs, skid marks, oil, efflorescence, rust;
+- **grass:** worn paths, dead and dry patches, bare sand, lush clumps, scorch, mud, clover.
+
+The dirt sheet hit Flow's usage limit and is still to do. Dirt, gravel and fallow fields get no patches until it's painted, and the code picks it up automatically.
+
+**Cutting:** `tools/wear-cut.ts` cuts the sheets into 72 transparent patches in `public/assets/wear/`, with `index.json` giving each patch's size in metres.
+- **Background:** the median of the sheet's outer band. A pixel's alpha comes from its colour distance to it, above the sheet's own grain, plus a weaker smooth pass for faint broad stains.
+- **Holes:** solid patches have their enclosed holes filled. Sparse ones, such as gum and crack networks, keep their gaps.
+- **Colour:** each sheet is shifted so its background matches the game texture's mean colour. The asphalt sheet was about 30 levels lighter than the road.
+
+**Drawing** (`src/map/groundwear.ts`, used by the ground baker in `render.ts`):
+- **Placement:** patches are dealt on a 5 m grid. A pure hash of the cell decides whether one is there, so chunks agree at their edges.
+- **Density:** a chance per material, raised up to ×4 near junctions (asphalt, 16 m) and near the front and service doors of non-house buildings (sidewalk and concrete, 7 m). It's scaled by 45 m noise, so wear gathers in some stretches and leaves others clean.
+- **Variation:** random patch, size ×0.75–1.25, rotation, and alpha 0.45–0.8. A patch is cut at its shape's edge when it crosses it.
+- **Layering:** patches are held until their layer is drawn. Overlapping road pieces at a junction no longer cover them, and they stay under markings and shadows.
+- **Cost:** a ground chunk bakes in about 0.9 ms. No map rebuild was needed.
+
+**First try:** it was 3–4 times denser. The car parks were covered and the concrete forecourts showed a lattice of the same rust stain, so the rates were cut and the noise added.
+
+**Pictures:** `docs/review/overhaul/phase5_before` and `phase5`. The close-ups are the `zone_*` spots plus the new `zone_junction` and `zone_parking`. The play-zoom spots are downtown, midtown, suburb and industrial.
