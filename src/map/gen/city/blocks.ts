@@ -24,6 +24,20 @@ const TPL_BY_TYPE: Partial<Record<BuildingType, [TemplateKind, number]>> = {
   restaurant: ['pad', 0.2],
   store: ['pad', 0.1],
 };
+/** By district (ahead of the table above): the kinds to pick from and the chance. */
+const ZONE_TPL: Partial<Record<Z, Partial<Record<BuildingType, [TemplateKind[], number]>>>> = {
+  villas: { house: [['villa'], 0.3] },
+  island: { house: [['villa'], 0.25], apartment: [['aptcourt'], 0.25] },
+  gables: { house: [['villa'], 0.06] },
+  suburb: { house: [['townhouse'], 0.03] },
+  westside: { house: [['townhouse'], 0.05], apartment: [['aptcourt'], 0.3] },
+  northside: { house: [['townhouse'], 0.04], apartment: [['aptcourt'], 0.25], workshop: [['workyard'], 0.3] },
+  tilted: { house: [['townhouse'], 0.04], apartment: [['aptcourt'], 0.25], workshop: [['workyard'], 0.3] },
+  uptown: { house: [['townhouse'], 0.05], apartment: [['aptcourt'], 0.35] },
+  industrial: { warehouse: [['truckcourt', 'truckcourt', 'tankfarm', 'containeryard'], 0.3], workshop: [['workyard', 'workyard', 'junkyard'], 0.4], garage: [['workyard', 'junkyard'], 0.25] },
+  port: { warehouse: [['containeryard', 'containeryard', 'truckcourt'], 0.35], workshop: [['workyard'], 0.35] },
+  mixed: { warehouse: [['truckcourt'], 0.25], workshop: [['workyard', 'junkyard'], 0.3], garage: [['workyard'], 0.2] },
+};
 import { frontFrame, spanAt, splitPlots, type Plot, type PlotOpts } from './plots';
 
 /**
@@ -785,7 +799,8 @@ export function populate(data: MapData, net: Net, seed: number, areas: Areas, op
     financial: { area: () => 1500 + rand() * 2800, depth: 55, minFront: 18, minArea: 500 },
     midtown: { area: () => 650 + rand() * 1300, depth: 42, minFront: 12, minArea: 280 },
     // Little Havana: narrow plots, walk-ups to the sidewalk, courtyards behind
-    havana: { area: () => 280 + rand() * 420, depth: 30, minFront: 8, minArea: 150 },
+    // (now and then a wide plot, room for a courtyard walk-up or a small square)
+    havana: { area: () => (rand() < 0.12 ? 2200 + rand() * 800 : 280 + rand() * 420), depth: 30, minFront: 8, minArea: 150 },
     // the beach quarter: deco hotels and apartments along the street
     deco: { area: () => 450 + rand() * 650, depth: 36, minFront: 12, minArea: 240 },
     // resort hotels and condo towers, a pool deck behind each
@@ -987,8 +1002,19 @@ export function populate(data: MapData, net: Net, seed: number, areas: Areas, op
     const fill = z === 'downtown' || z === 'financial';
     const front = span(1, 10);
     if (!front) return;
-    const rowKinds: TemplateKind[] = z === 'downtown' || z === 'financial' || z === 'midtown' ? ['plaza', 'plaza', 'hotel', 'hotel', 'pocket', 'nightclub'] : z === 'resort' || z === 'deco' ? ['hotel', 'hotel', 'pocket', 'nightclub', 'nightclub'] : [];
-    if (first && rowKinds.length && TEMPLATES.length && rand() < 0.22) {
+    const rowKinds: TemplateKind[] =
+      (
+        {
+          downtown: ['plaza', 'plaza', 'hotel', 'hotel', 'pocket', 'nightclub'],
+          financial: ['plaza', 'plaza', 'hotel', 'hotel', 'pocket', 'nightclub'],
+          midtown: ['plaza', 'hotel', 'pocket', 'nightclub', 'cafe', 'aptcourt'],
+          resort: ['hotel', 'hotel', 'pocket', 'nightclub', 'aptcourt'],
+          deco: ['hotel', 'pocket', 'nightclub', 'nightclub', 'cafe', 'cafe'],
+          havana: ['hcourt', 'hcourt', 'cafe', 'cafe', 'hsquare'],
+          condo: ['aptcourt', 'aptcourt', 'pocket'],
+        } as Partial<Record<Z, TemplateKind[]>>
+      )[z] ?? [];
+    if (first && rowKinds.length && TEMPLATES.length && rand() < (z === 'havana' ? 0.5 : 0.22)) {
       const rk = rowKinds[Math.floor(rand() * rowKinds.length)];
       for (const tp of tplFor(rk, o)) {
         const sp = span(1, tp.size[1] + 1);
@@ -1236,7 +1262,8 @@ export function populate(data: MapData, net: Net, seed: number, areas: Areas, op
           }
         }
         const t = pick(z);
-        const tk = TPL_BY_TYPE[t];
+        const zt = TEMPLATES.length ? ZONE_TPL[z]?.[t] : undefined;
+        const tk: [TemplateKind, number] | undefined = zt ? [zt[0][Math.floor(rand() * zt[0].length)], zt[1]] : TPL_BY_TYPE[t];
         if (tk && TEMPLATES.length && rand() < tk[1]) {
           const tw = tplOnStreet(tk[0], L, s, side, t === 'motel' ? 1 : 0.5, t);
           if (tw) {
@@ -2316,9 +2343,11 @@ export function populate(data: MapData, net: Net, seed: number, areas: Areas, op
         const opts: [string, number, number][] = [['bbq_pavilion', 6.2, 4.2], ['playset', 4, 4], ['dog_run', 6.2, 6.2]];
         for (let k = 0; k < 2 && u1 < w - 4.5; k++) {
           const [sp, ow, oh] = opts.splice(Math.floor(rand() * opts.length), 1)[0];
-          if (u1 + ow > w - 0.5 || oh > Y - 1) continue;
-          D('extra', u1 + ow / 2, v0 + 0.8 + oh / 2 + rand() * Math.max(0, Y - oh - 1.6), sp === 'playset' ? rand() * 6 : faceL(0, -1), Math.min(ow, oh) / 2, { walk: true, extra: { sp } });
-          u1 += ow + 1.5;
+          // (a play set turns at random: its corners swing out, so it keeps a wider berth)
+          const pad = sp === 'playset' ? 0.9 : 0;
+          if (u1 + pad + ow > w - 0.5 || oh > Y - 1) continue;
+          D('extra', u1 + pad + ow / 2, v0 + 0.8 + oh / 2 + rand() * Math.max(0, Y - oh - 1.6), sp === 'playset' ? rand() * 6 : faceL(0, -1), Math.min(ow, oh) / 2, { walk: true, extra: { sp } });
+          u1 += pad + ow + 1.5;
         }
         if (rand() < 0.6) fences.push({ kind: 'fence', style: 'pool', pts: [at(-0.6, dd * 0.6), at(-0.6, v0 + Y + 0.3), at(w + 0.6, v0 + Y + 0.3), at(w + 0.6, dd * 0.6)] });
       }

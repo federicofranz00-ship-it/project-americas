@@ -32,6 +32,16 @@
     ["tpl_minimart", 3165, 3286, 80],
     ["tpl_pad", 3157, -1073, 70],
     ["tpl_carwash", 3337, -160, 80],
-    ["tpl_nightclub", 2932, 3293, 90]
+    ["tpl_nightclub", 2932, 3293, 90],
+    ["tpl_hcourt", 1958, 3922, 70],
+    ["tpl_cafe", 3068, 2376, 60],
+    ["tpl_hsquare", 2271, 3864, 70],
+    ["tpl_aptcourt", 4085, 754, 90],
+    ["tpl_villa", 2884, 5069, 80],
+    ["tpl_townhouse", 3296, 328, 80],
+    ["tpl_truckcourt", 4171, 3547, 110],
+    ["tpl_containeryard", 2330, 2266, 110],
+    ["tpl_junkyard", 2249, 2119, 90],
+    ["tpl_tankfarm", 1958, 1840, 80]
   ]
 }

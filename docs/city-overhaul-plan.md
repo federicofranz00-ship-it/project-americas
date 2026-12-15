@@ -703,3 +703,37 @@ The four kinds that failed in Flow were painted on a one-at-a-time retry, two ve
 - A villa's private dock was built over a marina's boat slips. Private docks now also keep off marina walks and slips.
 
 **Checks:** nothing overlaps, every building has an interior, roads are at the baseline, and the template check passes.
+
+### 2026-12-15: Phase 3, batch 3 (Havana, homes, industrial)
+
+Eleven new kinds were painted in Flow, two versions each, prompts in `docs/lot-templates.md` under "Batch 3". There are now 50 templates on 603 lots.
+
+| Kind | Lots | Where |
+|---|---|---|
+| townhouse (a row of five) | 69 | suburb, westside, northside, tilted and uptown homes |
+| workyard (workshop and fenced yard) | 47 | industrial, port, mixed, northside and tilted workshops |
+| villa (walled, with pool and motor court) | 38 | villas, island and gables homes |
+| aptcourt (L-shaped block, pool court, car park) | 35 | condo, resort and midtown rows; uptown, westside, northside, tilted and island apartments |
+| truckcourt (warehouse with loading docks) | 22 | industrial, port and mixed |
+| junkyard | 21 | industrial and mixed |
+| containeryard | 14 | port and industrial |
+| tankfarm | 13 | industrial |
+| cafe (Cuban café terrace) | 10 | Havana and deco rows, plus midtown |
+| hcourt (Havana walk-up with a courtyard) | 4 | Havana rows |
+| hsquare (small square) | 1 | Havana rows, scaled to 28 m |
+
+**Placement:**
+- District hooks come ahead of the building-type table: by district and building type, a set of kinds to pick from and a chance.
+- First-row kinds are now set per district.
+- Havana plots are deep and narrow (7–14 m of frontage), so about 12% of them are now made much wider. Havana first rows try a template half the time. The courtyard and square kinds are still rare.
+
+**Paintings:**
+- Some Flow images came with white margins. They are cut off and the lot data shifts with them: hcourt_1, cafe_2, aptcourt_1, aptcourt_2, townhouse_1, truckcourt_1, workyard_1 and both villas.
+- One villa's L-shaped house is now two wings.
+- The earlier hotel_2 and fastfood_2 footprints lost their small bumps, which had broken their interiors on some placements.
+
+**Fix:** a randomly turned play set in an apartment amenity court now keeps a wider gap from the pool.
+
+**Checks:** nothing overlaps, every building has an interior, roads are at the baseline, and the template check passes.
+
+**Still to do:** a rural batch (farmyard, fruit stand, RV park, rest stop) and downtown leftovers (tower podium, parking garage, mall entrance).

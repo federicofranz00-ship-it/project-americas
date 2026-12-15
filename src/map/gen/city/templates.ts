@@ -21,7 +21,18 @@ export type TemplateKind =
   | 'carwash'
   | 'nightclub'
   | 'hotel'
-  | 'pocket';
+  | 'pocket'
+  | 'hcourt'
+  | 'cafe'
+  | 'hsquare'
+  | 'aptcourt'
+  | 'villa'
+  | 'townhouse'
+  | 'truckcourt'
+  | 'workyard'
+  | 'junkyard'
+  | 'tankfarm'
+  | 'containeryard';
 
 export interface LotTemplate {
   /** Folder name under public/assets/lots/. */

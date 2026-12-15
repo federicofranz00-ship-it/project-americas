@@ -105,3 +105,41 @@ Settings: **Nano Banana 3, 2K**, two versions per prompt.
 **hotel:** The ground level of a mid-rise hotel. The tower footprint, a block about 30 m wide and 20 m deep, stands at the top of the lot (plain flat roof). In front of it, a porte-cochère: a flat canopy roof about 14 m by 8 m over a one-way drop-off loop of patterned pavers that enters and leaves at the bottom edge. In the centre of the loop, an oval island with a low fountain and flowering plants. Lawns with lines of royal palms and clipped hedges fill the sides, with a few white-lined guest stalls on the right.
 
 **pocket:** A small urban pocket plaza with no building. Warm patterned pavers fill the lot, with a small round central planter holding one shade tree, four long benches around it, two smaller raised planters with tropical plants, a tiny coffee kiosk pad, and a strip of lawn with flowers along the back edge. Clean and inviting, with fallen leaves in places.
+
+## Batch 3: Havana, homes and industrial
+
+| Name | Aspect | Size (m) | Building | Where |
+|---|---|---|---|---|
+| hcourt | 1:1 | 28 × 28 | apartment walk-up at the front, a cottage at the back | Havana first rows |
+| cafe | 1:1 | 24 × 24 | restaurant ("Café") | Havana, deco and midtown first rows |
+| hsquare | 1:1 | 32 × 32 | none (small square) | Havana first rows |
+| aptcourt | 1:1 | 48 × 48 | apartment | condo, resort and midtown rows; uptown and westside apartments |
+| villa | 1:1 | 40 × 40 | house | villas, island and gables homes |
+| townhouse | 16:9 | 48 × 27 | five houses | suburb, westside, northside, tilted and uptown homes |
+| truckcourt | 16:9 | 64 × 36 | warehouse | industrial, port and mixed |
+| workyard | 4:3 | 40 × 30 | workshop | industrial, port and mixed |
+| junkyard | 4:3 | 48 × 36 | workshop ("Scrap yard") | industrial and mixed |
+| tankfarm | 1:1 | 40 × 40 | none | industrial |
+| containeryard | 16:9 | 64 × 36 | none | port and industrial |
+
+**hcourt:** A Havana-style walk-up on a narrow city lot. A three-storey apartment building about 24 m wide and 10 m deep stands right along the bottom edge, with a flat roof of weathered terracotta tiles and a small roof terrace with potted plants. Behind it, a private courtyard garden of old patterned cement tiles with a small tiled fountain in the middle, potted palms, a mango tree, bougainvillea on the walls and laundry lines. Across the top of the lot, a small two-storey cottage about 10 m wide and 7 m deep with a pale roof. High plastered walls painted in faded pastel colours enclose the courtyard on the left and right edges.
+
+**cafe:** A Cuban-style corner café lot. A two-storey building about 14 m wide and 12 m deep stands at the back left of the lot, with a flat roof of terracotta tiles. In front of it and along its right side, a terrace of patterned cement tiles with small round tables, folding chairs and a few square market umbrellas in faded colours seen from above. A takeaway window counter on the building front with a short awning. Planters with crotons and a small palm, and a low wrought-iron rail along the right edge.
+
+**hsquare:** A small public square in an old Latin quarter. Paved in worn herringbone brick and pale limestone, with a raised round planter in the centre holding one large spreading shade tree. A small stone monument pedestal (no statue text) near the top edge. Wooden and iron benches around the tree, two concrete domino tables with stools, a few old iron street lamps, flower beds with hibiscus at the corners. No buildings.
+
+**aptcourt:** A mid-rise apartment block lot. A four-storey L-shaped apartment building with a flat pale roof stands along the top edge and down the left side, its arms about 12 m deep. In the corner it wraps, an amenity court: a rectangular swimming pool with a sun deck and loungers, a covered BBQ pavilion, a small fenced playground with rubber matting and a patch of lawn with palms. Along the right edge, a narrow asphalt car park with one row of white-lined stalls entered from the bottom edge. Neat hedges, palms and walkways.
+
+**villa:** A luxury tropical villa on a large walled lot. A modern two-storey villa with a flat white roof and a large roof terrace stands in the middle of the lot, about 20 m wide and 14 m deep. Behind it, toward the top edge, a long infinity pool with a stone deck, loungers and a cabana. In front of it, toward the bottom edge, a paver motor court with a round fountain in the middle and a curved drive to a gate on the bottom edge. Clipped lawns, royal palms, tall hedges and a white perimeter wall around all four edges.
+
+**townhouse:** A row of five attached two-storey townhouses, each about 8 m wide and 11 m deep, side by side across the middle of the lot, with their front doors facing down. Pitched roofs of grey and terracotta tiles, slightly different shades per unit. In front of each, toward the bottom edge, a short concrete driveway and a small front lawn with a path to the door. Behind them, toward the top edge, five small fenced back gardens with patios and a tree or two.
+
+**truckcourt:** A distribution warehouse lot. A large single-storey warehouse about 40 m wide and 18 m deep, with a flat grey metal roof and roof vents, stands across the back of the lot. Along its front wall, a row of eight loading dock doors with dock bumpers and yellow-striped dock aprons. In front, down to the bottom edge, a wide worn concrete truck court with oil stains and tyre marks, with two parked trailer boxes nosed into docks. A small car park strip with stalls at the left edge, a guard booth by the gate and a chain-link fence along the left and right edges.
+
+**workyard:** A small industrial workshop on its own yard. A single-storey metal-roofed workshop building about 20 m wide and 12 m deep stands across the back of the lot, with three roll-up doors facing down. In front, a cracked concrete yard with stacks of pallets, steel pipes on racks, oil drums, a small skip and a parked forklift seen from above. A narrow car park strip along the right edge with four stalls. A chain-link fence with barbed wire along the left and right edges and a sliding gate on the bottom edge.
+
+**junkyard:** A scrap and salvage yard. A small single-storey office shack about 10 m wide and 6 m deep with a tin roof stands near the bottom left corner by the gate. Most of the lot is packed dirt with rows of wrecked and crushed cars in heaps, piles of tyres, scrap metal heaps, a small crane pad and engine blocks on pallets, with dirt lanes between the rows. A tall corrugated metal fence along the left, right and top edges and a chain-link gate on the bottom edge.
+
+**tankfarm:** A small fuel storage depot. Four large round white storage tanks with flat tops and ladders, seen from straight above, stand inside a low rectangular concrete bund wall in the upper part of the lot. Pipe racks with silver pipes run from the tanks to a small loading bay of hazard-striped concrete near the bottom edge. Gravel ground, a small control hut pad, fire hydrant posts and a chain-link fence with barbed wire around all four edges and a gate on the bottom edge.
+
+**containeryard:** A container storage yard. Rows of stacked shipping containers in faded red, blue, green and white, seen from straight above as flat ribbed rectangles, in four long rows with wide lanes between them. A worn concrete surface with painted lane lines and oil stains. A small portable site office near the bottom right corner and a gatehouse barrier on the bottom edge. A chain-link fence around the left, right and top edges.
