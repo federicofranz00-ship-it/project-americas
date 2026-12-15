@@ -54,7 +54,7 @@ export const MATS: Record<string, Mat> = {
   slab: { color: 0xa9a59b, tex: 'tex_slab', tile: 12 },
   asphalt_old: { color: 0x4a4a4c, tex: 'tex_asphalt_old', tile: 10 },
   boardwalk: { color: 0x9c8a70, tex: 'tex_boardwalk', tile: 6 },
-  wetsand: { color: 0xd8c491, tex: 'tex_wetsand', tile: 8, texAlpha: 0.45 },
+  wetsand: { color: 0xd8c491, tex: 'tex_wetsand', tile: 8, texAlpha: 0.85 },
   foam: { color: 0xf4f8f5, alpha: 0.6 },
   // garden and yard surfaces
   travertine: { color: 0xe6d9bf, tex: 'tex_travertine', tile: 4 },

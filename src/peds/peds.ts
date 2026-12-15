@@ -1601,23 +1601,8 @@ export class Peds {
         });
       });
     };
-    if (Math.random() < 0.75 && tr.parking.offer(car, (p, cb) => tr.requestStop(car, p, cb, 10), () => tr.handOff(car), () => tr.resume(car), parked)) return;
-    if (Math.random() > 0.5) return;
-    const k = tr.kerbAhead(car, rnd(22, 34));
-    if (!k) return;
-    tr.requestStop(car, k, (st) => {
-      const v = ecs.get(car, 'vehicle');
-      if (st !== 'stopped' || !v || v.driver === null) return;
-      const drv = v.driver;
-      const npc = ecs.get(drv, 'npc');
-      if (!npc) return tr.resume(car);
-      const pd = this.adoptNpc(drv, 'walker');
-      pd.act = 'seated';
-      this.alight(pd, car, 0, () => {
-        tr.park(car);
-        this.headSomewhere(pd);
-      });
-    });
+    // (only into real bays: a car left at the kerb stands in the lane and the traffic jams behind it)
+    tr.parking.offer(car, (p, cb) => tr.requestStop(car, p, cb, 10), () => tr.handOff(car), () => tr.resume(car), parked);
   }
 
   /** Takes over an NPC made elsewhere (traffic drivers who got out). */

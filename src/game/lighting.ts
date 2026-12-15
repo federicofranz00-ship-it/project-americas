@@ -277,7 +277,15 @@ export class Lighting {
     this.drawPuddles();
 
     const w = app.screen.width, hh = app.screen.height;
-    if (this.rt.width !== w || this.rt.height !== hh) this.rt.resize(w, hh);
+    if (this.rt.width !== w || this.rt.height !== hh) {
+      // (a new texture: resizing the old one in place left the overlay sprite at the old size, so going
+      // fullscreen showed the night only over the window's former area)
+      const old = this.rt;
+      this.rt = RenderTexture.create({ width: w, height: hh });
+      this.overlay.texture = this.rt;
+      this.overlay.setSize(w, hh);
+      old.destroy(true);
+    }
 
     // traffic switches its lights on at dusk and in rain (the player's own car uses its switch)
     const lamps = nightK > 0.35 || this.rain > 0.4;

@@ -21,6 +21,8 @@ interface Spec {
   style?: string;
   /** Indices of thin solids that are not fences (bunds, benches). */
   keep?: number[];
+  /** Painted fences the repaint kept: solid lines added (x0, y0, x1, y1). */
+  addSolid?: [number, number, number, number][];
   /** Fence lines to move (index -> new centre, m), where the collider sat off the painted fence. */
   at?: Record<number, number>;
 }
@@ -38,7 +40,7 @@ export const SPECS: Record<string, Spec> = {
   workyard_2: { kind: 'chainlink' },
   junkyard_1: { kind: 'chainlink' },
   junkyard_2: { kind: 'chainlink' },
-  farmyard_1: { kind: 'fence' },
+  farmyard_1: { kind: 'fence', addSolid: [[1.8, 1.8, 62.4, 1.8], [1.9, 1.8, 1.9, 44.8], [62.4, 1.8, 62.4, 44.8]] },
   farmyard_2: { kind: 'fence' },
   fruitstand_1: { kind: 'fence' },
   fruitstand_2: { kind: 'fence' },
@@ -103,6 +105,10 @@ async function run(name: string, spec: Spec): Promise<void> {
     const [s0, s1] = vert ? [b.y0, b.y1] : [b.x0, b.x1];
     fences.push({ kind: spec.kind, ...(spec.style ? { style: spec.style } : {}), pts: vert ? [[r(c), r(s0)], [r(c), r(s1)]] : [[r(s0), r(c)], [r(s1), r(c)]] });
   });
+  for (const [x0, y0, x1, y1] of spec.addSolid ?? []) {
+    const h = 0.2;
+    solid.push(x0 === x1 ? [[x0 - h, y0], [x0 + h, y0], [x0 + h, y1], [x0 - h, y1]] : [[x0, y0 - h], [x1, y0 - h], [x1, y0 + h], [x0, y0 + h]]);
+  }
   fs.writeFileSync(`${dir}/lot.json`, JSON.stringify({ ...src, solid, fences }, null, 1) + '\n');
   console.log(name, `${fences.length} fences, ${solid.length} solids left`);
 }

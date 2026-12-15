@@ -143,6 +143,22 @@ export class Parking {
       if (m.i === 0 && (dist(p, P.a) < 2.4 || (P.a[0] - p[0]) * fwd[0] + (P.a[1] - p[1]) * fwd[1] < 0.5)) m.i = 1;
       const toBay = (m.bay.p[0] - p[0]) * P.dir[0] + (m.bay.p[1] - p[1]) * P.dir[1];
       const arrived = m.i === 1 && (toBay < 0.25 || dist(p, m.bay.p) < 0.5);
+      // (gave up short of the bay, still on the road: drive on with the traffic rather than park in a lane)
+      if (!arrived && m.t > 18 && dist(p, m.bay.p) > 3 && v.driver !== null && v.driver !== undefined) {
+        const drv = v.driver;
+        v.ai = false;
+        v.indicator = 'off';
+        v.driver = null;
+        v.occupants.delete(drv);
+        if (this.game.traffic?.adopt(m.e, drv)) {
+          this.moves.delete(m.e);
+          m.bay.heldT = 0;
+          continue;
+        }
+        v.driver = drv;
+        v.occupants.add(drv);
+        v.ai = true;
+      }
       if (arrived || m.t > 18) {
         c.throttle = 0;
         c.steer = 0;

@@ -94,7 +94,7 @@ export class WearField {
     l.push([x, y, r, set]);
   }
 
-  /** 1 away from hot spots, up to 4 at their centre. */
+  /** 1 away from hot spots, up to 4 at their centre (2.2 at junctions). */
   boost(x: number, y: number, set: string): number {
     let b = 1;
     const cx = Math.floor(x / 32), cy = Math.floor(y / 32);
@@ -103,7 +103,7 @@ export class WearField {
         for (const [hx, hy, r, s] of this.cells.get(`${cx + i},${cy + j}`) ?? []) {
           if (s !== set) continue;
           const d = Math.hypot(x - hx, y - hy);
-          if (d < r) b = Math.max(b, 1 + 3 * (1 - d / r));
+          if (d < r) b = Math.max(b, 1 + (set === 'asphalt' ? 1.2 : 3) * (1 - d / r));
         }
     return b;
   }
@@ -117,6 +117,33 @@ export interface WearDraw {
   tex: Texture;
   alpha: number;
   matrix: Matrix;
+}
+
+/** `subject` (any simple polygon) cut to the convex polygon `clip` (Sutherland-Hodgman). */
+function clipConvex(subject: Vec[], clip: Vec[]): Vec[] {
+  let area = 0;
+  for (let i = 0; i < clip.length; i++) {
+    const a = clip[i], b = clip[(i + 1) % clip.length];
+    area += a[0] * b[1] - b[0] * a[1];
+  }
+  const sg = area >= 0 ? 1 : -1;
+  let out = subject;
+  for (let i = 0; i < clip.length && out.length; i++) {
+    const a = clip[i], b = clip[(i + 1) % clip.length];
+    const side = (p: Vec) => sg * ((b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0]));
+    const inp = out;
+    out = [];
+    for (let k = 0; k < inp.length; k++) {
+      const p = inp[k], q = inp[(k + 1) % inp.length];
+      const sp = side(p), sq = side(q);
+      if (sp >= 0) out.push(p);
+      if ((sp >= 0) !== (sq >= 0)) {
+        const t = sp / (sp - sq);
+        out.push([p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]);
+      }
+    }
+  }
+  return out;
 }
 
 /** A small integer hash, 0..1. */
@@ -185,7 +212,8 @@ export function wearPatches(
       const k = 0.75 + hash(i, j, salt + 4) * 0.5;
       const w = pt.w * k, h = pt.h * k;
       const rot = hash(i, j, salt + 5) * Math.PI * 2;
-      // the patch's own box when it lies wholly in the shape, else the shape (the patch is cut at its edge)
+      // the patch's own box, cut to the shape where it crosses the shape's edge (drawing the whole shape
+      // with the patch's texture instead tiled the stain across it: grids of cracks over junctions and lawns)
       const co = Math.cos(rot), si = Math.sin(rot);
       const corner = (u: number, v: number): Vec => [cx + u * co - v * si, cy + u * si + v * co];
       const box = [corner(-w / 2, -h / 2), corner(w / 2, -h / 2), corner(w / 2, h / 2), corner(-w / 2, h / 2)];
@@ -193,7 +221,7 @@ export function wearPatches(
       if (Math.max(...box.map((q) => q[0])) < x0 || Math.min(...box.map((q) => q[0])) > x1) continue;
       if (Math.max(...box.map((q) => q[1])) < y0 || Math.min(...box.map((q) => q[1])) > y1) continue;
       const inside = box.every((q) => pointInPoly(q, s.pts));
-      const poly = inside ? clipRect(box, x0, y0, x1, y1) : pts;
+      const poly = inside ? clipRect(box, x0, y0, x1, y1) : clipConvex(pts, box);
       if (poly.length < 3) continue;
       const t = pt.tex;
       const m = new Matrix()

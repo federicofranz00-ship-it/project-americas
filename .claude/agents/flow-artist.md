@@ -95,3 +95,17 @@ frugal: every screenshot costs tokens.
 - Each saved file: its full path, its size in pixels, and which prompt it came from.
 - Anything that went wrong or that you regenerated.
 - No descriptions of the images beyond one line each, if needed.
+
+## Edits of an existing picture (seen 2026-12-15)
+
+When the brief gives a source file to edit:
+1. Before clicking Upload, run on the page (again after every reload) so the file input stays on
+   the page instead of opening the native picker:
+   `const oc=HTMLInputElement.prototype.click; HTMLInputElement.prototype.click=function(){ if(this.type==='file'){ this.id='capt_file'; document.body.appendChild(this); return; } return oc.apply(this,arguments) }; const sp=HTMLInputElement.prototype.showPicker; HTMLInputElement.prototype.showPicker=function(){ if(this.type==='file'){ this.id='capt_file'; document.body.appendChild(this); return; } return sp.apply(this,arguments) };`
+2. Top-right "+" -> Upload (may need a second click), `find "file-input"`, `file_upload` the path.
+   Wait ~20 s for the upload tile before the next step.
+3. Prompt box "+" -> pick the upload (top entry) -> "Add to prompt"; set aspect/1k/x1 on the model
+   chip (verify the aspect took); type the prompt; Return. ~30-40 s.
+4. Open the result tile, download icon top right, then (separately, after a short wait)
+   "1K Original size". The library only has 512 px previews.
+5. Reload the project between pictures; keep each browser_batch under ~45 s.
