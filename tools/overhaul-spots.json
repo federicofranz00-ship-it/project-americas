@@ -51,6 +51,12 @@
     ["tpl_reststop", 1587, 8635, 110],
     ["tpl_fastfood_big", 1454, 1, 95],
     ["tpl_aptcourt_big", 788, -55, 90],
-    ["tpl_bank_big", 2457, 454, 90]
+    ["tpl_bank_big", 2457, 454, 90],
+    ["zone_downtown", 3447, 3649, 70],
+    ["zone_midtown", 3087, 2402, 70],
+    ["zone_havana", 2126, 3145, 70],
+    ["zone_deco", 5074, 3629, 70],
+    ["zone_resort", 5120, 2147, 70],
+    ["zone_suburb", 1180, 6188, 70]
   ]
 }

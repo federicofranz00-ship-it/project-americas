@@ -171,7 +171,9 @@ export class Lighting {
     }
     const { data } = geo;
     for (const p of data.props) {
-      if (p.type === 'parking_light' || p.type === 'streetlight') add({ x: p.x, y: p.y, r: 15, color: 0xfff0d0, a: 0.8 });
+      // street lamps in the furniture strip: the head hangs ~6 m out along the arm, over the road
+      if (p.type === 'streetlight' && p.sp === 'street') add({ x: p.x + Math.cos(p.rot ?? 0) * 6, y: p.y + Math.sin(p.rot ?? 0) * 6, r: 18, color: 0xffb860, a: 1 });
+      else if (p.type === 'parking_light' || p.type === 'streetlight') add({ x: p.x, y: p.y, r: 15, color: 0xfff0d0, a: 0.8 });
       else if (p.type === 'extra' && (p.sp === 'rest_pavilion' || p.sp === 'swamp_shack' || p.sp === 'stilt_cabin' || p.sp === 'fruit_stand')) add({ x: p.x, y: p.y, r: 9, color: 0xffc070, a: 0.7 });
       else if (p.type === 'extra' && (p.sp === 'cruise_ship')) for (let s = -90; s <= 90; s += 15) add({ x: p.x + Math.cos(p.rot ?? 0) * s, y: p.y + Math.sin(p.rot ?? 0) * s, r: 22, color: 0xfff2d8, a: 0.7 });
       else if (p.type === 'extra' && p.sp === 'airliner') add({ x: p.x, y: p.y, r: 14, color: 0xeaf2ff, a: 0.5 });

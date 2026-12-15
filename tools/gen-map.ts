@@ -22,7 +22,7 @@ if (!process.argv.includes('--no-templates') && existsSync('public/assets/lots')
   for (const n of readdirSync('public/assets/lots'))
     if (existsSync(`public/assets/lots/${n}/lot.json`)) templates.push({ ...JSON.parse(readFileSync(`public/assets/lots/${n}/lot.json`, 'utf8')), name: n });
 const t0 = performance.now();
-const { net: _net, ...map } = generateCity(11, { streetsOnly: process.argv.includes('--streets'), plots: !process.argv.includes('--no-plots'), templates });
+const { net: _net, zoneReport, ...map } = generateCity(11, { streetsOnly: process.argv.includes('--streets'), plots: !process.argv.includes('--no-plots'), templates });
 void _net;
 const t1 = performance.now();
 const geo = buildMap(map);
@@ -36,4 +36,8 @@ console.log(`shapes ${geo.shapes.length}, lanes ${geo.lanes.lanes.size}, connect
 const ctl: Record<string, number> = {};
 for (const n of geo.nodes.values()) ctl[n.control] = (ctl[n.control] ?? 0) + 1;
 console.log('junction control', ctl);
+// what the zone pass removed (zones.ts): a high count means a rule upstream needs fixing
+const zr = Object.entries(zoneReport ?? {}).sort((a, b) => b[1].length - a[1].length);
+console.log(`zone pass removed ${zr.reduce((n, [, v]) => n + v.length, 0)}:`, zr.slice(0, 12).map(([k, v]) => `${k} ${v.length}`).join(', '));
+if (process.argv.includes('--zones')) for (const [k, v] of zr.slice(0, 16)) console.log('  ', k.padEnd(26), v.slice(0, 8).map((q) => q.join(',')).join(' '));
 console.log(`generate ${(t1 - t0).toFixed(0)} ms, build ${(t2 - t1).toFixed(0)} ms, spawn ${map.spawn.x},${map.spawn.y}`);

@@ -8,6 +8,7 @@ import { readFileSync } from 'node:fs';
 import type { MapData, Vec } from '../src/map/types.ts';
 import { centroid, dist, pointInPoly } from '../src/map/geom.ts';
 import { waterTest } from '../src/map/water.ts';
+import { allowed, propKey, zoneMap } from '../src/map/gen/city/zones.ts';
 
 const args = process.argv.slice(2);
 const list = args.includes('--list');
@@ -71,6 +72,10 @@ for (const l of data.lots) {
   const span = Math.max(...xs) - Math.min(...xs);
   if (l.poly.length < 60 && span > 1500 && l.kind !== 'land') flag('lot with a stray far corner', c);
 }
+
+// the zone rules (Phase 4, zones.ts): the generator's last pass removes what breaks them, so this should be empty
+const zoneAt = zoneMap(data);
+for (const p of data.props) if (!allowed(p, zoneAt)) flag(`${propKey(p)} outside its zones`, [p.x, p.y]);
 
 function area(P: Vec[]) {
   let s = 0;

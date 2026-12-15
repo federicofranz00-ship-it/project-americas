@@ -6,6 +6,7 @@ import type { Net } from './streets';
 import { WORLD, districtAt, naturalShore, type Zone } from './geo';
 import { footprint, type Footprint } from './shapes';
 import { angWorld, frameFor, toWorld, type LotTemplate, type TemplateKind } from './templates';
+import { KERB, WALK_MIN, furnitureWidth } from './zones';
 
 /** Building types that are sometimes a whole painted lot instead: the template kind and the chance. */
 const TPL_BY_TYPE: Partial<Record<BuildingType, [TemplateKind, number]>> = {
@@ -1394,13 +1395,6 @@ export function populate(data: MapData, net: Net, seed: number, areas: Areas, op
         prop('palm', q);
       }
     }
-    const z = zoneAt(L.line.at(L.line.length / 2).p);
-    if (r.sidewalk >= 3 && (z === 'downtown' || z === 'financial' || z === 'deco' || z === 'midtown' || z === 'havana'))
-      for (let s = 20; s < L.line.length - 20; s += 50 + rand() * 40) {
-        const { p, t } = L.line.at(s);
-        const side = rand() < 0.5 ? 1 : -1;
-        prop(rand() < 0.5 ? 'bench' : 'bin', add(p, mul(right(t), side * (L.half - 0.9))), Math.atan2(t[1], t[0]));
-      }
   }
   // mangroves round the wetland pools, west of the town
   for (const l of data.lots) {
@@ -1736,7 +1730,8 @@ export function populate(data: MapData, net: Net, seed: number, areas: Areas, op
         // a tree island: live oaks and cabbage palms
         for (let k = 0; k < Math.min(14, 2 + A / 140); k++) {
           const q = inPoly(l.poly);
-          if (q) prop(rand() < 0.35 ? 'palm' : 'tree', q, rand() * 6);
+          // (a road across the marsh runs straight over some islands)
+          if (q && !onOtherRoad(q, null, 1)) prop(rand() < 0.35 ? 'palm' : 'tree', q, rand() * 6);
         }
       } else if (l.surface === 'pasture') {
         for (let k = 0; k < Math.min(6, Math.ceil(A / 30000)); k++) {
@@ -2299,7 +2294,9 @@ export function populate(data: MapData, net: Net, seed: number, areas: Areas, op
     const doorUs = b.entrances.filter((en) => en.kind !== 'garage').map((en) => dot2(sub(add(b.poly[en.edge], mul(sub(b.poly[(en.edge + 1) % b.poly.length], b.poly[en.edge]), en.t)), at(0, 0)), fr.t));
     const clearOfDoors = (u: number, m: number) => doorUs.every((du) => Math.abs(u - du) > m);
     // shops and bars: tables out on the sidewalk, bins behind
-    if ((t === 'restaurant' || t === 'bar' || (t === 'hotel' && z === 'deco')) && CAFE.has(z) && L.r.sidewalk >= 3) {
+    // (the walk stays clear: the tables need the forecourt, or a frontage strip behind the walk)
+    const front = Math.max(0, L.r.sidewalk - KERB - furnitureWidth(L.r.sidewalk) - WALK_MIN);
+    if ((t === 'restaurant' || t === 'bar' || (t === 'hotel' && z === 'deco')) && CAFE.has(z) && L.r.sidewalk >= 3 && set + front >= 2.1) {
       for (let u = 1.6; u < w - 1.3; u += 2.9) if (rand() < 0.85 && clearOfDoors(u, 2.6)) D('cafe_set', u, -set - 1.45, ang, 1.3, { walk: true });
       // festoon lights zigzagging over the tables at night spots
       if ((t === 'bar' || z === 'deco' || z === 'havana' || rand() < 0.35) && w > 7) {
@@ -2439,12 +2436,19 @@ export function populate(data: MapData, net: Net, seed: number, areas: Areas, op
       return false;
     };
     const claim = (p: Vec, r: number) => used.add({ p, r }, p[0] - r, p[1] - r, p[0] + r, p[1] + r);
+    // (walk-on dressing skips the lot test, but never stands in a building: a neighbour's, built close)
+    const bld = new Hash<Vec[]>(32);
+    for (const b of buildings) {
+      const bb = bboxOf(b.poly);
+      bld.add(b.poly, bb.x0, bb.y0, bb.x1, bb.y1);
+    }
+    const inBuilding = (q: Vec, r: number) => ([[0, 0], [r, 0], [-r, 0], [0, r], [0, -r]] as Vec[]).some(([dx, dy]) => [...bld.query(q[0] + dx, q[1] + dy, q[0] + dx, q[1] + dy)].some((P) => pointInPoly([q[0] + dx, q[1] + dy], P)));
     for (const d of dress) {
       if (clash(d.p, d.r)) continue;
       if (d.water) {
         if (!wet(d.p)) continue;
       } else if (d.walk) {
-        if (wet(d.p)) continue;
+        if (wet(d.p) || inBuilding(d.p, d.r * 0.8)) continue;
       } else if (blocked(rectPoly(d.p, d.r * 1.6, d.r * 1.6), 0.15)) continue;
       claim(d.p, d.r);
       prop(d.type, d.p, d.rot, d.extra);
@@ -2492,22 +2496,83 @@ export function populate(data: MapData, net: Net, seed: number, areas: Areas, op
         last = cur;
       }
     }
-    // street trees in the sidewalks of the town quarters
+    // the street furniture (Phase 4 street zones): each sidewalk is a kerb strip (0.5 m), a furniture
+    // strip, the walk (always clear) and, where wide enough, a frontage strip by the buildings. Lamps,
+    // hydrants, street trees, benches, bins and news boxes stand in one line down the middle of the
+    // furniture strip, on a rhythm per street; corners, curb cuts and anything already there leave a
+    // gap and the rhythm carries on past it.
+    const aprons = new Hash<Vec[]>(32);
+    for (const l of lots)
+      if (l.kind === 'apron') {
+        const b = bboxOf(l.poly);
+        aprons.add(l.poly, b.x0, b.y0, b.x1, b.y1);
+      }
+    const nearApron = (q: Vec, m: number) => [...aprons.query(q[0] - m, q[1] - m, q[0] + m, q[1] + m)].some((P) => pointInPoly(q, P) || P.some((a, i) => segDist(q, a, P[(i + 1) % P.length]) < m));
     for (const L of lines) {
-      if (L.up || L.r.kind === 'highway' || L.r.kind === 'alley' || L.r.sidewalk < 3.4) continue;
-      const z = zoneAt(L.line.at(L.line.length / 2).p);
-      if (!URBAN.has(z) && z !== 'resort' && z !== 'condo') continue;
-      const kerb = L.half - L.r.sidewalk + 0.95;
-      for (const sd of [1, -1])
-        for (let s = 18; s < L.line.length - 18; s += 15 + rand() * 6) {
-          const { p, t: tt } = L.line.at(s);
-          const q = add(p, mul(right(tt), sd * kerb));
-          if (onOtherRoad(q, L, 1.5) || clash(q, 0.9) || wet(q)) continue;
-          claim(q, 0.9);
-          const pal = z === 'deco' || z === 'resort' || z === 'condo' || rand() < 0.35;
-          if (!pal && rand() < 0.3) prop('extra', q, rand() * 6, { sp: 'tree_grate' });
-          else prop(pal ? 'palm' : 'tree', q);
+      if (L.up || L.r.kind === 'highway' || L.r.kind === 'alley' || L.r.sidewalk < 1.8) continue;
+      const sw = L.r.sidewalk, len = L.line.length;
+      if (len < 24) continue;
+      const z = zoneAt(L.line.at(len / 2).p);
+      const v = L.half - sw + 0.5 + furnitureWidth(sw) / 2;
+      const leafy = sw >= 3 && (URBAN.has(z) || z === 'resort' || z === 'condo');
+      const town = URBAN.has(z);
+      const ang = (t: Vec) => Math.atan2(t[1], t[0]);
+      /** The spot at s on side sd, or null where it falls on a corner, a curb cut, water or something already there. */
+      const spot = (s: number, sd: 1 | -1, r: number): { q: Vec; t: Vec } | null => {
+        if (s < 4 || s > len - 4) return null;
+        const { p, t } = L.line.at(s);
+        const q = add(p, mul(right(t), sd * v));
+        if (wet(q) || onOtherRoad(q, L, 3) || nearApron(q, 1 + r) || clash(q, r)) return null;
+        return { q, t };
+      };
+      const lamp = (s: number, sd: 1 | -1) => {
+        const o = spot(s, sd, 0.4);
+        if (!o) return;
+        claim(o.q, 0.4);
+        // (the arm reaches out over the road)
+        const arm = mul(right(o.t), -sd);
+        prop('streetlight', o.q, Math.atan2(arm[1], arm[0]), { sp: 'street' });
+      };
+      const small = (s: number, sd: 1 | -1, type: Prop['type'], r: number, extra: Partial<Prop> = {}) => {
+        const o = spot(s, sd, r);
+        if (!o) return;
+        claim(o.q, r);
+        prop(type, o.q, ang(o.t), extra);
+      };
+      if (leafy) {
+        // trees every 9–12 m, every third slot a lamp (the two sides out of step); between the
+        // slots now and then a hydrant, and in the town quarters a bench, a bin or a news box
+        const gap = 9 + rand() * 3;
+        const pal = z === 'deco' || z === 'resort' || z === 'condo';
+        for (const sd of [1, -1] as const) {
+          const phase = sd === 1 ? 0 : 1;
+          for (let k = 0, s = 5 + rand() * gap; s < len - 5; k++, s += gap) {
+            if (k % 3 === phase) lamp(s, sd);
+            else {
+              const o = spot(s, sd, 0.9);
+              if (o) {
+                claim(o.q, 0.9);
+                const palm = pal || rand() < 0.35;
+                if (!palm && rand() < 0.3) prop('extra', o.q, rand() * 6, { sp: 'tree_grate' });
+                else prop(palm ? 'palm' : 'tree', o.q);
+              }
+            }
+            const m = s + gap / 2, x = rand();
+            if (x < 0.07) small(m, sd, 'hydrant', 0.35);
+            else if (town && x < 0.13) small(m, sd, 'bench', 0.9);
+            else if (town && x < 0.19) small(m, sd, 'bin', 0.4);
+            else if (town && x < 0.22) small(m, sd, 'extra', 0.4, { sp: 'newsbox' });
+          }
         }
+      } else {
+        // lamps alone, every 26–34 m, side to side; a hydrant across from one now and then
+        let sd: 1 | -1 = rand() < 0.5 ? 1 : -1;
+        for (let s = 9; s < len - 9; s += 26 + rand() * 8) {
+          lamp(s, sd);
+          if (rand() < 0.18) small(s + 4, sd === 1 ? -1 : 1, 'hydrant', 0.35);
+          sd = sd === 1 ? -1 : 1;
+        }
+      }
     }
   }
 
@@ -2851,7 +2916,8 @@ export function populate(data: MapData, net: Net, seed: number, areas: Areas, op
       for (const sg of segs.query(q[0] - 1, q[1] - 1, q[0] + 1, q[1] + 1)) {
         const Lx = sg.L as L | undefined;
         if (!Lx) return true;
-        if (segDist(q, sg.a, sg.b) < Lx.half - Lx.r.sidewalk + 0.7) return true;
+        // (the sidewalk too: its walk stays clear)
+        if (segDist(q, sg.a, sg.b) < Lx.half + 0.7) return true;
       }
       return false;
     };
@@ -2879,18 +2945,6 @@ export function populate(data: MapData, net: Net, seed: number, areas: Areas, op
           const q = add(add(door, mul(n, 2.4)), mul(t, k * 2.2));
           if (!onRoadway(q) && !blocked(rectPoly(q, 1.6, 1.6), 0.1, false)) prop('cafe_set', q, ang);
         }
-    }
-    // newspaper boxes by the kerb downtown
-    for (const Lx of lines) {
-      if (Lx.up || Lx.r.kind === 'highway' || Lx.r.kind === 'alley' || Lx.r.sidewalk < 3) continue;
-      const z = zoneAt(Lx.line.at(Lx.line.length / 2).p);
-      if (!URBAN.has(z)) continue;
-      for (let s = 25 + rand() * 40; s < Lx.line.length - 20; s += 110 + rand() * 80) {
-        const { p, t } = Lx.line.at(s);
-        const side = rand() < 0.5 ? 1 : -1;
-        const q = add(p, mul(right(t), side * (Lx.half - Lx.r.sidewalk + 0.6)));
-        if (!wet(q) && !onOtherRoad(q, Lx, 0.5)) prop('extra', q, Math.atan2(t[1], t[0]), { sp: 'newsbox' });
-      }
     }
   }
 
@@ -3129,7 +3183,7 @@ export function populate(data: MapData, net: Net, seed: number, areas: Areas, op
     const n = Math.round(Math.abs(polyArea(poly)) * 0.0028);
     for (let i = 0; i < n * 3 && i < 4000; i++) {
       const q: Vec = [b.x0 + rand() * (b.x1 - b.x0), b.y0 + rand() * (b.y1 - b.y0)];
-      if (!pointInPoly(q, poly) || wet(q) || nearPath(q) || !pointInPoly(inset(q, -3), poly)) continue;
+      if (!pointInPoly(q, poly) || wet(q) || nearPath(q) || onOtherRoad(q, null, 1) || !pointInPoly(inset(q, -3), poly)) continue;
       const k = rand();
       prop(k < 0.45 ? 'tree' : k < 0.75 ? 'palm' : 'bush', q);
     }
@@ -3197,33 +3251,10 @@ export function populate(data: MapData, net: Net, seed: number, areas: Areas, op
    * water (a pool, a lake, the sea), no fence or hedge runs through water, no moored boat lies
    * across a road or a bridge.
    */
+  /** Walls: cut out the pieces that stand in water. (Props standing where they may not are the zone pass's, zones.ts.) */
   function tidy(): void {
     // (built now: the pools, docks and piers added since the start count)
     const wetNow = waterTest(data);
-    const YARD = new Set(['playset', 'sandbox', 'hot_tub', 'fire_pit', 'hammock', 'raised_beds', 'birdbath', 'koi_pond', 'outdoor_kitchen', 'golf_cart', 'volleyball', 'outdoor_sofa', 'pergola', 'shade_sail', 'cabana']);
-    const reach = (p: Prop): number => {
-      if (p.type === 'trampoline') return 1.8;
-      if (p.type === 'shed') return 1.2;
-      if (p.type === 'extra' && p.sp && YARD.has(p.sp)) return p.sp === 'volleyball' ? 5 : p.sp === 'playset' ? 2.8 : 1;
-      if (p.type === 'tree' || p.type === 'palm' || p.type === 'bush') return 0;
-      return -1;
-    };
-    const BOAT: Record<string, number> = { speedboat: 3.6, jetski: 1.6, fishing: 6, yacht: 9 };
-    const keep: Prop[] = [];
-    for (const p of props) {
-      const r = reach(p);
-      if (r >= 0 && (wetNow([p.x, p.y]) || (r > 0 && ([[r, 0], [-r, 0], [0, r], [0, -r]] as Vec[]).some(([dx, dy]) => wetNow([p.x + dx * 0.85, p.y + dy * 0.85]))))) continue;
-      const hull = p.type === 'boat' ? BOAT[p.variant ?? 'speedboat'] : undefined;
-      if (hull) {
-        const R = hull * 0.5 + 16;
-        let onRoad = false;
-        for (const sg of segs.query(p.x - R, p.y - R, p.x + R, p.y + R)) if (segDist([p.x, p.y], sg.a, sg.b) < sg.clear + hull * 0.5) onRoad = true;
-        if (onRoad) continue;
-      }
-      keep.push(p);
-    }
-    props.length = 0;
-    for (const p of keep) props.push(p);
     // walls: cut out the pieces that stand in water
     const out: Wall[] = [];
     for (const w of walls) {
@@ -3275,7 +3306,8 @@ export function populate(data: MapData, net: Net, seed: number, areas: Areas, op
     addLot(poly, 'park', 'grass');
     const b = bboxOf(poly);
     const n = Math.round((b.x1 - b.x0) * (b.y1 - b.y0) * density);
-    const inside = (q: Vec) => pointInPoly(q, poly) && !wet(q) && !wet(add(q, [3, 0])) && !wet(add(q, [-3, 0])) && !wet(add(q, [0, 3])) && !wet(add(q, [0, -3]));
+    // (and off any road a park's outline runs over)
+    const inside = (q: Vec) => pointInPoly(q, poly) && !wet(q) && !wet(add(q, [3, 0])) && !wet(add(q, [-3, 0])) && !wet(add(q, [0, 3])) && !wet(add(q, [0, -3])) && !onOtherRoad(q, null, 1);
     for (let i = 0; i < n; i++) {
       const q: Vec = [b.x0 + 8 + rand() * (b.x1 - b.x0 - 16), b.y0 + 8 + rand() * (b.y1 - b.y0 - 16)];
       const k = rand();

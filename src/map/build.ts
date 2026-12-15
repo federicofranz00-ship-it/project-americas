@@ -18,7 +18,6 @@ import {
   norm,
   quadBezier,
   right,
-  rng,
   sub,
   wrapAngle,
   polyArea,
@@ -308,7 +307,6 @@ export function buildMap(data: MapData): MapGeometry {
   const elev = elevation(roads, nodes, lvl);
   const levels = new LevelIndex(elev);
   for (const ng of nodes.values()) junctionDecor(ng, decor);
-  for (const rg of roads.values()) streetDecor(rg, decor);
   // nothing generated stands under a deck (poles would draw over it)
   // nor on top of a placed prop (cafe tables, bike racks, street trees, power poles)
   const solid = new SegHash(16);
@@ -317,7 +315,7 @@ export function buildMap(data: MapData): MapGeometry {
   const clear = decor.filter((d) => !levels.covered([d.x, d.y], 1.5) && !onProp(d));
   decor.length = 0;
   decor.push(...clear);
-  const busStops = placeBusStops(roads, lanes, decor).filter((b) => !levels.covered(b.p, 3));
+  const busStops = placeBusStops(roads, lanes, decor, data.props).filter((b) => !levels.covered(b.p, 3));
   const shore = waterEdges(data, roads);
 
   return { data, shapes, roads, nodes, lanes, decor, busStops, elev, levels, shore };
@@ -988,24 +986,7 @@ function junctionDecor(ng: NodeGeom, decor: DecorProp[]): void {
   }
 }
 
-function streetDecor(rg: RoadGeom, decor: DecorProp[]): void {
-  const r = rg.road;
-  if (rg.sw < 1.8 || r.kind === 'alley') return;
-  const rand = rng(hashStr(r.id));
-  const s0 = rg.trimA + 9, s1 = rg.line.length - rg.trimB - 9;
-  let side = rand() < 0.5 ? 1 : -1;
-  for (let s = s0; s < s1; s += 26 + rand() * 8) {
-    const { p, t } = rg.line.at(s);
-    const w = side * (rg.hw + rg.sw - 0.55);
-    const q = add(p, mul(right(t), w));
-    decor.push({ id: `sl:${r.id}:${Math.round(s)}`, type: 'streetlight', x: q[0], y: q[1], rot: angleOf(mul(right(t), -side)) });
-    if (rand() < 0.18) {
-      const h = add(p, mul(right(t), -side * (rg.hw + 0.55)));
-      decor.push({ id: `hy:${r.id}:${Math.round(s)}`, type: 'hydrant', x: h[0], y: h[1] });
-    }
-    side = -side;
-  }
-}
+// (street lamps and hydrants: the generator's street furniture, blocks.ts)
 
 /** Bounding box of a shape, cached on the object. */
 export function shapeBox(s: Shape): { x0: number; y0: number; x1: number; y1: number } {
@@ -1014,20 +995,22 @@ export function shapeBox(s: Shape): { x0: number; y0: number; x1: number; y1: nu
 }
 
 /** Bus stops on the outer lane of longer streets (deterministic per road), shelters on the sidewalk. */
-function placeBusStops(roads: Map<string, RoadGeom>, graph: LaneGraph, decor: DecorProp[]): BusStop[] {
+function placeBusStops(roads: Map<string, RoadGeom>, graph: LaneGraph, decor: DecorProp[], props: Prop[]): BusStop[] {
   const out: BusStop[] = [];
   // street lights and hydrants by 8 m cell, to keep stops clear of them
   const posts = new Map<number, Vec[]>();
   const cell = (x: number, y: number) => (Math.floor(x / 8) + 4096) * 8192 + Math.floor(y / 8) + 4096;
-  for (const d of decor)
-    if (d.type === 'streetlight' || d.type === 'hydrant') {
+  // (and the street furniture: lamps, hydrants, trees, benches, bins in the furniture strip)
+  const POSTS = new Set<Prop['type']>(['streetlight', 'hydrant', 'tree', 'palm', 'bench', 'bin', 'extra']);
+  for (const d of [...decor, ...props.filter((p) => POSTS.has(p.type) && (p.type !== 'extra' || p.sp === 'newsbox' || p.sp === 'tree_grate'))])
+    if (d.type !== 'traffic_light' && d.type !== 'stop_sign' && d.type !== 'bus_stop') {
       const k = cell(d.x, d.y);
       const l = posts.get(k);
       if (l) l.push([d.x, d.y]);
       else posts.set(k, [[d.x, d.y]]);
     }
   const nearPost = (q: Vec) => {
-    for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const p of posts.get(cell(q[0] + i * 8, q[1] + j * 8)) ?? []) if (dist(p, q) < 3) return true;
+    for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const p of posts.get(cell(q[0] + i * 8, q[1] + j * 8)) ?? []) if (dist(p, q) < 2.2) return true;
     return false;
   };
   for (const lane of graph.lanes.values()) {
@@ -1035,12 +1018,20 @@ function placeBusStops(roads: Map<string, RoadGeom>, graph: LaneGraph, decor: De
     const rg = roads.get(lane.road);
     if (!rg || rg.sw < 2.5 || rg.road.kind === 'alley' || rg.road.kind === 'highway') continue;
     if ((hashStr(lane.id + 'bus') % 100) / 100 > 0.2) continue;
-    const s = lane.line.length * 0.55;
-    const { p, t } = lane.line.at(s);
+    // the middle of the lane's run, or a little either side where the furniture leaves a gap
     const side = rg.road.laneWidth / 2 + Math.min(rg.sw * 0.55, 2.2);
-    const q = add(p, mul(right(t), side));
-    // keep clear of street lights and hydrants
-    if (nearPost(q)) continue;
+    let s = 0, p: Vec = [0, 0], t: Vec = [1, 0], q: Vec = [0, 0], found = false;
+    for (const k of [0.55, 0.5, 0.6, 0.45, 0.65, 0.4, 0.7]) {
+      s = lane.line.length * k;
+      ({ p, t } = lane.line.at(s));
+      q = add(p, mul(right(t), side));
+      // (the shelter is ~4 m long)
+      if (!nearPost(q) && !nearPost(add(q, mul(t, 1.6))) && !nearPost(add(q, mul(t, -1.6)))) {
+        found = true;
+        break;
+      }
+    }
+    if (!found) continue;
     const id = `bus:${lane.id}`;
     decor.push({ id, type: 'bus_stop', x: q[0] - t[0] * 1.5, y: q[1] - t[1] * 1.5, rot: angleOf(t) });
     out.push({ id, lane: lane.id, s, p: q });

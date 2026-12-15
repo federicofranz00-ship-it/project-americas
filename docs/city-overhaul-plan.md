@@ -760,3 +760,26 @@ The mall entrance is left out: the mall already has its own roof and car park.
 **Checks:** nothing overlaps, every building has an interior, roads are at the baseline, and the template check passes.
 
 That completes the templates planned in section 3.4.
+
+### 2026-12-15: Phase 4 done (zones and one final check)
+
+**Street zones.** Every sidewalk is now a kerb strip (0.5 m), a furniture strip (0.8–1.5 m by sidewalk width), the walk (kept clear), and a frontage strip by the buildings where the sidewalk leaves at least 1.6 m of walk. The strip widths are in `src/map/gen/city/zones.ts`.
+- **One furniture pass** (`placeDressing` in blocks.ts) puts lamps, hydrants, street trees, tree grates, benches, bins and news boxes in one line down the furniture strip, on a rhythm per street.
+  - **Town quarters:** a tree every 9–12 m, with every third slot a lamp, the two sides out of step.
+  - **Elsewhere:** lamps every 26–34 m from side to side, with a hydrant now and then.
+  - **Gaps:** corners, curb cuts and anything already standing there leave a gap, and the rhythm carries on past it.
+- **Lamps at the kerb.** Street lamps used to stand at the back of the sidewalk and came from the map builder. They are now generator props at the kerb, with the arm over the road. The night lights follow the arm head.
+- **Retired:** the builder's lamp-and-hydrant pass, the old random benches and bins at the back of the sidewalk, and the old news boxes.
+- **Bus stops** look for a gap in the furniture near the middle of the lane: 609 now, against 559 before.
+- **Café tables** go only on a forecourt or a frontage strip, so the walk stays clear. Most sidewalks are 3–4 m wide and have no frontage, so there are 1,560 café sets, down from about 3,600. Most of the lost ones lined the deco and resort sidewalks.
+
+**Final pass.** `zones.ts` has a rule per prop kind: the zones it may stand in, and how far its footprint reaches. `zonePass()` runs last in `generateCity` and removes any prop that breaks its rule. `gen-map` prints what was removed, and with `--zones` where. The check-overlaps tool flags anything left over, which should be nothing.
+- **Replaced:** the props half of `tidy()` (yard things on pools, boats near roads) and the boat-lift-under-pier fix. `tidy()` now only cuts walls standing in water.
+- **Upstream fixes the first report pointed to:**
+  - Park and city-park planting and the marsh tree islands now keep off roads. 990 palms and trees had stood on roads crossing parks and the marsh.
+  - Walk-on dressing never stands in a building. Loungers, dining terraces, dumpster enclosures, play sets, dog runs and barbecue pavilions had been landing under neighbouring buildings.
+- **What the pass still removes**, about 1,000 props per build: trees in water, pool furniture in a neighbour's pool, café tables pushed onto the walk, and a few boats under bridges.
+
+**Checks:** nothing overlaps, every building has an interior, roads are at the baseline, the template check passes, and tsc is clean. The street close-ups before and after are in `docs/review/overhaul/phase4_before` and `phase4` (spots `zone_*`).
+
+**Not done:** "most of finishHomes" from step 4.4 stays. It plants bare lawns and hedges yards, which adds things rather than fixing them, so it isn't patchwork.
