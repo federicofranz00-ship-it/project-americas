@@ -1,4 +1,4 @@
-import { Application, Container } from 'pixi.js';
+import { PixiWorld } from '../render/pixi/world';
 import { inventory } from '../inventory/inventory';
 import { Crime } from '../crime/crime';
 import { Economy } from '../economy/economy';
@@ -35,26 +35,18 @@ import { respawn } from './respawn';
 import { teleport } from './teleport';
 import { Walker } from './nav';
 import { Levels } from './levels';
-import { Lighting } from './lighting';
-import { Ambient } from './ambient';
 import { WEAPON_ORDER, WEAPONS } from '../combat/weapons';
 
 /** Owns every engine service and runs the systems in order. */
 export class Game {
-  readonly app = new Application();
   readonly ecs = new ECS<Components>();
   readonly physics = new Physics();
   readonly camera = new Camera();
   input!: Input;
   loop!: GameLoop;
 
-  /** Meter-scaled world. Children are positioned in meters. */
-  readonly worldLayer = new Container();
-  readonly groundLayer = new Container();
-  readonly objectLayer = new Container();
-  readonly debugLayer = new Container();
-  /** Screen-space layer (pixels) for in-canvas HUD such as the minimap later. */
-  readonly screenLayer = new Container();
+  /** The renderer (src/render/api.ts). Gameplay code draws only through this. */
+  readonly gfx = new PixiWorld();
 
   map?: MapWorld;
   minimap?: Minimap;
@@ -62,8 +54,6 @@ export class Game {
   vehicles?: VehicleManager;
   traffic?: Traffic;
   ships?: Ships;
-  lighting?: Lighting;
-  ambient?: Ambient;
   peds?: Peds;
   combat?: Combat;
   police?: Police;
@@ -86,33 +76,18 @@ export class Game {
   private statsTimer = 0;
 
   async init(mount: HTMLElement): Promise<void> {
-    await this.app.init({
-      resizeTo: window,
-      background: '#15171c',
-      antialias: true,
-      autoDensity: true,
-      resolution: Math.min(window.devicePixelRatio || 1, 2),
-      preference: 'webgl',
-    });
-    mount.appendChild(this.app.canvas);
-    this.app.ticker.stop(); // our GameLoop drives rendering
-
-    this.input = new Input(this.app.canvas);
-    this.objectLayer.sortableChildren = true;
-    this.worldLayer.addChild(this.groundLayer, this.objectLayer, this.debugLayer);
-    this.app.stage.addChild(this.worldLayer, this.screenLayer);
-
-    this.debugDraw = new PhysicsDebugDraw(this.physics);
-    this.debugLayer.addChild(this.debugDraw.g);
+    await this.gfx.init(mount);
+    this.input = new Input(this.gfx.canvas);
+    this.debugDraw = new PhysicsDebugDraw(this.physics, this.gfx.pen('debug'));
 
     // Free physics bodies and views when components are removed.
     this.ecs.onRemove = (_e, key, value) => {
       if (key === 'body') this.physics.remove(value as Components['body']);
       if (key === 'view') (value as Components['view']).destroy({ children: true });
-      if (key === 'vehicle') (value as Components['vehicle']).view.beams.destroy({ children: true });
+      if (key === 'vehicle') (value as Components['vehicle']).view.destroy();
     };
 
-    const onResize = () => this.camera.resize(this.app.screen.width, this.app.screen.height);
+    const onResize = () => this.camera.resize(this.gfx.screen.width, this.gfx.screen.height);
     window.addEventListener('resize', onResize);
     onResize();
 
@@ -135,8 +110,7 @@ export class Game {
     this.combat = new Combat(this);
     this.combat.onPlayerDeath = () => respawn(this, 'hospital');
     this.peds = new Peds(this);
-    this.lighting = new Lighting(this);
-    this.ambient = new Ambient(this);
+    this.gfx.attach(this);
     this.police = new Police(this);
     this.minimap = new Minimap(mount, this.map.geo, this.traffic.graph);
     this.minimap.onTeleport = (p) => teleport(this, p);
@@ -213,7 +187,6 @@ export class Game {
       this.peds?.update(dt);
       this.vehicles?.update(dt);
       this.ships?.update(dt);
-      this.ambient?.update(dt, [this.camera.x, this.camera.y]);
       this.crime?.update(dt);
       this.economy?.update(dt);
     }
@@ -223,11 +196,11 @@ export class Game {
     renderSyncSystem(this, this.paused ? 1 : alpha);
     cameraSystem(this, dt, this.paused ? 1 : alpha);
     this.map?.update(this);
-    this.lighting?.update(this.paused ? 0 : dt);
+    this.gfx.frame(this.paused ? 0 : dt);
     this.minimap?.update(this, dt);
     if (this.debug) this.debugDraw.draw(this.camera.scale, this.camera.viewRect());
 
-    this.app.renderer.render(this.app.stage);
+    this.gfx.render();
     this.publishStats(rawDt);
     this.input.endFrame();
   }
@@ -253,7 +226,7 @@ export class Game {
         moveState: c?.moveState ?? '-',
         zoom: this.camera.zoom,
         device: this.input.padConnected ? `${this.input.lastDevice} (pad connected)` : this.input.lastDevice,
-        renderer: this.app.renderer.name,
+        renderer: this.gfx.app.renderer.name,
         map: this.map ? `${this.map.renderer.stats.chunks} chunks, ${this.map.renderer.stats.objects} objects, ${this.interiors?.liveCount ?? 0} interiors, ${this.vehicles?.count ?? 0} cars (${this.traffic?.agents.size ?? 0} traffic), ${this.peds?.count ?? 0} people (${this.peds?.life.count ?? 0} inside), ${this.vehicles?.effects.count ?? 0} particles` : '-',
       },
     });

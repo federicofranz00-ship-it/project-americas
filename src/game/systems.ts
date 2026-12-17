@@ -125,7 +125,7 @@ export function cameraSystem(game: Game, dt: number, alpha: number): void {
     }
     camera.follow(dt, x, y, v.x, v.y, ax, ay);
   }
-  camera.apply(game.worldLayer);
+  camera.apply(game.gfx);
 }
 
 /**

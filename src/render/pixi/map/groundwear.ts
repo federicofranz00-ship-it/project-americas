@@ -1,8 +1,8 @@
 import { Matrix, type Texture } from 'pixi.js';
-import type { MapGeometry, Shape } from './build';
-import { shapeBox } from './build';
-import { clipRect, pointInPoly } from './geom';
-import type { Vec } from './types';
+import type { MapGeometry, Shape } from '../../../map/build';
+import { shapeBox } from '../../../map/build';
+import { clipRect, pointInPoly } from '../../../map/geom';
+import type { Vec } from '../../../map/types';
 
 /**
  * Ground wear (city overhaul Phase 5): painted stains, cracks, patches and worn spots (cut from

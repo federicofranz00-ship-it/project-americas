@@ -1,4 +1,4 @@
-import { Graphics, type Container } from 'pixi.js';
+import type { Drawable, Pen } from '../render/api';
 import type { Game } from '../game/Game';
 import type { Building, Vec } from '../map/types';
 import { bbox, dist, pointInPoly } from '../map/geom';
@@ -46,10 +46,10 @@ export class InteriorManager {
   /** The instance still drawn while fading out after leaving. */
   private shown: InteriorInstance | null = null;
   private k = 0;
-  private dim = new Graphics();
+  private dim: Pen;
   private faded: string | null = null;
   private flash = 0;
-  private flashG = new Graphics();
+  private flashG: Pen;
   private lastLocation = '';
 
   constructor(private game: Game) {
@@ -67,15 +67,15 @@ export class InteriorManager {
         }
     }
     const { x0, y0, x1, y1 } = data.bounds;
+    this.dim = game.gfx.pen('object');
     this.dim.rect(x0 - 200, y0 - 200, x1 - x0 + 400, y1 - y0 + 400).fill(0x05070c);
     this.dim.zIndex = 34;
     this.dim.alpha = 0;
     this.dim.visible = false;
-    game.objectLayer.addChild(this.dim);
+    this.flashG = game.gfx.pen('object');
     this.flashG.rect(x0 - 200, y0 - 200, x1 - x0 + 400, y1 - y0 + 400).fill(0x000000);
     this.flashG.zIndex = 60;
     this.flashG.visible = false;
-    game.objectLayer.addChild(this.flashG);
   }
 
   get liveCount(): number {
@@ -196,7 +196,7 @@ export class InteriorManager {
     // cars standing inside the building you are in (a garage) are drawn above its floor
     for (const e of game.ecs.query('vehicle', 'transform')) {
       const t = game.ecs.req(e, 'transform');
-      const root = game.ecs.req(e, 'vehicle').view.root.parent;
+      const root = game.ecs.get(e, 'view');
       if (!root) continue;
       const z = cur && pointInPoly([t.x, t.y], cur.b.poly) ? Z_INTERIOR_PLAYER - 1 : Z_VEHICLE;
       if (root.zIndex !== z) root.zIndex = z;
@@ -218,8 +218,7 @@ export class InteriorManager {
 
   private spawn(b: Building): void {
     const game = this.game;
-    const inst = new InteriorInstance(b, game.physics, game.map!.art, this.state(b.id), game.objectLayer, 0, false);
-    game.objectLayer.addChild(inst.view);
+    const inst = new InteriorInstance(b, game.physics, game.gfx.interior(b), this.state(b.id), 0, false);
     game.map!.setFootprint(b.id, false);
     this.live.set(b.id, inst);
   }
@@ -379,7 +378,7 @@ export class InteriorManager {
 }
 
 /** Fades a building view's roof. */
-function fadeRoof(v: Container, alpha: number): void {
+function fadeRoof(v: Drawable, alpha: number): void {
   v.alpha = alpha;
 }
 

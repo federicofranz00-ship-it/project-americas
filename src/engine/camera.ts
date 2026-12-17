@@ -1,4 +1,4 @@
-import type { Container } from 'pixi.js';
+import type { WorldRenderer } from '../render/api';
 import { PPM } from './units';
 
 /**
@@ -88,13 +88,12 @@ export class Camera {
     return PPM * this.zoom;
   }
 
-  apply(world: Container): void {
+  apply(gfx: WorldRenderer): void {
     const s = this.scale;
     const ru = this.rumble, rt = this.rumbleT;
     const sx = (this.shakeAmp > 0 ? Math.sin(this.shakeT * 53) * this.shakeAmp * 0.25 : 0) + ru * (Math.sin(rt * 37) + 0.5 * Math.sin(rt * 91));
     const sy = (this.shakeAmp > 0 ? Math.cos(this.shakeT * 47) * this.shakeAmp * 0.25 : 0) + ru * (Math.cos(rt * 41) + 0.5 * Math.sin(rt * 83));
-    world.scale.set(s);
-    world.position.set(this.viewW / 2 - (this.x + sx) * s, this.viewH / 2 - (this.y + sy) * s);
+    gfx.setView(this.x + sx, this.y + sy, s, this.viewW, this.viewH);
   }
 
   screenToWorld(px: number, py: number): { x: number; y: number } {

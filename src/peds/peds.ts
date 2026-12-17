@@ -1,10 +1,10 @@
-import { Container, Graphics } from 'pixi.js';
+import type { Node, Pen } from '../render/api';
 import type { Game } from '../game/Game';
 import type { Entity } from '../engine/ecs';
 import type { Vec, Building } from '../map/types';
 import { dist, hashStr, norm, pointInPoly, right, sub } from '../map/geom';
 import { CASUAL_LOOKS, seatNpc, spawnNpc, unseatNpc } from '../game/npc';
-import type { Pose } from '../game/rig';
+import type { Pose } from '../render/character';
 import { Z_CHARACTER } from '../game/player';
 import { spawnVehicle, toWorld } from '../vehicles/vehicle';
 import { inventory } from '../inventory/inventory';
@@ -120,7 +120,7 @@ export interface Ped {
   talk?: { step: number; taunts: number; done: boolean; log: { who: 'you' | 'them'; text: string }[] };
   /** What they were doing before stopping to talk. */
   chatPrev?: Act;
-  icon?: Graphics;
+  icon?: Pen;
   /** Carries a handgun and will shoot back. */
   gun?: WeaponId;
   fighter?: Fighter;
@@ -143,7 +143,7 @@ interface Site {
   kind: 'delivery' | 'garden' | 'roadwork' | 'busstop' | 'scene';
   p: Vec;
   peds: Set<Entity>;
-  props?: Container;
+  props?: Node;
   van?: Entity;
   done?: boolean;
 }
@@ -185,7 +185,7 @@ export class Peds {
   private dropT = 8;
   private sites = new Map<string, Site>();
   private doorGrid = new Map<string, Door[]>();
-  private icons = new Container();
+  private icons: Node;
   private playerHits = 0;
   private playerHitT = 0;
   private lastPhase = 'none';
@@ -201,8 +201,8 @@ export class Peds {
       if (!l) this.doorGrid.set(k, (l = []));
       l.push(d);
     }
+    this.icons = game.gfx.node('object');
     this.icons.zIndex = 80;
-    game.objectLayer.addChild(this.icons);
     this.life = new InteriorLife(game, this);
     this.focus = new Focus(game, this);
     game.traffic!.onBusStop = (stop, bus) => this.busArrived(stop.id, bus);
@@ -982,8 +982,7 @@ export class Peds {
     pd.callTotal = rnd(3, 5);
     pd.callAfter = false;
     if (!pd.icon) {
-      pd.icon = new Graphics();
-      this.icons.addChild(pd.icon);
+      pd.icon = this.game.gfx.pen(this.icons);
     }
   }
 
@@ -1992,7 +1991,9 @@ export class Peds {
     const t = norm(sub(b, a));
     const r = right(t);
     // cones and a barrier around a dug-up patch
-    const g = new Graphics();
+    const box = this.game.gfx.node('object');
+    box.zIndex = Z_CHARACTER - 1;
+    const g = this.game.gfx.pen(box);
     g.scale.set(0.01);
     const P = (x: number, y: number): [number, number] => [(nd.p[0] + t[0] * x + r[0] * y) * 100, (nd.p[1] + t[1] * x + r[1] * y) * 100];
     const patch = [P(-1.1, -0.7), P(1.1, -0.7), P(1.1, 0.7), P(-1.1, 0.7)].flat();
@@ -2007,10 +2008,6 @@ export class Peds {
     const [bx0, by0] = P(-1.4, 1.05), [bx1, by1] = P(1.4, 1.05);
     g.moveTo(bx0, by0).lineTo(bx1, by1).stroke({ color: 0xf2f2f2, width: 12 });
     g.moveTo(bx0, by0).lineTo(bx1, by1).stroke({ color: 0xd8262a, width: 12, alpha: 0.9 });
-    const box = new Container();
-    box.addChild(g);
-    box.zIndex = Z_CHARACTER - 1;
-    this.game.objectLayer.addChild(box);
     site.props = box;
     const digger = this.make(nd.p[0], nd.p[1], 'worker', 'worker', false);
     digger.site = id;

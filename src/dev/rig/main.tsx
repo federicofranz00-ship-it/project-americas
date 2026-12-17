@@ -1,11 +1,11 @@
 import { render } from 'preact';
 import { useEffect, useReducer, useRef, useState } from 'preact/hooks';
 import { Application, Container, Graphics } from 'pixi.js';
-import { MapArt } from '../../map/art';
+import { MapArt } from '../../render/pixi/map/art';
 import type { Vec } from '../../map/types';
-import { VehicleArt } from '../../vehicles/art';
+import { VehicleArt } from '../../render/pixi/vehicles/art';
 import { collisionShape, wheelPositions, type VehicleModel } from '../../vehicles/model';
-import { emptyRig, VehicleView, type RigState } from '../../vehicles/view';
+import { emptyRig, VehicleView, type RigState } from '../../render/pixi/vehicles/view';
 import '../editor/editor.css';
 import './rig.css';
 

@@ -1,4 +1,4 @@
-import { Graphics } from 'pixi.js';
+import type { Pen } from '../render/api';
 import type { Body } from 'planck';
 import { modal } from '../crime/minigames';
 import type { Game } from '../game/Game';
@@ -76,8 +76,8 @@ export class Combat {
   private deadT = 0;
   private respawning = false;
   private tracers: Tracer[] = [];
-  private tracerG = new Graphics();
-  private aimG = new Graphics();
+  private tracerG: Pen;
+  private aimG: Pen;
   private wheelOpen = false;
   private wheelSel = 0;
   private hudT = 0;
@@ -86,9 +86,10 @@ export class Combat {
 
   constructor(private game: Game) {
     // above interiors (their floors and the dimmed city sit at 34-38)
+    this.tracerG = game.gfx.pen('object');
+    this.aimG = game.gfx.pen('object');
     this.tracerG.zIndex = 44;
     this.aimG.zIndex = 45;
-    game.objectLayer.addChild(this.tracerG, this.aimG);
     inventory.onUse = (id) => this.useItem(id);
   }
 

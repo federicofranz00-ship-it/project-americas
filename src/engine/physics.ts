@@ -1,6 +1,6 @@
 import { World, Box, Chain, Circle, Polygon, type Body, type Fixture } from 'planck';
 import earcut from 'earcut';
-import { Graphics } from 'pixi.js';
+import type { Pen } from '../render/api';
 
 /** Collision categories (bit flags). Extend as systems are added. */
 export const CAT = {
@@ -211,9 +211,10 @@ function isConvex(p: [number, number][]): boolean {
 
 /** Draws every fixture as an outline. Lives inside the scaled world container (meters). */
 export class PhysicsDebugDraw {
-  readonly g = new Graphics();
-
-  constructor(private physics: Physics) {
+  constructor(
+    private physics: Physics,
+    readonly g: Pen,
+  ) {
     this.g.visible = false;
   }
 

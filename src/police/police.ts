@@ -1,4 +1,4 @@
-import { Container, Graphics, Sprite } from 'pixi.js';
+import type { HeliView, Pen } from '../render/api';
 import { Levels } from '../game/levels';
 import type { Body } from 'planck';
 import type { Game } from '../game/Game';
@@ -131,7 +131,7 @@ interface BSearch {
 interface Cordon {
   b: Building;
   posts: { p: Vec; face: number }[];
-  tape: Graphics;
+  tape: Pen;
   up: boolean;
   next: number;
 }
@@ -184,7 +184,7 @@ interface Roadblock {
   p: Vec;
   t: Vec;
   strip: [Vec, Vec];
-  view: Graphics;
+  view: Pen;
   units: Unit[];
   hit: boolean;
   age: number;
@@ -202,10 +202,7 @@ interface Heli {
   angle: number;
   light: Vec;
   leaving: boolean;
-  view: Container;
-  rotor: Graphics;
-  shadow: Container;
-  beam: Graphics;
+  view: HeliView;
   spin: number;
   /** Seconds on scene (it has to refuel eventually). */
   t: number;
@@ -1554,7 +1551,7 @@ export class Police {
 
   private startCordon(b: Building): void {
     const doors = this.doorsOf(b).slice(0, 4);
-    const tape = new Graphics();
+    const tape = this.game.gfx.pen('object');
     const posts = doors.map((d) => ({ p: [d.out[0] + d.n[0] * 2.2, d.out[1] + d.n[1] * 2.2] as Vec, face: Math.atan2(-d.n[1], -d.n[0]) }));
     for (const d of doors) {
       // yellow and black tape across the doorway, on two little posts
@@ -1571,7 +1568,6 @@ export class Police {
     }
     tape.zIndex = 30;
     tape.visible = false;
-    this.game.objectLayer.addChild(tape);
     this.cordon = { b, posts, tape, up: false, next: 0 };
   }
 
@@ -1760,7 +1756,7 @@ export class Police {
     const lo = Math.min(...offs) - 2, hi = Math.max(...offs) + 2;
     if (game.vehicles!.vehicleNear(p[0], p[1], 6).length) return null;
     const block: Roadblock = {
-      p, t, strip: [[0, 0], [0, 0]], view: new Graphics(), units: [], hit: false, age: 0, kind, spikes,
+      p, t, strip: [[0, 0], [0, 0]], view: game.gfx.pen('object'), units: [], hit: false, age: 0, kind, spikes,
       lanes: kind === 'perimeter' ? close.map((l) => l.id) : [],
     };
     // cars across the lanes, nose to tail at an angle
@@ -1795,7 +1791,6 @@ export class Police {
     for (let x = 0.15; x < len - 0.1; x += 0.3) gfx.poly([x, -0.16, x + 0.12, -0.36, x + 0.24, -0.16]).fill({ color: 0xa9adb3 }).poly([x, 0.16, x + 0.12, 0.36, x + 0.24, 0.16]).fill({ color: 0xa9adb3 });
     gfx.zIndex = 6;
     gfx.visible = spikes;
-    game.objectLayer.addChild(gfx);
     this.blocks.push(block);
     for (const id of block.lanes) game.traffic!.closed.add(id);
     const where = this.street(p) ? ` on ${this.street(p)}` : '';
@@ -1918,42 +1913,8 @@ export class Police {
     const game = this.game;
     const a = Math.random() * Math.PI * 2;
     const p: Vec = [tg.p[0] + Math.cos(a) * 170, tg.p[1] + Math.sin(a) * 170];
-    const view = new Container();
-    const tex = game.map?.art.sprite('veh_heli_body');
-    const shadow = new Container();
-    if (tex) {
-      const s = new Sprite(tex);
-      s.anchor.set(0.5);
-      s.scale.set(11.5 / tex.width);
-      view.addChild(s);
-      const sh = new Sprite(tex);
-      sh.anchor.set(0.5);
-      sh.scale.set(11.5 / tex.width);
-      sh.tint = 0x000000;
-      sh.alpha = 0.28;
-      shadow.addChild(sh);
-    } else {
-      const g = new Graphics().ellipse(1.5, 0, 3, 1.4).fill(0x1d2a44).rect(-5.5, -0.25, 6, 0.5).fill(0x1d2a44);
-      view.addChild(g);
-      shadow.addChild(new Graphics().ellipse(1.5, 0, 3, 1.4).fill({ color: 0, alpha: 0.28 }));
-    }
-    const rotor = new Graphics();
-    rotor.circle(0, 0, 5.4).fill({ color: 0x111111, alpha: 0.07 });
-    for (let i = 0; i < 4; i++) {
-      const g = new Graphics().roundRect(0, -0.14, 5.3, 0.28, 0.1).fill({ color: 0x15171b, alpha: 0.55 });
-      g.rotation = (i * Math.PI) / 2;
-      rotor.addChild(g);
-    }
-    rotor.position.set(0.9, 0);
-    view.addChild(rotor);
-    view.zIndex = 70;
-    shadow.zIndex = 7;
-    const beam = new Graphics();
-    beam.circle(0, 0, 10).fill({ color: 0xfff6d8, alpha: 0.12 }).circle(0, 0, 6.5).fill({ color: 0xfff6d8, alpha: 0.14 }).circle(0, 0, 3.5).fill({ color: 0xffffff, alpha: 0.12 });
-    beam.blendMode = 'add';
-    beam.zIndex = 27;
-    game.objectLayer.addChild(shadow, beam, view);
-    this.heli = { p, v: [0, 0], angle: a + Math.PI, light: tg.p, leaving: false, view, rotor, shadow, beam, spin: 0, t: 0, saw: false, callT: 4 };
+    const view = game.gfx.helicopter();
+    this.heli = { p, v: [0, 0], angle: a + Math.PI, light: tg.p, leaving: false, view, spin: 0, t: 0, saw: false, callT: 4 };
     this.say('Air 1', this.bs ? `Air 1 over the ${bldName(this.bs.b)}. Watching the roof and the exits.` : 'Air 1 on scene. Searchlight on.');
   }
 
@@ -2017,9 +1978,7 @@ export class Police {
   private removeHeli(): void {
     const h = this.heli;
     if (!h) return;
-    h.view.destroy({ children: true });
-    h.shadow.destroy({ children: true });
-    h.beam.destroy();
+    h.view.destroy();
     this.heli = null;
     this.game.vehicles?.audio.setRotor(null);
   }
@@ -2030,15 +1989,9 @@ export class Police {
     const h = this.heli;
     if (h) {
       h.spin += dt * 38;
-      h.view.position.set(h.p[0], h.p[1]);
-      h.view.rotation = h.angle;
-      h.rotor.rotation = h.spin;
-      h.shadow.position.set(h.p[0] + 7, h.p[1] + 10);
-      h.shadow.rotation = h.angle;
-      h.beam.position.set(h.light[0], h.light[1]);
       const hour = (this.game.peds?.clock.minutes ?? 720) / 60;
       const night = hour < 6.5 || hour > 19.5;
-      h.beam.alpha = night ? 1 : 0.55;
+      h.view.set(h.p[0], h.p[1], h.angle, h.spin, h.light, night ? 1 : 0.55);
       this.game.vehicles?.audio.setRotor({ x: h.p[0], y: h.p[1] });
     }
     this.offerRespray();

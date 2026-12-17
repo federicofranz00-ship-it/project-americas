@@ -1,8 +1,9 @@
 import { Container, Graphics, RenderTexture, Sprite, Texture } from 'pixi.js';
-import type { Game } from './Game';
-import type { Vec } from '../map/types';
-import { centroid, hashStr, polyArea } from '../map/geom';
-import { frame } from '../map/roofkit';
+import type { Game } from '../../game/Game';
+import type { PixiWorld } from './world';
+import type { Vec } from '../../map/types';
+import { centroid, hashStr, polyArea } from '../../map/geom';
+import { frame } from '../../map/roofkit';
 
 /**
  * Day, night and weather (world detail Session 7).
@@ -119,20 +120,23 @@ export class Lighting {
   private weatherT = 0;
   private nextChange = 0;
 
-  constructor(private game: Game) {
-    const { app } = game;
+  constructor(
+    private game: Game,
+    private world: PixiWorld,
+  ) {
+    const { app } = world;
     this.rt = RenderTexture.create({ width: app.screen.width, height: app.screen.height });
     this.overlay = new Sprite(this.rt);
     this.overlay.blendMode = 'multiply';
     this.overlay.visible = false;
     this.lightRoot.addChild(this.lightLayer);
     // between the world and the HUD
-    app.stage.addChildAt(this.overlay, app.stage.getChildIndex(game.worldLayer) + 1);
+    app.stage.addChildAt(this.overlay, app.stage.getChildIndex(world.worldLayer) + 1);
     app.stage.addChildAt(this.rainG, app.stage.getChildIndex(this.overlay) + 1);
     this.nextChange = 60 * (2 + Math.random() * 4);
     // puddles lie on the road, under the cars and the kerbside props
     this.puddleLayer.zIndex = 1;
-    game.objectLayer.addChild(this.puddleLayer);
+    world.objectLayer.addChild(this.puddleLayer);
     this.collect();
   }
 
@@ -241,7 +245,8 @@ export class Lighting {
   }
 
   update(dt: number): void {
-    const { app, camera } = this.game;
+    const { camera } = this.game;
+    const { app } = this.world;
     const h = this.hour;
     // the weather changes every few game hours (a game minute is a real second)
     this.weatherT += dt;
@@ -339,8 +344,8 @@ export class Lighting {
       }
       for (let i = used; i < this.pool.length; i++) this.pool[i].visible = false;
       for (let i = usedB; i < this.beams.length; i++) this.beams[i].visible = false;
-      this.lightLayer.scale.copyFrom(this.game.worldLayer.scale);
-      this.lightLayer.position.copyFrom(this.game.worldLayer.position);
+      this.lightLayer.scale.copyFrom(this.world.worldLayer.scale);
+      this.lightLayer.position.copyFrom(this.world.worldLayer.position);
       app.renderer.render({ container: this.lightRoot, target: this.rt, clear: true, clearColor: [((amb >> 16) & 255) / 255, ((amb >> 8) & 255) / 255, (amb & 255) / 255, 1] });
     }
     this.drawRain(dt, w, hh);
@@ -349,7 +354,7 @@ export class Lighting {
   private drawPuddles(): void {
     let used = 0;
     if (this.wet > 0.02) {
-      const tex = [1, 2, 3].map((i) => this.game.map?.art.sprite(`prop_puddle_${i}`));
+      const tex = [1, 2, 3].map((i) => this.world.art.sprite(`prop_puddle_${i}`));
       const r = this.game.camera.viewRect(10);
       for (let cx = Math.floor(r.x0 / CELL); cx <= Math.floor(r.x1 / CELL); cx++)
         for (let cy = Math.floor(r.y0 / CELL); cy <= Math.floor(r.y1 / CELL); cy++)

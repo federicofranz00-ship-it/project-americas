@@ -9,8 +9,7 @@ import type { Entity } from '../engine/ecs';
 import type { Vec } from '../map/types';
 import { Audio, type EngineSound } from '../engine/audio';
 import { uiStore } from '../ui/store';
-import { VehicleArt } from './art';
-import { Effects } from './effects';
+import type { Effects } from '../render/api';
 import type { VehicleModel } from './model';
 import { SurfaceMap } from './surface';
 import { spawnVehicle, toLocal, toWorld, type Vehicle } from './vehicle';
@@ -54,9 +53,8 @@ const SHIRT = [0x2a3a5a, 0x6a2a2a, 0x2a5a3a, 0xd8d8d8, 0x3a3a40, 0x8a6a3a, 0x4a4
 const KNOCK_SPEED = 3;
 
 export class VehicleManager {
-  readonly art: VehicleArt;
   readonly surface: SurfaceMap;
-  readonly effects = new Effects();
+  readonly effects: Effects;
   readonly audio = new Audio();
   readonly boarding: Boarding;
   private slots: Slot[] = [];
@@ -76,9 +74,8 @@ export class VehicleManager {
     private game: Game,
     readonly models: Map<string, VehicleModel>,
   ) {
-    this.art = new VehicleArt(game.map?.art);
+    this.effects = game.gfx.effects;
     this.surface = new SurfaceMap(game.map!.geo);
-    game.objectLayer.addChild(this.effects.layer, this.effects.ground);
     this.boarding = new Boarding(game, this);
     game.physics.world.on('post-solve', (c: Contact, imp: { normalImpulses: number[] }) => this.onContact(c, imp));
     // boats pass under bridges: they never touch the bridge railings, the cars or the people on it
@@ -478,7 +475,6 @@ export class VehicleManager {
       const v = ecs.req(e, 'vehicle');
       const b = ecs.req(e, 'body');
       const t = ecs.req(e, 'transform');
-      const view = ecs.req(e, 'view');
       const r = v.rig;
       const mine = this.boarding.vehicle === e && this.boarding.driving;
 
@@ -514,10 +510,6 @@ export class VehicleManager {
       r.burnt = v.burnt;
       this.showOccupants(e, v);
       v.view.update(r, dt);
-      if (!v.view.beams.destroyed) {
-        v.view.beams.position.copyFrom(view.position);
-        v.view.beams.rotation = view.rotation;
-      }
 
       // alarm: honks in bursts
       if (alarm) {

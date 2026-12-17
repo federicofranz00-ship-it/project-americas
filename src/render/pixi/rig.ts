@@ -1,6 +1,7 @@
 import { Container, Graphics, Sprite, type Texture } from 'pixi.js';
-import type { MapArt } from '../map/art';
-import { HUMAN_SCALE } from '../engine/units';
+import type { MapArt } from './map/art';
+import { HUMAN_SCALE } from '../../engine/units';
+import type { HoldStyle, Pose, Rig, RigInput } from '../character';
 
 /**
  * Layered character rig, animated procedurally. Parts are the `chr_<id>_parts__*` sprites
@@ -22,27 +23,7 @@ const FALLBACK: Record<PartName, [number, number, number]> = {
   foot_r: [31, 13, 0xf2f2f2],
 };
 
-export type Gait = 'idle' | 'walk' | 'run' | 'sprint';
-/** Activity poses (arms and props): on the phone, filming, carrying a box, working with the hands, jackhammering, waving, asleep, sitting. */
-export type Pose = 'phone' | 'film' | 'carry' | 'work' | 'dig' | 'wave' | 'sleep' | 'sit';
-
-export interface RigInput {
-  /** Ground speed, m/s. */
-  speed: number;
-  gait: Gait;
-  crouch: boolean;
-  handsUp: boolean;
-  /** Angular velocity of the facing (rad/s), for the turn-in-place shuffle. */
-  turnRate: number;
-  /** Pushing something (door): arms forward. */
-  pushing: boolean;
-  pose?: Pose;
-  /** 0..1: weapon raised (aiming). */
-  aim?: number;
-}
-
-/** How a held weapon is carried: one-handed (pistol, knife), two-handed gun, or a bat. */
-export type HoldStyle = 'pistol' | 'long' | 'knife' | 'bat';
+export type { Gait, Pose, RigInput, HoldStyle } from '../character';
 
 /** Held-weapon length in rig meters (the rig is drawn at HUMAN_SCALE). */
 const WEAPON_LEN: Record<string, number> = { pistol: 0.2, smg: 0.4, shotgun: 0.74, rifle: 0.78, knife: 0.2, bat: 0.78 };
@@ -68,7 +49,7 @@ interface Part {
 
 const smooth = (cur: number, goal: number, rate: number, dt: number) => cur + (goal - cur) * (1 - Math.exp(-rate * dt));
 
-export class CharacterRig {
+export class CharacterRig implements Rig {
   readonly view = new Container();
   private parts = {} as Record<PartName, Part>;
   private legs = new Graphics();

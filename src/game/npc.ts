@@ -1,10 +1,7 @@
-import { Container } from 'pixi.js';
 import type { Game } from './Game';
 import type { Entity } from '../engine/ecs';
 import { CAT } from '../engine/physics';
 import { makeHealth, makeTransform } from './components';
-import { CharacterRig } from './rig';
-import { Z_CHARACTER } from './player';
 import { CHAR_RADIUS, lerpAngle } from '../engine/units';
 
 /**
@@ -46,12 +43,8 @@ export function spawnNpc(game: Game, x: number, y: number, seed = Math.random(),
     category: CAT.CHARACTER,
     userData: { kind: 'npc' },
   });
-  const view = new Container();
   look ??= CASUAL_LOOKS[Math.floor(seed * 131) % CASUAL_LOOKS.length];
-  const rig = new CharacterRig(game.map?.art, look, pants ?? PANTS[Math.floor(seed * 97) % PANTS.length]);
-  view.addChild(rig.view);
-  view.zIndex = Z_CHARACTER;
-  game.objectLayer.addChild(view);
+  const { view, rig } = game.gfx.character(look, pants ?? PANTS[Math.floor(seed * 97) % PANTS.length]);
   const e = game.ecs.create();
   body.setUserData({ kind: 'npc', entity: e });
   game.ecs.add(e, 'transform', makeTransform(x, y));

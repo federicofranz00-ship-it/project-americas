@@ -159,6 +159,23 @@ goes behind one interface, so gameplay code never touches the renderer.
 
 **Done when:** the game is identical, and `grep pixi.js` hits only `src/render/pixi/` and the dev tools.
 
+**Done 2026-12-17.** What came out of it:
+- `src/render/api.ts` is the interface: `Pen` (flat shapes: markers, rings, aim lines, tracers,
+  tape, spike strips, debug), `Node` (movable groups), and factories on `WorldRenderer`:
+  `mapView`, `character` (with the `Rig` in `src/render/character.ts`), `vehicle` (`VehicleView`,
+  fed the `RigState` in `src/vehicles/rigstate.ts`), `effects`, `interior` (`InteriorView`),
+  `helicopter`, plus `prepare`, `attach`, `frame`, `setView`, `render`, `hasLook`.
+- `src/render/layers.ts` holds the draw-order constants.
+- `src/render/pixi/` is the 2D implementation: `world.ts` (the Pixi app and layers, formerly in
+  Game), the map renderer, character rig, car views and art, particles, interiors' drawn half,
+  lighting and weather, ambient planes and boats, the helicopter.
+- Interiors were split: `interior/instance.ts` keeps the plan, walls, doors and their physics;
+  `render/pixi/interior.ts` draws. Furniture colliders take their size from
+  `InteriorView.itemSize`, so the 3D renderer must report the size it draws.
+- Still to settle in phase 3: `Game.gfx` is typed as the Pixi world (pick the renderer by
+  `?r=3d`); Pixi lighting also switches traffic headlights on at dusk (move that into game
+  code); `src/dev/shots.ts` reaches into Pixi for screenshots.
+
 ## Phase 3: 3D engine core
 
 1. **Add `three` (free, MIT licence)** and build `src/render/three/` implementing the same

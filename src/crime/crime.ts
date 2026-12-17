@@ -1,4 +1,4 @@
-import { Graphics } from 'pixi.js';
+import type { Pen } from '../render/api';
 import type { Game } from '../game/Game';
 import type { Entity } from '../engine/ecs';
 import type { Building, Vec } from '../map/types';
@@ -111,9 +111,9 @@ export class Crime {
   private stores = new Map<string, Store>();
   private now = 0;
   readonly atms: Atm[] = [];
-  private atmView = new Graphics();
+  private atmView: Pen | null = null;
   private fence: { p: Vec; face: number; pd: Ped | null } | null = null;
-  private gfx = new Map<InteriorInstance, { g: Graphics; key: string }>();
+  private gfx = new Map<InteriorInstance, { g: Pen; key: string }>();
   private shop: { kind: ShopKind; at: Vec; tab: ShopTab; rev: number } | null = null;
   /** Someone uses an ATM (the economy opens the bank screen). */
   readonly atmUse: ((p: Vec) => void)[] = [];
@@ -585,8 +585,7 @@ export class Crime {
     this.ensure(st);
     let v = this.gfx.get(cur);
     if (!v) {
-      const g = new Graphics();
-      cur.view.addChild(g);
+      const g = this.game.gfx.pen(cur.view);
       v = { g, key: '' };
       this.gfx.set(cur, v);
     }
@@ -624,7 +623,7 @@ export class Crime {
   // --- ATMs and skimmers ------------------------------------------------------------------------
 
   private drawAtms(): void {
-    const g = this.atmView;
+    const g = (this.atmView ??= this.game.gfx.pen('object'));
     g.zIndex = 9;
     for (const a of this.atms) {
       const ang = Math.atan2(a.n[1], a.n[0]);
@@ -634,7 +633,6 @@ export class Crime {
       g.poly([...q(0.05, -0.22), ...q(0.17, -0.22), ...q(0.17, 0.08), ...q(0.05, 0.08)]).fill(0x3fa7d6);
       g.poly([...q(0.12, 0.16), ...q(0.19, 0.16), ...q(0.19, 0.26), ...q(0.12, 0.26)]).fill(0x1d1f23);
     }
-    this.game.objectLayer.addChild(g);
   }
 
   private atmNear(p: Vec, r = 1.4): Atm | null {

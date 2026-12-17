@@ -20,9 +20,9 @@ export function installShots(game: Game): void {
     const cam = game.camera;
     const minZoom = cam.minZoom;
     cam.minZoom = 0.02;
-    if (game.lighting) {
-      game.lighting.forceHour = 12;
-      game.lighting.setWeather('clear');
+    if (game.gfx.lighting) {
+      game.gfx.lighting.forceHour = 12;
+      game.gfx.lighting.setWeather('clear');
     }
     const saved: string[] = [];
     try {
@@ -30,19 +30,19 @@ export function installShots(game: Game): void {
         if (only && name !== only) continue;
         // pixels per metre at zoom 1 (the camera's scale is zoom times this)
         const ppm1 = cam.scale / cam.zoom;
-        const z = game.app.screen.width / (ppm1 * width);
+        const z = game.gfx.app.screen.width / (ppm1 * width);
         game.minimap!.onTeleport!([x, y]);
         cam.userZoom = cam.zoom = z;
         await sleep(6000);
         cam.userZoom = cam.zoom = z;
         await sleep(500);
-        game.screenLayer.visible = false;
+        game.gfx.screenLayer.visible = false;
         let blob: Blob | null = null;
         try {
-          const canvas = game.app.renderer.extract.canvas({ target: game.app.stage, frame: game.app.screen, resolution: 2 }) as HTMLCanvasElement;
+          const canvas = game.gfx.app.renderer.extract.canvas({ target: game.gfx.app.stage, frame: game.gfx.app.screen, resolution: 2 }) as HTMLCanvasElement;
           blob = await new Promise<Blob | null>((ok) => canvas.toBlob(ok, 'image/jpeg', 0.9));
         } finally {
-          game.screenLayer.visible = true;
+          game.gfx.screenLayer.visible = true;
         }
         if (!blob) throw new Error(`no picture for ${name}`);
         const res = await fetch(`/__shot?phase=${phase}&name=${name}`, { method: 'POST', body: blob });

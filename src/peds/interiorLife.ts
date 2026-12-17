@@ -5,7 +5,7 @@ import { hashStr, pointInPoly, rng } from '../map/geom';
 import type { InteriorInstance } from '../interior/instance';
 import { toWorld, type FloorPlan, type Item } from '../interior/plan';
 import { spec } from '../interior/furniture';
-import type { Pose } from '../game/rig';
+import type { Pose } from '../render/character';
 import type { Anchor, Ped, Peds } from './peds';
 
 /**

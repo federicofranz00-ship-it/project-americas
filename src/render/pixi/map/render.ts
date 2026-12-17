@@ -1,13 +1,13 @@
 import { Container, Graphics, Matrix, RenderTexture, Sprite, type Renderer } from 'pixi.js';
-import type { MapGeometry, Shape } from './build';
-import { shapeBox, wreckShapes } from './build';
-import { broken, type Panel } from './panels';
-import { clipRect, centroid } from './geom';
+import type { MapGeometry, Shape } from '../../../map/build';
+import { shapeBox, wreckShapes } from '../../../map/build';
+import { broken, type Panel } from '../../../map/panels';
+import { clipRect, centroid } from '../../../map/geom';
 import type { MapArt } from './art';
 import { wearPatches, WearField, type WearDraw } from './groundwear';
-import { pointInPoly } from './geom';
+import { pointInPoly } from '../../../map/geom';
 import { awningView, buildingView, propView } from './views';
-import type { Building, Prop } from './types';
+import type { Building, Prop } from '../../../map/types';
 
 /** Ground materials: a flat colour, optionally a tiling texture (tile size in meters). */
 interface Mat {
@@ -139,7 +139,8 @@ interface GroundChunk {
 }
 
 /** Draw order of the elevated deck plane among the objects (above ground cars and people). */
-export const Z_DECK = 22;
+import { Z_DECK } from '../../layers';
+export { Z_DECK };
 
 /**
  * Bakes the map's ground shapes (roads, sidewalks, markings, lots, shadows) into chunk textures

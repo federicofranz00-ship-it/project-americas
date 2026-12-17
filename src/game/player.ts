@@ -1,12 +1,11 @@
-import { Container } from 'pixi.js';
 import type { Game } from './Game';
 import { makeHealth, makeTransform } from './components';
 import { CAT } from '../engine/physics';
-import { CharacterRig } from './rig';
 import { CHAR_RADIUS } from '../engine/units';
 
 /** Z order of characters outdoors; indoors they are lifted above the interior layer. */
-export const Z_CHARACTER = 20;
+import { Z_CHARACTER } from '../render/layers';
+export { Z_CHARACTER };
 
 /** The protagonist: a dynamic circle body with the layered, procedurally animated rig. */
 export function addPlayer(game: Game, x: number, y: number): number {
@@ -19,11 +18,7 @@ export function addPlayer(game: Game, x: number, y: number): number {
     category: CAT.CHARACTER,
     userData: { kind: 'player' },
   });
-  const view = new Container();
-  const rig = new CharacterRig(game.map?.art);
-  view.addChild(rig.view);
-  view.zIndex = Z_CHARACTER;
-  game.objectLayer.addChild(view);
+  const { view, rig } = game.gfx.character();
 
   const e = game.ecs.create();
   body.setUserData({ kind: 'player', entity: e });

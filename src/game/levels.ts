@@ -1,8 +1,8 @@
 import type { Game } from './Game';
 import type { Entity } from '../engine/ecs';
 import { setBodyLevel } from '../engine/physics';
-import { Z_DECK } from '../map/render';
-import { Z_BEAMS, Z_VEHICLE } from '../vehicles/vehicle';
+import { Z_DECK } from '../render/layers';
+import { Z_VEHICLE } from '../vehicles/vehicle';
 import { Z_CHARACTER } from './player';
 import type { Lane } from '../map/build';
 import { laneLevel } from '../map/levels';
@@ -70,7 +70,7 @@ export class Levels {
     const veh = ecs.get(e, 'vehicle');
     if (veh) {
       if (view) view.zIndex = up ? Z_DECK + 1 : Z_VEHICLE;
-      veh.view.beams.zIndex = up ? Z_DECK + 0.5 : Z_BEAMS;
+      veh.view.setRaised(up);
     } else if (view) view.zIndex = up ? Z_DECK + 2 : Z_CHARACTER;
   }
 }

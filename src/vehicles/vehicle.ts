@@ -1,5 +1,4 @@
 import type { Grid } from '../inventory/grid';
-import { Container } from 'pixi.js';
 import { Polygon } from 'planck';
 import type { Game } from '../game/Game';
 import type { Entity } from '../engine/ecs';
@@ -8,10 +7,11 @@ import { makeTransform } from '../game/components';
 import type { Vec } from '../map/types';
 import { collisionShape, DEFAULT_COLORS, type VehicleModel } from './model';
 import { VehicleSim, type Controls } from './sim';
-import { emptyRig, VehicleView, type RigState } from './view';
+import { emptyRig, type RigState } from './rigstate';
+import type { VehicleView } from '../render/api';
 
-export const Z_VEHICLE = 8;
-export const Z_BEAMS = 4;
+import { Z_VEHICLE, Z_BEAMS } from '../render/layers';
+export { Z_VEHICLE, Z_BEAMS };
 
 export type Indicator = 'off' | 'left' | 'right' | 'hazard';
 
@@ -90,9 +90,8 @@ export interface SpawnOpts {
 /** Creates a car entity: dynamic body from the model outline, rig view, simulation. */
 export function spawnVehicle(game: Game, model: VehicleModel, x: number, y: number, angle: number, o: SpawnOpts = {}): Entity {
   const color = o.color ?? (model.colors ?? DEFAULT_COLORS)[Math.floor(Math.random() * (model.colors ?? DEFAULT_COLORS).length)];
-  const tex = game.vehicles!.art.get(model);
-  const view = new VehicleView(model, tex, color);
-  const veh = new Vehicle(model, view, color);
+  const { view: root, car } = game.gfx.vehicle(model, color);
+  const veh = new Vehicle(model, car, color);
   veh.locked = o.locked ?? false;
   veh.slot = o.slot;
   veh.sim.engineOn = o.engineOn ?? false;
@@ -119,13 +118,6 @@ export function spawnVehicle(game: Game, model: VehicleModel, x: number, y: numb
   body.setUserData({ kind: 'vehicle', entity: e, boat: !!model.boat });
   // up on a deck the road is all there is under the tyres
   veh.sim.surfaceAt = (px, py) => (game.levels.of(e) ? 1 : game.vehicles!.surface.grip(px, py));
-
-  const root = new Container();
-  root.addChild(view.root);
-  root.zIndex = Z_VEHICLE;
-  game.objectLayer.addChild(root);
-  view.beams.zIndex = Z_BEAMS;
-  game.objectLayer.addChild(view.beams);
 
   game.ecs.add(e, 'transform', makeTransform(x, y, angle));
   game.ecs.add(e, 'body', body);

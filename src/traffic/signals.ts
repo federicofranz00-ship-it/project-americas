@@ -1,4 +1,4 @@
-import type { Graphics } from 'pixi.js';
+import type { Pen } from '../render/api';
 import type { Connector, MapGeometry } from '../map/build';
 import { hashStr } from '../map/geom';
 
@@ -32,7 +32,7 @@ const YELLOW = 3;
 const ALLRED = 1.5;
 
 export interface Lamp {
-  g: Graphics;
+  g: Pen;
   node: string;
   group: number;
   key: string;
@@ -42,7 +42,7 @@ export interface Lamp {
 export const signalLamps = new Set<Lamp>();
 
 /** Paints a three-light head plus a small arrow lamp. Coordinates match the prop view. */
-export function paintLamp(g: Graphics, light: Light, arrow: boolean): void {
+export function paintLamp(g: Pen, light: Light, arrow: boolean): void {
   g.clear();
   g.circle(4.17, -0.32, 0.15).fill(light === 'red' ? 0xff4b3a : 0x3a1e1a);
   g.circle(4.17, 0, 0.15).fill(light === 'yellow' ? 0xffc42e : 0x3a3220);

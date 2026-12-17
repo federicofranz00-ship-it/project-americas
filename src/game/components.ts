@@ -1,7 +1,7 @@
 import type { Body } from 'planck';
-import type { Container } from 'pixi.js';
+import type { Node } from '../render/api';
 import type { ECS } from '../engine/ecs';
-import type { CharacterRig, Pose } from './rig';
+import type { Pose, Rig } from '../render/character';
 import type { Vehicle } from '../vehicles/vehicle';
 import type { Npc } from './npc';
 
@@ -54,13 +54,13 @@ export interface Health {
 export interface Components {
   transform: Transform;
   body: Body;
-  view: Container;
+  view: Node;
   character: Character;
   player: true;
   cameraTarget: true;
   /** Rotate the view by `character.facing` instead of the physics angle. */
   faceView: true;
-  rig: CharacterRig;
+  rig: Rig;
   vehicle: Vehicle;
   npc: Npc;
   health: Health;

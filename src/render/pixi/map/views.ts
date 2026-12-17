@@ -1,13 +1,13 @@
 import { Container, Graphics, Matrix, Sprite, type Texture } from 'pixi.js';
 import type { MapArt } from './art';
-import type { Building, BuildingType, Prop, RoofMaterial, Vec } from './types';
-import { defaultRoof } from './roof';
-import { roofUnits } from '../interior/plan';
-import { add, dist, hashStr, mul, norm, pointInPoly, rng, sub } from './geom';
-import { paintLamp, signalLamps, type Lamp } from '../traffic/signals';
-import { knocked } from './knocked';
-import { worldParts, type Rect } from './shape';
-import { frame, roofKit, roofMaterial } from './roofkit';
+import type { Building, BuildingType, Prop, RoofMaterial, Vec } from '../../../map/types';
+import { defaultRoof } from '../../../map/roof';
+import { roofUnits } from '../../../interior/plan';
+import { add, dist, hashStr, mul, norm, pointInPoly, rng, sub } from '../../../map/geom';
+import { paintLamp, signalLamps, type Lamp } from '../../../traffic/signals';
+import { knocked } from '../../../map/knocked';
+import { worldParts, type Rect } from '../../../map/shape';
+import { frame, roofKit, roofMaterial } from '../../../map/roofkit';
 
 /** Draw order inside the object layer (characters are 20). */
 export const Z = { GROUND_PROP: 5, CAR: 8, BUILDING: 10, CANOPY: 24, POLE: 26, TREE: 30 } as const;

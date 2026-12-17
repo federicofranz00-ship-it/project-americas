@@ -85,8 +85,7 @@ export class Economy {
   private loaded = false;
 
   constructor(private game: Game) {
-    const art = game.map?.art;
-    this.looks = ['hero', ...ALL_LOOKS].filter((id) => !!art?.sprite(`chr_${id}_parts__torso`));
+    this.looks = ['hero', ...ALL_LOOKS].filter((id) => game.gfx.hasLook(id));
     if (!this.looks.length) this.looks = ['hero'];
     this.pickHome();
     atmActions.deposit = (n) => this.deposit(n);

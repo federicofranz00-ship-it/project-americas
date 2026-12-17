@@ -1,9 +1,7 @@
-import { Graphics } from 'pixi.js';
+import type { MapView, Pen } from '../render/api';
 import type { Body } from 'planck';
 import type { Game } from './Game';
 import { buildMap, type MapGeometry } from '../map/build';
-import { MapArt } from '../map/art';
-import { MapRenderer } from '../map/render';
 import { rectPoly, segDist } from '../map/geom';
 import { CAT, type Physics } from '../engine/physics';
 import type { MapData, Prop } from '../map/types';
@@ -12,7 +10,7 @@ import { broken, type Panel } from '../map/panels';
 
 /** The loaded map: data + generated geometry + art + renderer. */
 export class MapWorld {
-  readonly laneDebug = new Graphics();
+  laneDebug!: Pen;
   /** Solid footprint body per building (while its cell is loaded). */
   readonly footprints = new Map<string, Body>();
   /** Buildings whose footprint is off (their interior is built). */
@@ -30,24 +28,18 @@ export class MapWorld {
 
   private constructor(
     readonly geo: MapGeometry,
-    readonly art: MapArt,
-    readonly renderer: MapRenderer,
+    readonly renderer: MapView,
   ) {}
 
   static async load(game: Game, name = new URLSearchParams(location.search).get('map') ?? 'city'): Promise<MapWorld> {
     const base = import.meta.env.BASE_URL;
-    const [data, art] = await Promise.all([
-      fetch(`${base}maps/${name}.json`).then((r) => r.json() as Promise<MapData>),
-      MapArt.load(base),
-    ]);
+    const [data] = await Promise.all([fetch(`${base}maps/${name}.json`).then((r) => r.json() as Promise<MapData>), game.gfx.prepare(base)]);
     const geo = buildMap(data);
-    const renderer = new MapRenderer(game.app.renderer, geo, art, game.objectLayer);
-    game.groundLayer.addChild(renderer.ground);
-    const world = new MapWorld(geo, art, renderer);
+    const world = new MapWorld(geo, game.gfx.mapView(geo));
     world.addColliders(game);
     world.stream(game, [data.spawn.x, data.spawn.y]);
+    world.laneDebug = game.gfx.pen('debug');
     world.laneDebug.visible = false;
-    game.debugLayer.addChild(world.laneDebug);
     return world;
   }
 
@@ -219,7 +211,7 @@ export class MapWorld {
       deck.alpha += ((under ? 0.4 : 1) - deck.alpha) * 0.15;
     }
     const view = game.camera.viewRect();
-    this.renderer.update(view, game.camera.scale * game.app.renderer.resolution);
+    this.renderer.update(view, game.camera.scale);
     if (this.showLanes) this.drawLanes(view, game.camera.scale);
   }
 

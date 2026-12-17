@@ -1,8 +1,8 @@
 import { Texture } from 'pixi.js';
 import type { MapArt } from '../map/art';
-import type { Vec } from '../map/types';
-import { hashStr, rng } from '../map/geom';
-import type { VehicleModel } from './model';
+import type { Vec } from '../../../map/types';
+import { hashStr, rng } from '../../../map/geom';
+import type { VehicleModel } from '../../../vehicles/model';
 
 /** Vehicle sprites are 64 px per meter, pointing +x. */
 export const VPPM = 64;

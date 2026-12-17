@@ -1,8 +1,9 @@
 import { Container, Sprite } from 'pixi.js';
-import type { Game } from './Game';
-import type { Vec } from '../map/types';
-import { frame } from '../map/roofkit';
-import { dist, polyArea } from '../map/geom';
+import type { Game } from '../../game/Game';
+import type { PixiWorld } from './world';
+import type { Vec } from '../../map/types';
+import { frame } from '../../map/roofkit';
+import { dist, polyArea } from '../../map/geom';
 
 /**
  * Things that move on their own, for show (world detail Session 8): airliners landing on and taking
@@ -36,8 +37,11 @@ export class Ambient {
   private boats: Airboat[] = [];
   private shack?: Vec;
 
-  constructor(private game: Game) {
-    this.layer = game.objectLayer;
+  constructor(
+    game: Game,
+    private world: PixiWorld,
+  ) {
+    this.layer = world.objectLayer;
     const data = game.map?.geo.data;
     if (!data) return;
     // the main runway: the longest runway lot
@@ -55,7 +59,7 @@ export class Ambient {
   }
 
   private sprite(id: string, w: number, z: number): Sprite | null {
-    const tex = this.game.map?.art.sprite(id);
+    const tex = this.world.art.sprite(id);
     if (!tex) return null;
     const s = new Sprite(tex);
     s.anchor.set(0.5);

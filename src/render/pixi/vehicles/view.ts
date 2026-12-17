@@ -1,63 +1,15 @@
 import { Container, Graphics, Sprite, type Texture } from 'pixi.js';
-import type { Vec } from '../map/types';
+import type { Vec } from '../../../map/types';
 import { beamTexture, glowTexture, VPPM, type PartTex, type VehicleTextures } from './art';
-import { collisionShape, wheelPositions, type VehicleModel } from './model';
+import { collisionShape, wheelPositions, type VehicleModel } from '../../../vehicles/model';
+import type { RigState } from '../../../vehicles/rigstate';
+import type { VehicleView as VehicleViewApi } from '../../api';
+import { Z_BEAMS, Z_DECK } from '../../layers';
 
-/** Animated state the view draws each frame (filled in by the vehicle systems). */
-export interface RigState {
-  /** Door openness 0..1 per door. */
-  doors: number[];
-  hood: number;
-  trunk: number;
-  steer: number;
-  headlights: boolean;
-  brake: boolean;
-  reverse: boolean;
-  /** Indicator lamps lit this instant (blink handled by the caller). */
-  indL: boolean;
-  indR: boolean;
-  /** Light bar: 0 off, else phase time. */
-  lightbar: number;
-  /** Damage per zone 0..1: front, rear, left, right. */
-  dents: number[];
-  /** Broken headlights / taillights. */
-  headBroken: boolean;
-  tailBroken: boolean;
-  burnt: boolean;
-  popped: boolean[];
-  /** White flash on impact. */
-  flash: number;
-  /** Body sway on the springs (m, car frame): + x toward the nose, + y toward the right. */
-  pitch?: number;
-  roll?: number;
-  /** Bikes: lean into the turn (rad, + = right). */
-  lean?: number;
-}
-
-export function emptyRig(m: VehicleModel): RigState {
-  return {
-    doors: m.doors.map(() => 0),
-    hood: 0,
-    trunk: 0,
-    steer: 0,
-    headlights: false,
-    brake: false,
-    reverse: false,
-    indL: false,
-    indR: false,
-    lightbar: 0,
-    dents: [0, 0, 0, 0],
-    headBroken: false,
-    tailBroken: false,
-    burnt: false,
-    popped: [false, false, false, false],
-    flash: 0,
-  };
-}
-
+export { emptyRig, type RigState } from '../../../vehicles/rigstate';
 
 /** A car drawn from its cut-up textures (or vector fallback), in local meters, facing +x. */
-export class VehicleView {
+export class VehicleView implements VehicleViewApi {
   readonly root = new Container();
   /** Ground-level light (beams) drawn under everything else. */
   readonly beams = new Container();
@@ -268,6 +220,14 @@ export class VehicleView {
     }
   }
 
+  setRaised(up: boolean): void {
+    this.beams.zIndex = up ? Z_DECK + 0.5 : Z_BEAMS;
+  }
+
+  destroy(): void {
+    this.beams.destroy({ children: true });
+  }
+
   setColor(c: number): void {
     this.color = c;
     for (const p of this.paintSprites) p.tint = c;
@@ -275,6 +235,12 @@ export class VehicleView {
 
   update(s: RigState, dt: number): void {
     const m = this.model;
+    // the beams sit in the object layer under all cars: they follow the car's node
+    const at = this.root.parent;
+    if (at && !this.beams.destroyed) {
+      this.beams.position.copyFrom(at.position);
+      this.beams.rotation = at.rotation;
+    }
     // body sway: the body slides over its tyres and shadow, and the side it leans toward grows a touch
     const px = s.pitch ?? 0, py = s.roll ?? 0;
     if (m.bike) {

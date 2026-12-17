@@ -1,4 +1,4 @@
-import type { HoldStyle } from '../game/rig';
+import type { HoldStyle } from '../render/character';
 
 /**
  * Weapon stats. Damage is in health points (people have 100, cops 100, SWAT 100 plus armour).

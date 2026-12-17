@@ -1,4 +1,4 @@
-import { Graphics } from 'pixi.js';
+import type { Pen } from '../render/api';
 import type { Game } from '../game/Game';
 import type { Vec } from '../map/types';
 import { Z_CHARACTER } from '../game/player';
@@ -41,7 +41,7 @@ const GENERIC_TIPS = [
 
 export class Focus {
   target: Ped | null = null;
-  private ring = new Graphics();
+  private ring: Pen;
   private endT = -1;
   private lastSig = '';
 
@@ -49,8 +49,8 @@ export class Focus {
     private game: Game,
     private peds: Peds,
   ) {
+    this.ring = game.gfx.pen('object');
     this.ring.zIndex = Z_CHARACTER - 1;
-    game.objectLayer.addChild(this.ring);
   }
 
   persona(pd: Ped): Persona {
