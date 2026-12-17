@@ -58,6 +58,25 @@ const DISTRICT: Record<string, Style> = {
 };
 
 /** The style of the district a point is in (nearest label within 900 m). */
+function kindOf(b: Building, floors: number) {
+  return b.type === 'house' ? 'house' : floors >= 10 ? 'tower' : b.type === 'apartment' || b.type === 'motel' ? 'apt' : SHOP.has(b.type) ? 'shop' : FOOD.has(b.type) ? 'food' : WORK.has(b.type) ? 'work' : 'office';
+}
+
+/** Ground floor height and the height of the other floors. */
+function storeys(k: ReturnType<typeof kindOf>, floors: number): [number, number] {
+  const fh = k === 'house' ? 3 : FH;
+  const g0 = k === 'house' ? 3 : k === 'shop' || k === 'food' || k === 'office' || k === 'tower' ? 4.2 : k === 'work' ? (floors === 1 ? 5.5 : 4.5) : FH;
+  return [g0, fh];
+}
+
+/** Height of a building's floor `level` (0 = ground; its floor count = the roof), as the 3D building is drawn. */
+export function levelHeight(b: Building, level: number): number {
+  const floors = Math.max(1, b.floors || 1);
+  if (level <= 0) return 0;
+  const [g0, fh] = storeys(kindOf(b, floors), floors);
+  return g0 + (Math.min(level, floors) - 1) * fh;
+}
+
 export function styleAt(labels: { name: string; x: number; y: number }[], x: number, y: number): Style {
   let best: Style = 'base', bd = 900 * 900;
   for (const l of labels) {
@@ -282,7 +301,7 @@ class B {
   ) {
     this.r = rng(hash(b.id));
     this.floors = Math.max(1, b.floors || 1);
-    this.kind = b.type === 'house' ? 'house' : this.floors >= 10 ? 'tower' : b.type === 'apartment' || b.type === 'motel' ? 'apt' : SHOP.has(b.type) ? 'shop' : FOOD.has(b.type) ? 'food' : WORK.has(b.type) ? 'work' : 'office';
+    this.kind = kindOf(b, this.floors);
     this.style = detail ? style : 'base';
     const k = this.kind, st = this.style;
     let set = WALLS[k];
@@ -303,8 +322,7 @@ class B {
     this.frame = k === 'house' || k === 'apt' || st === 'colonial' || st === 'deco' ? pal('trim_white') : pal('frame_dark');
     this.poly = b.poly.map((p) => [p[0], p[1]] as P);
     this.ents = b.entrances.map((e) => ({ ...e }));
-    this.fh = k === 'house' ? 3 : FH;
-    this.g0 = k === 'house' ? 3 : k === 'shop' || k === 'food' || k === 'office' || k === 'tower' ? 4.2 : k === 'work' ? (this.floors === 1 ? 5.5 : 4.5) : FH;
+    [this.g0, this.fh] = storeys(k, this.floors);
     if (detail) {
       const sh = st === 'colonial' ? 0.75 : k === 'house' ? (st === 'suburb' ? 0.3 : 0.18) : 0;
       if (this.r() < sh) this.shutter = pal(SHUTTERS[hash(b.id + 'sh') % SHUTTERS.length]);

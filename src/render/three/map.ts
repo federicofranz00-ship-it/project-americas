@@ -102,6 +102,8 @@ export class ThreeMap implements MapView {
   private broken = new Set<string>();
   private chunks = new Map<string, Chunk>();
   private fades = new Map<string, number>();
+  /** Faded buildings kept solid up to a height (an upper floor of theirs is showing). */
+  private clips = new Map<string, number>();
   /** Milliseconds of chunk building allowed per frame. */
   budget = 6;
   private worker?: Worker;
@@ -427,6 +429,14 @@ export class ThreeMap implements MapView {
     this.applyFade(id);
   }
 
+  /** Keep a faded building solid up to height h (the floor of its interior that is showing). */
+  setClip(id: string, h: number): void {
+    if ((this.clips.get(id) ?? 0) === h) return;
+    if (h > 0) this.clips.set(id, h);
+    else this.clips.delete(id);
+    if (this.fades.has(id)) this.applyFade(id);
+  }
+
   getFade(id: string): number {
     return this.fades.get(id) ?? 1;
   }
@@ -463,6 +473,7 @@ export class ThreeMap implements MapView {
           g.setAttribute(name, new THREE.BufferAttribute((src.array as Uint8Array).slice(r.s * 3, (r.s + r.n) * 3), 3, src.normalized));
         }
         const m = this.mats.ghost();
+        m.userData.clip.value = this.clips.get(id) ?? 0;
         const ghost = new THREE.Mesh(g, m);
         c.group.add(ghost);
         c.ghosts.set(id, ghost);
@@ -481,8 +492,10 @@ export class ThreeMap implements MapView {
     }
     const ghost = c.ghosts.get(id);
     if (ghost && a !== undefined) {
-      (ghost.material as THREE.MeshStandardMaterial).opacity = a * 0.5;
-      ghost.visible = a > 0.03;
+      const m = ghost.material as THREE.MeshStandardMaterial;
+      m.opacity = a * 0.5;
+      m.userData.clip.value = this.clips.get(id) ?? 0;
+      ghost.visible = a > 0.03 || this.clips.has(id);
     }
   }
 }

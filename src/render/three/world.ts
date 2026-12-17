@@ -13,9 +13,12 @@ import type { Building } from '../../map/types';
 import type { Game } from '../../game/Game';
 import type { VehicleModel } from '../../vehicles/model';
 import { Z_DECK } from '../layers';
+
+/** Draw order of people inside the building you are in (interior/manager.ts, peds), above its floor. */
+const Z_INDOOR = 37;
 import { TNode, TPen } from './scene';
 import { ThreeMap, standHeight } from './map';
-import { buildingMaterials, cut, propMaterial } from './bmats';
+import { buildingMaterials, cut, propMaterial, squashY } from './bmats';
 import { Car3D, Heli3D, Rig3D } from './actors';
 import { Effects3D } from './effects';
 import { ThreeInterior } from './interior';
@@ -60,6 +63,9 @@ export class ThreeWorld implements GameRenderer {
   private game?: Game;
   /** People and cars: lifted onto decks and ramps each frame. */
   private actors = new Set<TNode>();
+  private interiors = new Set<ThreeInterior>();
+  /** The building cut at a floor (its interior is showing), for undoing. */
+  private clipped: string | null = null;
   /** Forced hour for testing (null = the game clock). */
   forceHour: number | null = q.has('hour') ? num('hour', 12) : null;
   tilt = num('tilt', 25);
@@ -191,6 +197,7 @@ export class ThreeWorld implements GameRenderer {
   interior(b: Building): ThreeInterior {
     const v = new ThreeInterior(b, (d) => this.layers.object.addChild(d));
     this.layers.object.addChild(v.node);
+    this.interiors.add(v);
     return v;
   }
 
@@ -270,14 +277,27 @@ export class ThreeWorld implements GameRenderer {
     // traffic switches its lights on at dusk (the player's own car uses its switch)
     const lamps = nightK > 0.35;
     if (game?.traffic) for (const a of game.traffic.agents.values()) a.v.headlights = lamps;
-    // people and cars stand on decks and ramps
+    // the interior showing: its floor (an upper floor, the roof) at its height, the building below it kept
+    let indoor: ThreeInterior | undefined;
+    for (const v of this.interiors) {
+      if (v.node.destroyed) this.interiors.delete(v);
+      else if (v.node.visible && (!indoor || v.onRoof)) indoor = v;
+    }
+    const floorY = indoor ? squashY(indoor.h) : 0;
+    indoor?.lift(floorY);
+    const clip = indoor && !indoor.onRoof && indoor.h > 0 ? indoor.b.id : null;
+    if (this.clipped && this.clipped !== clip) this.map?.setClip(this.clipped, 0);
+    if (clip) this.map?.setClip(clip, indoor!.h);
+    this.clipped = clip;
+    // people and cars stand on decks and ramps; people in the interior on its floor
     const lv = this.geo?.levels;
     for (const a of this.actors) {
       if (a.destroyed) {
         this.actors.delete(a);
         continue;
       }
-      a.obj.position.y = lv ? standHeight(lv, a.obj.position.x, a.obj.position.z, a.zIndex > Z_DECK) : 0;
+      if (a.zIndex >= Z_INDOOR) a.obj.position.y = floorY;
+      else a.obj.position.y = lv ? standHeight(lv, a.obj.position.x, a.obj.position.z, a.zIndex > Z_DECK && a.zIndex <= Z_DECK + 2) : 0;
     }
     void dt;
   }
@@ -318,8 +338,10 @@ export class ThreeWorld implements GameRenderer {
       u.w = 0;
       return;
     }
+    // (where the player's figure stands: the ground, a deck, a floor of a building, its roof)
+    const view = g!.ecs.get(id!, 'view') as TNode | undefined;
     const lv = this.geo?.levels;
-    const h = lv ? standHeight(lv, t.x, t.y, false) : 0;
+    const h = view?.obj ? view.obj.position.y : lv ? standHeight(lv, t.x, t.y, false) : 0;
     this.renderer.getDrawingBufferSize(this.buf);
     const p = this.cutP.set(t.x, h + 1, t.y).project(this.camera);
     const q2 = this.cutQ.set(t.x + 7, h + 1, t.y).project(this.camera);

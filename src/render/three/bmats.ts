@@ -31,6 +31,12 @@ const SQUASH = `#include <begin_vertex>
   if (transformed.y > h0) transformed.y = h0 + room * (1.0 - exp(-(transformed.y - h0) / room));
 }`;
 
+/** Heights as drawn: tall things are flattened above a share of the camera's height (SQUASH). */
+export function squashY(y: number): number {
+  const h0 = cut.uCamY.value * cut.uSq.value.x, room = cut.uCamY.value * cut.uSq.value.y;
+  return y > h0 ? h0 + room * (1 - Math.exp(-(y - h0) / room)) : y;
+}
+
 /** The shadow-map version of the building materials (same flattening). */
 export const buildingDepth = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
 buildingDepth.onBeforeCompile = (s) => {
@@ -79,7 +85,7 @@ if (uCut.w > 0.0 && vCutW.y > uCutH && gl_FragCoord.z < uCutDepth) {
 export interface BuildingMaterials {
   walls: THREE.MeshStandardMaterial;
   glass: THREE.MeshStandardMaterial;
-  /** A see-through copy of the walls (a building whose interior is showing). */
+  /** A see-through copy of the walls (a building whose interior is showing); solid below `userData.clip.value` m. */
   ghost(): THREE.MeshStandardMaterial;
 }
 
@@ -98,7 +104,22 @@ export function buildingMaterials(): BuildingMaterials {
   });
   const ghost = () => {
     const m = new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.85, metalness: 0, side: THREE.DoubleSide, transparent: true, depthWrite: false });
-    patch(m, 'bld-walls');
+    const clip = { value: 0 };
+    patch(m, 'bld-ghost', (s) => {
+      s.uniforms.uClipH = clip;
+      s.fragmentShader = s.fragmentShader
+        .replace('#include <common>', '#include <common>\nuniform float uClipH;\nuniform float uCamY;\nuniform vec2 uSq;')
+        .replace(
+          '#include <opaque_fragment>',
+          `{
+  float c = uClipH, h0 = uCamY * uSq.x, room = uCamY * uSq.y;
+  if (c > h0) c = h0 + room * (1.0 - exp(-(c - h0) / room));
+  if (vCutW.y < c - 0.02) diffuseColor.a = 1.0;
+}
+#include <opaque_fragment>`,
+        );
+    });
+    m.userData.clip = clip;
     return m;
   };
   return { walls, glass, ghost };

@@ -1,6 +1,8 @@
 /**
  * Interiors in 3D (phase 3 stand-in): floors, waist-high walls (a cut-away view, so the camera sees
- * in), and furniture as boxes the size of their colliders. Real models come with phase 8.
+ * in), and furniture as boxes the size of their colliders. Real models come with phase 8. An upper
+ * floor is drawn at its height in the building (the building below it stays, cut at that height),
+ * the roof on the building's roof.
  */
 import * as THREE from 'three';
 import type { Drawable, InteriorView } from '../api';
@@ -12,6 +14,7 @@ import { Geo, type RGB } from './geo';
 import { TNode, toGeometry } from './scene';
 import { pal, palHex } from './palette';
 import { solid } from './actors';
+import { levelHeight } from './buildings';
 
 const WALL_H = 1.2;
 const FLOORS: Record<FloorMat, string> = {
@@ -29,9 +32,14 @@ export class ThreeInterior implements InteriorView {
   readonly node: TNode;
   private mesh?: THREE.Mesh;
   private mat: THREE.MeshStandardMaterial;
+  /** Height of the floor shown (m, before the flattening of tall things), and whether it is the roof. */
+  h = 0;
+  onRoof = false;
+  /** Door leaves of this floor (lifted with it). */
+  private parts = new Set<TNode>();
 
   constructor(
-    _b: Building,
+    readonly b: Building,
     private add: (d: TNode) => void,
   ) {
     this.node = new TNode('object');
@@ -41,14 +49,16 @@ export class ThreeInterior implements InteriorView {
     this.mat = new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.85, side: THREE.DoubleSide });
   }
 
-  draw(plan: FloorPlan, _level: number, onRoof: boolean): void {
+  draw(plan: FloorPlan, level: number, onRoof: boolean): void {
     this.clear();
+    this.h = levelHeight(this.b, level);
+    this.onRoof = onRoof;
     const f = plan.frame;
     this.node.position.set(f.o[0], f.o[1]);
     this.node.rotation = f.angle;
     const g = new Geo();
     const rect = (r: [number, number, number, number]) => [r[0], r[1], r[2], r[1], r[2], r[3], r[0], r[3]];
-    if (onRoof) g.flat(f.outline.flatMap((p) => [p[0], p[1]]), 0.05, pal('membrane'));
+    // (on the roof the building's own roof is the floor)
     for (const room of plan.rooms) g.flat(rect(room.r), 0.05, pal(FLOORS[room.floor] ?? 'slab'));
     for (const s of plan.stairs) g.flat(rect(s.r), 0.08, pal(s.kind === 'elevator' ? 'metal' : 'concrete_dark'));
     const wall = pal('stucco_white'), ext = pal('stucco_grey');
@@ -66,6 +76,8 @@ export class ThreeInterior implements InteriorView {
       this.mesh = new THREE.Mesh(toGeometry(g), this.mat);
       this.mesh.receiveShadow = true;
       this.mesh.userData.shared = true;
+      // (in the same draw pass as the node: over the dimming of the outside)
+      this.mesh.layers.mask = this.node.obj.layers.mask;
       this.node.obj.add(this.mesh);
     }
   }
@@ -74,6 +86,15 @@ export class ThreeInterior implements InteriorView {
     const dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy);
     if (l < 0.01) return;
     g.box((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, l, t, 0.05, h, Math.atan2(dy, dx), c);
+  }
+
+  /** Puts this floor (and its doors) at height y. */
+  lift(y: number): void {
+    if (this.mesh) this.mesh.position.y = y;
+    for (const p of this.parts) {
+      if (p.destroyed) this.parts.delete(p);
+      else p.obj.position.y = y;
+    }
   }
 
   clear(): void {
@@ -103,6 +124,7 @@ export class ThreeInterior implements InteriorView {
     m.castShadow = true;
     n.obj.add(m);
     this.add(n);
+    this.parts.add(n);
     return n;
   }
 
