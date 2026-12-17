@@ -41,9 +41,9 @@ inventory and saves all keep working on the flat map as they do today.
      a narrow lens (about 30°). Controls, minimap and GPS stay as they are.
    - The 3D feel comes from perspective, shadows, light, height and the tilt. No low camera, no
      rotation with the character: it must stay a top-down game, not a third-person one.
-   - The exact tilt is chosen by eye: the style test renders 0°, 25° and 35° side by side, and
-     phase 3 adds a dev panel with sliders (tilt, height, lens, rotation mode) to tune it while
-     driving.
+   - **Tilt 25°** (chosen 2026-12-17 from the phase 1 renders of 0°, 25° and 35°; easy to change
+     later). Phase 3 adds a dev panel with sliders (tilt, height, lens, rotation mode) to tune it
+     while driving.
    - Camera, controls, aiming and minimap are built to handle rotation from the start, so "follow
      the car's direction of travel, smoothed" can be tried as an option in phase 3. It is an
      experiment, off by default.
@@ -131,6 +131,10 @@ Goal: see the art direction on a real piece of our map before committing.
 
 **Done when:** you have approved the look. Nothing in the game has changed yet.
 
+**Done 2026-12-17.** Look approved, tilt 25°. Rules in `docs/lowpoly-style.md`. Test page:
+`/dev/lowpoly/`. Lesson: the ground's overlapping flat shapes z-fight on phones, so the ground is
+drawn first in paint order with no depth test (see the style doc).
+
 ## Phase 2: Separate drawing from game code (still PixiJS)
 
 28 source files import PixiJS today, including gameplay files (`peds.ts`, `police.ts`,
@@ -177,7 +181,8 @@ goes behind one interface, so gameplay code never touches the renderer.
    - Lots: grass, sand, dirt, paving.
    - Roads and junctions, sidewalks, crosswalks.
    - Water: a flat plane with a simple moving-wave shader, shore lines from the coast data, wet sand.
-   - Kerbs are raised 15 cm with a vertical face. Sidewalks sit at kerb height.
+   - The ground is drawn like the 2D map: shapes in paint order, depth test off, before
+     everything else (no z-fighting). Only traffic islands and medians stand up as low prisms.
    - Lane markings are thin quads a few mm above the road.
 6. **Bridges and highway decks.** 40 nodes have `level` set. Decks become real raised roads
    (6–8 m) on pillars, with ramps sloping between levels. Their physics stays as it is today.

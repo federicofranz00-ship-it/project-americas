@@ -37,6 +37,10 @@ const material = new THREE.MeshStandardMaterial({
   side: THREE.DoubleSide,
 });
 
+const groundMaterial = material.clone();
+groundMaterial.depthFunc = THREE.AlwaysDepth;
+groundMaterial.side = THREE.FrontSide;
+
 // light: the same sun as the Blender renders (from the south-west, 52° up)
 const hemi = new THREE.HemisphereLight(0xbcd2ec, 0x6e7a5a, 1.1);
 scene.add(hemi);
@@ -60,8 +64,13 @@ new GLTFLoader().load('/lowpoly/test-block.glb', (g) => {
   g.scene.traverse((o) => {
     const m = o as THREE.Mesh;
     if (!m.isMesh) return;
-    m.material = material;
-    m.castShadow = m.name !== 'ground';
+    // The ground is many overlapping flat shapes, like the 2D map's paint layers. Drawn first, in
+    // their own order and without the depth test, the later shape always wins: no z-fighting
+    // (the flicker phones showed, whose depth buffers are coarser).
+    const isGround = m.name === 'ground' || m.parent?.name === 'ground';
+    m.material = isGround ? groundMaterial : material;
+    if (isGround) m.renderOrder = -10;
+    m.castShadow = !isGround;
     m.receiveShadow = true;
     tris += (m.geometry.index?.count ?? m.geometry.attributes.position.count) / 3;
   });
@@ -88,6 +97,10 @@ function place() {
   const D = vspan / 2 / Math.tan((camera.fov * Math.PI) / 360);
   camera.position.set(target.x, target.y + D * Math.cos(t), target.z + D * Math.sin(t));
   camera.lookAt(target);
+  // a tight near/far range keeps the depth buffer fine where the city is
+  camera.near = Math.max(1, D * 0.4);
+  camera.far = D * 3 + 200;
+  camera.updateProjectionMatrix();
   // keep the sun's shadow box on what is seen
   sun.target.position.copy(target);
   sun.position.copy(target).add(sunDir.clone().multiplyScalar(250));
@@ -98,7 +111,7 @@ $('tilt').oninput = () => ((tilt = Number($('tilt').value)), place());
 $('zoom').oninput = () => ((view = Number($('zoom').value)), place());
 
 function setNight(on: boolean) {
-  material.emissiveIntensity = on ? 1.6 : 0;
+  material.emissiveIntensity = groundMaterial.emissiveIntensity = on ? 1.6 : 0;
   hemi.intensity = on ? 0.18 : 1.1;
   hemi.color.set(on ? 0x5a6a9a : 0xbcd2ec);
   sun.color.set(on ? 0x8fa6ff : 0xfff3df);
