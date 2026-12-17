@@ -344,6 +344,31 @@ before phase 5 puts props in front of the buildings.
 **Done when:** you approve a before/after set of the same spots (downtown, Deco Beach, Calle Vieja,
 a suburb, the industrial area) and a drive through them.
 
+**Built 2026-12-17, waiting for that review** (all in `buildings.ts`; `?detail=0` shows the phase 4
+look for comparison):
+- Each building takes the style of the nearest district label (within 900 m): Deco Beach → deco,
+  Calle Vieja → colonial, Downtown / Financial District / Midtown → downtown, Warehouse Row / Rail
+  Yards / South Works → industrial, the residential labels → suburb, Resort Strip / Condo Row →
+  resort, the rest → base.
+- Trim: sills on every window, eyebrows (deco) and hoods (colonial, half the apartments), ledges
+  between floors, deco speed bands under the roof, a cornice on every flat roof (terracotta in
+  Calle Vieja), a dark plinth, corner pilasters, steps at front doors, canopies over apartment and
+  office doors, lamps beside doors, gutters and some chimneys on house roofs.
+- Clutter: AC units under some windows, drainpipes, shutters (most of Calle Vieja, some houses),
+  porches on suburban houses, bins and crates at shop back doors, loading docks at warehouse
+  doors, satellite dishes and roof terraces with loungers and a parasol.
+- Districts: rounded street corners and pastel walls with white trim in Deco Beach; arcades on
+  pillars, iron balconies, tall shuttered windows, a stepped parapet and faded colours in Calle
+  Vieja; podiums, fins and spires on towers; brick, ribbed cladding, sawtooth and barrel roofs in
+  the industrial areas; porches, chimneys and some flat-roofed modern houses in the suburbs; a
+  balcony with a glass rail on every condo floor in the resort areas. Some low shops get tiled
+  hip roofs; corner lookouts on some deco, colonial and apartment roofs.
+- Shading: walls darken towards the ground and in inside corners (baked into the vertex colours),
+  and every building's colour shifts a little.
+- Cost: 330k-440k triangles and 2-3 ms to draw a frame at the furthest driving zoom (laptop GPU,
+  timed to completion); buildings are still made in the worker. Not done: the extra detail is
+  not yet skipped for far buildings (not needed so far).
+
 ## Phase 5: Props and vegetation (Blender, by script)
 
 1. **Make the list.** Write `assets/lowpoly/props.csv` with every prop kind and its typical size,

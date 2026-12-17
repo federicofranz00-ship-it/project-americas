@@ -16,7 +16,7 @@ import { BREAKABLE, knocked } from '../../map/knocked';
 import type { Color, Drawable, MapView, Rect, Vec2 } from '../api';
 import { Geo } from './geo';
 import { toGeometry } from './scene';
-import { buildChunk, type ChunkBuildings } from './buildings';
+import { buildChunk, styleAt, type ChunkBuildings, type Style } from './buildings';
 import { buildingDepth, signMesh } from './bmats';
 import { groundColor, pal } from './palette';
 
@@ -85,6 +85,10 @@ export class ThreeMap implements MapView {
   private gIdx = new Map<string, number[]>();
   private dIdx = new Map<string, number[]>();
   private bIdx = new Map<string, Building[]>();
+  /** Each building's district style, in bIdx order. */
+  private sIdx = new Map<string, Style[]>();
+  /** `?detail=0` gives the phase 4 buildings (for comparison). */
+  private detail = new URLSearchParams(location.search).get('detail') !== '0';
   private pIdx = new Map<string, Prop[]>();
   private pillarIdx = new Map<string, Vec[]>();
   private bChunk = new Map<string, string>();
@@ -117,6 +121,7 @@ export class ThreeMap implements MapView {
       for (const p of b.poly) (x += p[0]), (y += p[1]);
       const k = key(Math.floor(x / b.poly.length / CHUNK), Math.floor(y / b.poly.length / CHUNK));
       this.push(this.bIdx, k, b);
+      this.push(this.sIdx, k, styleAt(geo.data.labels ?? [], x / b.poly.length, y / b.poly.length));
       this.bChunk.set(b.id, k);
     }
     for (const p of [...geo.data.props, ...geo.decor]) this.push(this.pIdx, key(Math.floor(p.x / CHUNK), Math.floor(p.y / CHUNK)), p);
@@ -274,8 +279,9 @@ export class ThreeMap implements MapView {
     // buildings come from the worker a moment later
     const list = this.bIdx.get(k);
     if (list?.length) {
-      if (this.worker) this.worker.postMessage({ key: k, token: c.token, list });
-      else this.receive(k, c.token, buildChunk(list));
+      const styles = this.sIdx.get(k);
+      if (this.worker) this.worker.postMessage({ key: k, token: c.token, list, styles, detail: this.detail });
+      else this.receive(k, c.token, buildChunk(list, styles, this.detail));
     }
   }
 
