@@ -70,6 +70,7 @@ inventory and saves all keep working on the flat map as they do today.
 | 2 | Untangle drawing from game code | Game runs with drawing behind one interface, still PixiJS | — |
 | 3 | 3D engine core | three.js world: ground, roads, camera, streaming, flag `?r=3d` | Drive around a grey city |
 | 4 | Buildings | 25,018 buildings extruded from footprints, roofs, windows | **Yes** |
+| 4b | Building detail | Facade trim, district styles, soft corner shading | **Yes** |
 | 5 | Props and vegetation | Prop kits by Blender script; instanced placement of 299,054 props | **Yes** |
 | 6 | Vehicles | ~25 models with wheels, lights, doors, bonnet, boot, damage | **Yes** |
 | 7 | Characters | Skinned characters with about 25 animations, clothing variety | **Yes** |
@@ -296,6 +297,53 @@ all gameplay works (aiming, clicking, interact prompts).
   hitches up to about 0.3 s (25 in 2D, 40 in 3D) from the game's own cell loading; making a
   chunk's buildings costs the main thread under 2 ms.
 
+## Phase 4b: Building detail (added 2026-12-17 at your request)
+
+Phase 4 gives every building windows, doors, awnings, balconies and roof clutter, but the walls
+still read as flat low-poly boxes. This phase adds the small shapes and shading that make them
+look made by hand, still flat shaded and palette coloured, still built from footprints in the
+worker (`buildings.ts`). It comes straight after phase 4 so the building code is fresh, and
+before phase 5 puts props in front of the buildings.
+
+1. **Wall trim.**
+   - Window sills and thin frames or surrounds; shutters on some houses and old-town windows.
+   - A ledge between floors (string course), a cornice or coping at the roof line, a plinth along
+     the bottom of the wall in a darker colour.
+   - Steps or a small porch at front doors; door canopies on apartments and offices.
+   - Corner pilasters or quoins on older buildings.
+2. **Wall clutter** (by seed, so every building differs):
+   - AC units hanging under windows, drainpipes down corners, gutters on house roofs, meter boxes,
+     lamps beside doors, satellite dishes, house numbers.
+   - Shops: a door frame, a step, a bin or crate by the service door, roller shutters on some.
+3. **A style per district.** The districts in `labels` get their own recipe on top of the base
+   per type:
+   - **Deco Beach**: Art Deco, rounded corners, horizontal speed bands, vertical fins over the
+     entrance, eyebrow ledges over windows, pastel walls with white trim.
+   - **Calle Vieja**: old colonial fronts, arcades (covered walkways on pillars) along the street,
+     tall shuttered windows, iron balconies, flat roofs with a decorated parapet, faded colours.
+   - **Downtown and Financial District**: curtain walls with fins or mullion grids, podiums with
+     lobbies, crowns and spires on the tallest towers.
+   - **Warehouse Row, Rail Yards, South Works**: sawtooth and barrel roofs, loading docks, ribbed
+     cladding, brick with painted signs.
+   - **Suburbs** (Coral Gardens, Mango Grove, Sunridge and the rest): garages, porches, chimneys
+     on some, gable vents, a mix of hip, gable and flat-roof modern houses.
+   - **Resort Strip and Condo Row**: tall condos with balconies on every floor and glass railings.
+4. **Silhouettes.** More shapes than a straight prism: L and stepped plans already come from the
+   footprint; add stepped roof levels on long buildings, corner towers, roof terraces with
+   railings, and pitched roofs on some low shops.
+5. **Soft shading.**
+   - Darker vertex colour at the base of walls and in inside corners (baked ambient occlusion: no
+     cost per frame).
+   - Small random shifts in each building's wall and roof colour so a street of the same type
+     never looks copy-pasted.
+   - (A screen-space ambient occlusion pass, if the frame budget allows, comes in phase 8.)
+6. **Budget.** Detail only near the camera: trim and clutter are skipped for buildings beyond
+   about 250 m and on floors the camera flattens away. Target: downtown under 1 M triangles at the
+   furthest driving zoom (phase 4 uses about 0.55 M).
+
+**Done when:** you approve a before/after set of the same spots (downtown, Deco Beach, Calle Vieja,
+a suburb, the industrial area) and a drive through them.
+
 ## Phase 5: Props and vegetation (Blender, by script)
 
 1. **Make the list.** Write `assets/lowpoly/props.csv` with every prop kind and its typical size,
@@ -390,6 +438,8 @@ all gameplay works (aiming, clicking, interact prompts).
    - Shadows from the sun use a shadow map that follows the camera, covering what's on screen.
 2. **Night lights.**
    - Windows, lamps and signs glow (emissive palette cells), plus a bloom pass.
+   - Screen-space ambient occlusion (soft contact shadows), on a settings switch, if the frame
+     budget allows (baked corner shading already comes in phase 4b).
    - Street lights (13,068) each draw a soft light pool on the ground: an additive quad, so no
      real light is needed.
    - Only about 16 real point lights, the ones nearest the player, light up cars and walls.
