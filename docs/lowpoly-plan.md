@@ -448,6 +448,27 @@ look for comparison):
    vehicle model, so the visuals match the physics.
 6. **Boats** bob on the water; the helicopter rotor spins.
 
+**Built 2026-12-17, waiting for your review.** What came out, and where it differs from the steps:
+- `tools/blender/build_vehicles.py` makes all 30 vehicles of `public/vehicles/*.json` plus the
+  police helicopter: the 15 cars, police car and SUV, taxi, van, box truck, bus, motorbike, scooter
+  and 7 boats. Car bodies are lofted from cross-sections along the car (bonnet, windscreen, roof,
+  rear window, boot, wheel arches) from a short profile per model, so a Huracán, an X3 and a Mirage
+  have their own shapes; sizes, axles, tyres, doors, bonnet, boot and lamps come from the game's
+  own vehicle files, so the drawing matches the physics. 1,300–1,500 triangles per car, 29,904 in
+  all (630 KB). Review sheet: `docs/review/overhaul/lowpoly6/sheet_vehicles.png`.
+- **Changed, parts:** a car is one mesh, not separate part meshes. Every triangle is tagged with
+  its part and the vertex shader turns the parts: wheels roll with the distance driven and the
+  front ones steer, doors swing on their hinges, bonnet and boot (or tailgate) lift, rotors spin.
+  Lamps (head, tail and brake, indicators, reversing, light bar) are lit in the shader. One draw
+  call per car.
+- Paint is a colour per car (no colour cell swapping needed); police, taxi and bus keep their
+  livery. Damage: the dented side is pushed in, flat tyres sag, a burnt car turns charred, an
+  impact flashes. Not done: bumpers hanging off, smoke above 70% (the existing smoke effect stays).
+- Boats bob and roll on the water. The phase 5 boat models are reused, stretched to the game's sizes.
+- No glass see-through or people inside yet (phase 7, with the characters).
+- If the kit can't load, the old box cars are drawn; cars made before it arrives switch over.
+- Cost: well under 1 ms a frame for ~50 cars around the view.
+
 ## Phase 7: Characters (the hardest part)
 
 1. **Base body.** One low-poly unisex body, about 800–1,500 triangles, with a simple skeleton of

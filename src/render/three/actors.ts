@@ -1,6 +1,6 @@
 /**
- * Stand-in people, cars and the police helicopter for the 3D renderer (phase 3). Simple low-poly
- * bodies that move like the 2D ones; the real models come in phases 6 and 7 of docs/lowpoly-plan.md.
+ * People (stand-ins until phase 7), cars and the police helicopter for the 3D renderer. Vehicles are
+ * the Blender kit (vehkit.ts, phase 6); until it has loaded, or if it can't, simple boxes stand in.
  */
 import * as THREE from 'three';
 import type { HeliView, VehicleView } from '../api';
@@ -11,6 +11,7 @@ import type { Vec } from '../../map/types';
 import { hashStr } from '../../map/geom';
 import { palHex } from './palette';
 import { TNode, TPen } from './scene';
+import { hasVehicle, loadVehicleKit, vehicleMaterial, vehicleShape, vehicleUniforms, type VehicleUniforms } from './vehkit';
 
 const BOX = new THREE.BoxGeometry(1, 1, 1);
 const HEAD = new THREE.IcosahedronGeometry(1, 0);
@@ -255,81 +256,137 @@ function carHeight(m: VehicleModel): number {
 export class Car3D implements VehicleView {
   readonly root = new THREE.Group();
   private tilt = new THREE.Group();
-  private bodyMat: THREE.MeshStandardMaterial;
-  private body: THREE.Mesh;
+  private bodyMat?: THREE.MeshStandardMaterial;
   private heads: THREE.Mesh[] = [];
   private tails: THREE.Mesh[] = [];
   private bar: THREE.Mesh[] = [];
   private wheels: THREE.Group[] = [];
   private t = 0;
+  private color = 0xffffff;
+  /** The kit model (phase 6): one mesh, parts moved in its shader. */
+  private kit?: { mesh: THREE.Mesh; u: VehicleUniforms; mat: THREE.MeshStandardMaterial; r: number };
+  private spin = 0;
+  private last?: { x: number; z: number };
+  private phase = Math.random() * 10;
+  private destroyed = false;
 
   constructor(
     private model: VehicleModel,
     color: number,
   ) {
-    const L = model.length, W = model.width, H = carHeight(model);
     this.color = color;
-    this.bodyMat = new THREE.MeshStandardMaterial({ color, flatShading: true, roughness: 0.5, metalness: 0.1 });
+    this.root.add(this.tilt);
+    if (!this.build()) {
+      this.standIn();
+      void loadVehicleKit().then(() => {
+        if (this.destroyed || !hasVehicle(this.model.id)) return;
+        for (const c of [...this.tilt.children]) c.removeFromParent();
+        this.heads.length = this.tails.length = this.bar.length = this.wheels.length = 0;
+        this.bodyMat?.dispose();
+        this.bodyMat = undefined;
+        this.build();
+      });
+    }
+  }
+
+  /** The kit model, if the kit is in; false to draw the stand-in meanwhile. */
+  private build(): boolean {
+    const shape = vehicleShape(this.model.id);
+    if (!shape) return false;
+    const u = vehicleUniforms(shape, this.model.length / 2, this.model.width / 2, this.color);
+    const mat = vehicleMaterial(u);
+    const mesh = new THREE.Mesh(shape.geo, mat);
+    mesh.castShadow = true;
+    mesh.userData.shared = true;
+    this.tilt.add(mesh);
+    this.kit = { mesh, u, mat, r: shape.r };
+    return true;
+  }
+
+  private standIn(): void {
+    const model = this.model;
+    const L = model.length, W = model.width, H = carHeight(model);
+    this.bodyMat = new THREE.MeshStandardMaterial({ color: this.color, flatShading: true, roughness: 0.5, metalness: 0.1 });
     const two = model.class === 'moto' || model.class === 'scooter';
     const boat = model.class === 'boat';
     const lift = boat ? 0 : two ? 0.25 : 0.3;
     const big = H > 2;
-    this.body = caster(box(L, big ? H - lift : (H - lift) * 0.55, W, this.bodyMat, 0, lift));
-    this.tilt.add(this.body);
-    if (!two && !boat) {
-      // glasshouse: set back from the nose
-      const cabL = big ? L * 0.22 : L * 0.5;
-      const glass = box(cabL, big ? 0.6 : (H - lift) * 0.45, W * 0.86, solid(palHex('car_glass')), big ? L * 0.36 : -L * 0.05, big ? H - 1.3 : lift + (H - lift) * 0.55);
-      this.tilt.add(glass);
-      for (const sx of [-1, 1])
-        for (const sz of [-1, 1]) {
-          const wg = new THREE.Group();
-          wg.position.set(sx * L * 0.33, 0.33, sz * (W / 2 - 0.12));
-          wg.add(box(0.66, 0.66, 0.24, solid(palHex('tyre')), 0, -0.33));
-          this.tilt.add(wg);
-          if (sx > 0) this.wheels.push(wg);
-        }
+    this.tilt.add(caster(box(L, big ? H - lift : (H - lift) * 0.55, W, this.bodyMat, 0, lift)));
+    if (two || boat) return;
+    const cabL = big ? L * 0.22 : L * 0.5;
+    this.tilt.add(box(cabL, big ? 0.6 : (H - lift) * 0.45, W * 0.86, solid(palHex('car_glass')), big ? L * 0.36 : -L * 0.05, big ? H - 1.3 : lift + (H - lift) * 0.55));
+    for (const sx of [-1, 1])
       for (const sz of [-1, 1]) {
-        const h = box(0.06, 0.16, 0.34, glow(0xfff4d6, false), L / 2, lift + 0.25, sz * W * 0.32);
-        const t = box(0.06, 0.16, 0.34, glow(0xd8262a, false), -L / 2, lift + 0.3, sz * W * 0.32);
-        this.heads.push(h);
-        this.tails.push(t);
-        this.tilt.add(h, t);
+        const wg = new THREE.Group();
+        wg.position.set(sx * L * 0.33, 0.33, sz * (W / 2 - 0.12));
+        wg.add(box(0.66, 0.66, 0.24, solid(palHex('tyre')), 0, -0.33));
+        this.tilt.add(wg);
+        if (sx > 0) this.wheels.push(wg);
       }
-      if (model.class === 'police') {
-        for (const sz of [-1, 1]) {
-          const b = box(0.3, 0.12, W * 0.4, glow(sz < 0 ? 0xff2a2a : 0x2a5cff, false), -L * 0.05, lift + H * 0.98 - lift, sz * W * 0.22);
-          this.bar.push(b);
-          this.tilt.add(b);
-        }
-      }
+    for (const sz of [-1, 1]) {
+      const h = box(0.06, 0.16, 0.34, glow(0xfff4d6, false), L / 2, lift + 0.25, sz * W * 0.32);
+      const t = box(0.06, 0.16, 0.34, glow(0xd8262a, false), -L / 2, lift + 0.3, sz * W * 0.32);
+      this.heads.push(h);
+      this.tails.push(t);
+      this.tilt.add(h, t);
     }
-    this.root.add(this.tilt);
   }
 
   update(s: RigState, dt: number): void {
     this.t += dt;
+    this.tilt.rotation.z = (s.pitch ?? 0) * 0.5;
+    this.tilt.rotation.x = (s.roll ?? 0) * 0.5 + (s.lean ?? 0);
+    const k = this.kit;
+    if (!k) return this.updateStandIn(s);
+    const u = k.u;
+    const m = this.model;
+    // wheels roll with the distance driven (from where the car's node moved)
+    const node = this.root.parent;
+    if (node) {
+      const x = node.position.x, z = node.position.z;
+      if (this.last) {
+        const a = -node.rotation.y;
+        const d = (x - this.last.x) * Math.cos(a) + (z - this.last.z) * Math.sin(a);
+        if (Math.abs(d) < 5) this.spin -= d / Math.max(0.2, k.r);
+      }
+      this.last = { x, z };
+    }
+    const ang = u.uAng.value;
+    for (let w = 1; w <= 4; w++) ang[w] = this.spin;
+    u.uSteer.value = s.steer * 0.5;
+    for (let i = 0; i < m.doors.length && i < 4; i++) ang[5 + i] = (s.doors[i] ?? 0) * m.doors[i].open;
+    ang[9] = s.hood * 1.05;
+    ang[10] = -s.trunk * 1.15;
+    const tail = s.tailBroken ? 0 : s.brake ? 1 : s.headlights ? 0.45 : 0;
+    u.uLa.value.set(s.headlights && !s.headBroken ? 1 : 0, tail, s.indL ? 1 : 0, s.indR ? 1 : 0);
+    const ph = Math.floor(this.t * 6) % 2;
+    u.uLb.value.set(s.lightbar > 0 && ph === 0 ? 1 : 0, s.lightbar > 0 && ph === 1 ? 1 : 0, s.reverse ? 1 : 0, Math.min(1, s.flash) * 0.6);
+    const dn = s.dents;
+    u.uDent.value.set(dn[0] ?? 0, dn[1] ?? 0, dn[2] ?? 0, dn[3] ?? 0);
+    u.uPop.value.set(s.popped[0] ? 1 : 0, s.popped[1] ? 1 : 0, s.popped[2] ? 1 : 0, s.popped[3] ? 1 : 0);
+    u.uBurnt.value = s.burnt ? 1 : 0;
+    // boats ride the swell
+    if (m.class === 'boat') {
+      const big = m.length > 20 ? 0.25 : 1;
+      this.tilt.position.y = Math.sin(this.t * 1.4 + this.phase) * 0.07 * big;
+      this.tilt.rotation.x += Math.sin(this.t * 1.1 + this.phase * 2) * 0.035 * big;
+      this.tilt.rotation.z += Math.sin(this.t * 0.9 + this.phase) * 0.02 * big;
+    }
+  }
+
+  private updateStandIn(s: RigState): void {
     const lit = s.headlights && !s.headBroken;
     for (const h of this.heads) h.material = glow(0xfff4d6, lit);
     const tail = !s.tailBroken && (s.brake || s.headlights || s.reverse);
     for (const t of this.tails) t.material = glow(s.brake ? 0xff3030 : 0xd8262a, tail);
-    if (this.bar.length) {
-      const on = s.lightbar > 0;
-      const ph = Math.floor(this.t * 6) % 2;
-      this.bar[0].material = glow(0xff2a2a, on && ph === 0);
-      this.bar[1].material = glow(0x2a5cff, on && ph === 1);
-    }
     for (const w of this.wheels) w.rotation.y = -s.steer * 0.5;
-    this.bodyMat.color.set(s.burnt ? 0x2a2624 : this.color);
-    this.tilt.rotation.z = (s.pitch ?? 0) * 0.5;
-    this.tilt.rotation.x = (s.roll ?? 0) * 0.5 + (s.lean ?? 0);
+    this.bodyMat?.color.set(s.burnt ? 0x2a2624 : this.color);
   }
-
-  private color = 0xffffff;
 
   setColor(c: number): void {
     this.color = c;
-    this.bodyMat.color.set(c);
+    this.bodyMat?.color.set(c);
+    this.kit?.u.uPaint.value.set(c);
   }
 
   setOccupants(_list: { seat: Vec; hair: number; shirt: number }[]): void {}
@@ -337,7 +394,9 @@ export class Car3D implements VehicleView {
   setRaised(_up: boolean): void {}
 
   destroy(): void {
-    this.bodyMat.dispose();
+    this.destroyed = true;
+    this.bodyMat?.dispose();
+    this.kit?.mat.dispose();
   }
 
   get length(): number {
@@ -351,27 +410,64 @@ const HELI_H = 32;
 
 export class Heli3D implements HeliView {
   private rotor = new THREE.Group();
+  private kit?: VehicleUniforms;
+  private kitMat?: THREE.MeshStandardMaterial;
+  private body = new THREE.Group();
+  private t = 0;
   constructor(
     private node: TNode,
     private spot: TPen,
   ) {
-    const g = node.obj;
+    node.obj.add(this.body);
+    this.body.position.y = HELI_H;
+    if (!this.build()) {
+      this.standIn();
+      void loadVehicleKit().then(() => {
+        if (this.node.destroyed || !hasVehicle('heli')) return;
+        for (const c of [...this.body.children]) c.removeFromParent();
+        this.build();
+      });
+    }
+  }
+
+  private build(): boolean {
+    const shape = vehicleShape('heli');
+    if (!shape) return false;
+    this.kit = vehicleUniforms(shape, 3, 1, 0xffffff);
+    this.kitMat = vehicleMaterial(this.kit);
+    const mesh = new THREE.Mesh(shape.geo, this.kitMat);
+    mesh.castShadow = true;
+    mesh.userData.shared = true;
+    this.body.add(mesh);
+    return true;
+  }
+
+  private standIn(): void {
     const navy = solid(palHex('police_blue'));
-    g.add(caster(box(4.2, 1.8, 1.9, navy, 0.6, HELI_H)), box(5, 0.5, 0.4, navy, -3.6, HELI_H + 0.9), box(1.2, 0.8, 1.7, solid(palHex('car_glass')), 2.4, HELI_H + 0.5));
+    this.body.add(caster(box(4.2, 1.8, 1.9, navy, 0.6, 0)), box(5, 0.5, 0.4, navy, -3.6, 0.9), box(1.2, 0.8, 1.7, solid(palHex('car_glass')), 2.4, 0.5));
     const black = solid(palHex('black'));
-    this.rotor.position.set(0.6, HELI_H + 2.1, 0);
+    this.rotor.position.set(0.6, 2.1, 0);
     this.rotor.add(box(11, 0.08, 0.35, black), box(0.35, 0.08, 11, black));
-    g.add(this.rotor);
+    this.body.add(this.rotor);
   }
 
   set(x: number, y: number, angle: number, rotor: number, light: readonly [number, number], lightAlpha: number): void {
     this.node.position.set(x, y);
     this.node.rotation = angle;
     this.rotor.rotation.y = rotor;
+    if (this.kit) {
+      const a = this.kit.uAng.value;
+      a[11] = rotor;
+      a[12] = rotor * 2.7;
+      this.t += 1 / 60;
+      this.kit.uLb.value.set(Math.floor(this.t * 1.5) % 2 ? 1 : 0, 0, 0, 0);
+      this.kit.uLa.value.set(0, 1, 0, 0);
+    }
     this.spot.clear().circle(light[0], light[1], 6).fill({ color: 0xfff2c0, alpha: 0.3 * lightAlpha });
   }
 
   destroy(): void {
+    this.kitMat?.dispose();
     this.node.destroy({ children: true });
     this.spot.destroy();
   }

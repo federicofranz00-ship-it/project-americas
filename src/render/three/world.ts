@@ -22,6 +22,7 @@ import { buildingMaterials, cut, propMaterial, squashY } from './bmats';
 import { Car3D, Heli3D, Rig3D } from './actors';
 import { Effects3D } from './effects';
 import { ThreeInterior } from './interior';
+import { loadVehicleKit } from './vehkit';
 
 const q = new URLSearchParams(location.search);
 const num = (k: string, d: number) => {
@@ -156,6 +157,8 @@ export class ThreeWorld implements GameRenderer {
 
   mapView(geo: MapGeometry): MapView {
     this.geo = geo;
+    // (the vehicle models load alongside the map; cars made before they arrive switch over then)
+    void loadVehicleKit();
     this.map = new ThreeMap(geo, this.mapRoot, { ground: this.groundMaterial, solid: this.material, props: propMaterial(), deck: this.deckMaterial, walls: this.bmats.walls, glass: this.bmats.glass, ghost: this.bmats.ghost });
     return this.map;
   }
