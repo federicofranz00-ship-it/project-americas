@@ -1,6 +1,7 @@
 /**
- * The city in 3D (phases 3-4 of docs/lowpoly-plan.md): ground, buildings (buildings.ts, made in a
- * worker), placeholder props and raised decks, built in 128 m chunks around the view. Every chunk is a handful of merged meshes.
+ * The city in 3D (phases 3-5 of docs/lowpoly-plan.md): ground, buildings (buildings.ts) and props
+ * (propkit.ts), both merged in a worker, and raised decks, built in 128 m chunks around the view. Every
+ * chunk is a handful of merged meshes.
  *
  * Ground shapes are the 2D map's own (src/map/build.ts), cut to the chunk square and drawn flat in
  * paint order with the depth test off (docs/lowpoly-style.md): overlapping shapes never flicker.
@@ -18,6 +19,7 @@ import { Geo } from './geo';
 import { toGeometry } from './scene';
 import { buildChunk, styleAt, type ChunkBuildings, type Style } from './buildings';
 import { buildingDepth, signMesh } from './bmats';
+import { buildProps, loadPropKit, type ChunkProps, type PropItem, type PropKit, type PropSoup } from './propkit';
 import { groundColor, pal } from './palette';
 
 export const CHUNK = 128;
@@ -47,6 +49,8 @@ export function standHeight(levels: LevelIndex, x: number, y: number, raised: bo
 export interface MapMaterials {
   ground: THREE.Material;
   solid: THREE.Material;
+  /** Props from the kit: vertex colours, wind sway, night glow. */
+  props: THREE.Material;
   deck: THREE.MeshStandardMaterial;
   walls: THREE.Material;
   glass: THREE.Material;
@@ -71,7 +75,10 @@ interface Chunk {
   bld?: { walls?: THREE.Mesh; glass?: THREE.Mesh; signs?: THREE.Mesh; ranges: Map<string, BRange> };
   /** Which building job is current (a chunk rebuilt meanwhile ignores the old reply). */
   token: number;
+  /** Props: standing (cast shadows) and flat (decals); `ptoken` is the current props job. */
   props?: THREE.Mesh;
+  flat?: THREE.Mesh;
+  ptoken: number;
   ghosts: Map<string, THREE.Mesh>;
   objects: number;
 }
@@ -99,6 +106,9 @@ export class ThreeMap implements MapView {
   budget = 6;
   private worker?: Worker;
   private token = 0;
+  /** The prop kit on this thread (only without a worker, or if the worker can't load it). */
+  private kit?: Promise<PropKit>;
+  private kitFailed = false;
 
   readonly deck: { alpha: number };
 
@@ -129,7 +139,12 @@ export class ThreeMap implements MapView {
     if (new URLSearchParams(location.search).get('worker') !== '0') {
       try {
         this.worker = new Worker(new URL('./bworker.ts', import.meta.url), { type: 'module' });
-        this.worker.onmessage = (e: MessageEvent<{ key: string; token: number; out: ChunkBuildings }>) => this.receive(e.data.key, e.data.token, e.data.out);
+        this.worker.onmessage = (e: MessageEvent<{ key: string; token: number; out: ChunkBuildings; ptoken: number; props?: ChunkProps; propsFail?: string }>) => {
+          const d = e.data;
+          if (d.props) this.receiveProps(d.key, d.ptoken, d.props);
+          else if (d.propsFail !== undefined) this.propsFailed(d.key, d.ptoken, d.propsFail);
+          else this.receive(d.key, d.token, d.out);
+        };
         this.worker.onerror = (e) => {
           console.warn('[3d] building worker failed, building on the main thread', e.message);
           this.worker = undefined;
@@ -236,7 +251,7 @@ export class ThreeMap implements MapView {
 
   private build(cx: number, cy: number): void {
     const k = key(cx, cy);
-    const c: Chunk = { key: k, group: new THREE.Group(), meshes: [], ghosts: new Map(), objects: 0, token: ++this.token };
+    const c: Chunk = { key: k, group: new THREE.Group(), meshes: [], ghosts: new Map(), objects: 0, token: ++this.token, ptoken: 0 };
     const x0 = cx * CHUNK, y0 = cy * CHUNK, x1 = x0 + CHUNK, y1 = y0 + CHUNK;
     const ground = new Geo(), solid = new Geo(), deck = new Geo();
 
@@ -312,19 +327,69 @@ export class ThreeMap implements MapView {
   }
 
   private buildProps(c: Chunk, k: string): void {
-    if (c.props) {
-      c.props.geometry.dispose();
-      c.props.removeFromParent();
-      c.meshes.splice(c.meshes.indexOf(c.props), 1);
-      c.props = undefined;
+    const list = this.pIdx.get(k) ?? [];
+    c.objects += list.length;
+    const token = (c.ptoken = ++this.token);
+    if (this.kitFailed) return this.placeholderProps(c, k);
+    const items: PropItem[] = list.map((p) => ({
+      id: p.id, type: p.type, sp: p.sp, x: p.x, y: p.y, rot: p.rot, w: p.w, h: p.h, to: p.to, variant: p.variant,
+      fell: BREAKABLE.has(p.type) ? knocked.get(p.id) : undefined,
+    }));
+    if (this.worker) {
+      this.worker.postMessage({ props: true, key: k, token, items, base: import.meta.env.BASE_URL });
+      return;
     }
+    (this.kit ??= loadPropKit(import.meta.env.BASE_URL))
+      .then((kit) => this.receiveProps(k, token, buildProps(items, kit)))
+      .catch((err) => this.propsFailed(k, token, String(err)));
+  }
+
+  private dropProps(c: Chunk): void {
+    for (const m of [c.props, c.flat]) {
+      if (!m) continue;
+      m.geometry.dispose();
+      m.removeFromParent();
+      c.meshes.splice(c.meshes.indexOf(m), 1);
+    }
+    c.props = c.flat = undefined;
+  }
+
+  private receiveProps(k: string, token: number, out: ChunkProps): void {
+    const c = this.chunks.get(k);
+    if (!c || c.ptoken !== token) return;
+    this.dropProps(c);
+    const add = (s: PropSoup, cast: boolean) => {
+      if (!s.pos.length) return undefined;
+      const g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.BufferAttribute(s.pos, 3));
+      g.setAttribute('color', new THREE.BufferAttribute(s.col, 3, true));
+      g.setAttribute('fx', new THREE.BufferAttribute(s.fx, 2, true));
+      g.computeBoundingSphere();
+      const m = new THREE.Mesh(g, this.mats.props);
+      m.castShadow = cast;
+      m.receiveShadow = true;
+      if (cast) m.customDepthMaterial = buildingDepth;
+      m.userData.shared = true;
+      c.group.add(m);
+      c.meshes.push(m);
+      return m;
+    };
+    c.props = add(out.solid, true);
+    c.flat = add(out.flat, false);
+  }
+
+  /** The kit didn't load: say so once and fall back on the simple stand-ins. */
+  private propsFailed(k: string, token: number, why: string): void {
+    if (!this.kitFailed) console.warn('[3d] prop kit failed to load, drawing stand-ins:', why);
+    this.kitFailed = true;
+    const c = this.chunks.get(k);
+    if (c && c.ptoken === token) this.placeholderProps(c, k);
+  }
+
+  private placeholderProps(c: Chunk, k: string): void {
+    this.dropProps(c);
     const g = new Geo();
-    let n = 0;
-    for (const p of this.pIdx.get(k) ?? []) {
-      propGeo(g, p);
-      n++;
-    }
-    c.objects += n;
+    for (const p of this.pIdx.get(k) ?? []) propGeo(g, p);
     c.props = this.mesh(c, g, this.mats.solid, { cast: true });
   }
 
@@ -454,7 +519,7 @@ class BuildingFade implements Drawable {
 
 // --- pieces ------------------------------------------------------------------------------------
 
-/** A stand-in for each prop until the low-poly kit arrives (phase 5). */
+/** A stand-in for each prop, if the prop kit (propkit.ts) can't be loaded. */
 function propGeo(g: Geo, p: Prop): void {
   const x = p.x, y = p.y, r = p.rot ?? 0;
   const fell = BREAKABLE.has(p.type) ? knocked.get(p.id) : undefined;

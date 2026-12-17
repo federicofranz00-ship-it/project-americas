@@ -666,8 +666,14 @@ class B {
     if (this.kind === 'shop' || this.kind === 'food') {
       const c = pal(AWNINGS[hash(this.b.id + 'a') % AWNINGS.length]);
       const s0 = 0.3, s1 = e.L - 0.3;
-      this.solid.quad(at(e, s0, 3.05), at(e, s1, 3.05), at(e, s1, 2.55, 1.3), at(e, s0, 2.55, 1.3), c);
-      this.solid.quad(at(e, s0, 2.55, 1.3), at(e, s1, 2.55, 1.3), at(e, s1, 2.3, 1.3), at(e, s0, 2.3, 1.3), shade(c, 0.85));
+      // striped canvas (plain in the phase 4 look)
+      const n = this.detail ? Math.max(2, Math.round((s1 - s0) / 0.55)) : 1;
+      const white = pal('canvas_white');
+      for (let k = 0; k < n; k++) {
+        const a = s0 + ((s1 - s0) * k) / n, b = s0 + ((s1 - s0) * (k + 1)) / n, ck = k % 2 ? white : c;
+        this.solid.quad(at(e, a, 3.05), at(e, b, 3.05), at(e, b, 2.55, 1.3), at(e, a, 2.55, 1.3), ck);
+        this.solid.quad(at(e, a, 2.55, 1.3), at(e, b, 2.55, 1.3), at(e, b, 2.3, 1.3), at(e, a, 2.3, 1.3), shade(ck, 0.85));
+      }
       this.sign(e, 3.2, 4);
     }
     return out;

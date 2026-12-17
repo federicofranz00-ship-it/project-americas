@@ -20,6 +20,8 @@ export const cut = {
   /** Camera height (m): buildings flatten above part of it, so a tower never reaches the lens. */
   uCamY: { value: 1000 },
   uSq: { value: new THREE.Vector2(0.35, 0.25) },
+  /** Seconds, for the wind in leaves. */
+  uTime: { value: 0 },
 };
 
 /** Vertex code: heights above a share of the camera's (uSq.x) flatten smoothly towards uSq.x + uSq.y of it. */
@@ -147,4 +149,36 @@ export function signMesh(signs: SignQuad[]): THREE.Mesh | undefined {
   const mesh = new THREE.Mesh(geo, m);
   mesh.userData.ownMaterial = true;
   return mesh;
+}
+
+/**
+ * Props from the kit (propkit.ts): vertex colours, flat shading, the same flattening near the camera,
+ * leaves swaying in the wind (attribute fx.x, more towards the top) and lamps glowing at night (fx.y).
+ */
+export function propMaterial(): THREE.MeshStandardMaterial {
+  const m = new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.88, metalness: 0, side: THREE.DoubleSide });
+  m.onBeforeCompile = (s) => {
+    s.uniforms.uCamY = cut.uCamY;
+    s.uniforms.uSq = cut.uSq;
+    s.uniforms.uTime = cut.uTime;
+    s.uniforms.uNight = cut.uNight;
+    s.vertexShader = s.vertexShader
+      .replace('#include <common>', '#include <common>\nuniform float uCamY;\nuniform vec2 uSq;\nuniform float uTime;\nattribute vec2 fx;\nvarying float vGlow;')
+      .replace(
+        '#include <begin_vertex>',
+        `${SQUASH}
+vGlow = fx.y;
+if (fx.x > 0.0) {
+  float ph = transformed.x * 0.21 + transformed.z * 0.17;
+  float gust = 0.75 + 0.25 * sin(uTime * 0.31 + transformed.x * 0.013);
+  transformed.x += sin(uTime * 1.3 + ph) * fx.x * 0.2 * gust;
+  transformed.z += cos(uTime * 1.07 + ph * 1.3) * fx.x * 0.14 * gust;
+}`,
+      );
+    s.fragmentShader = s.fragmentShader
+      .replace('#include <common>', '#include <common>\nuniform float uNight;\nvarying float vGlow;')
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += vColor.rgb * vGlow * (0.18 + uNight * 1.6);');
+  };
+  m.customProgramCacheKey = () => 'props';
+  return m;
 }

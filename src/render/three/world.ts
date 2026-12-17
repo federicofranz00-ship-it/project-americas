@@ -15,7 +15,7 @@ import type { VehicleModel } from '../../vehicles/model';
 import { Z_DECK } from '../layers';
 import { TNode, TPen } from './scene';
 import { ThreeMap, standHeight } from './map';
-import { buildingMaterials, cut } from './bmats';
+import { buildingMaterials, cut, propMaterial } from './bmats';
 import { Car3D, Heli3D, Rig3D } from './actors';
 import { Effects3D } from './effects';
 import { ThreeInterior } from './interior';
@@ -150,7 +150,7 @@ export class ThreeWorld implements GameRenderer {
 
   mapView(geo: MapGeometry): MapView {
     this.geo = geo;
-    this.map = new ThreeMap(geo, this.mapRoot, { ground: this.groundMaterial, solid: this.material, deck: this.deckMaterial, walls: this.bmats.walls, glass: this.bmats.glass, ghost: this.bmats.ghost });
+    this.map = new ThreeMap(geo, this.mapRoot, { ground: this.groundMaterial, solid: this.material, props: propMaterial(), deck: this.deckMaterial, walls: this.bmats.walls, glass: this.bmats.glass, ghost: this.bmats.ghost });
     return this.map;
   }
 
@@ -266,6 +266,7 @@ export class ThreeWorld implements GameRenderer {
     this.sun.color.setHex(dusk > 0.1 ? 0xffc89a : 0xfff3df);
     (this.scene.background as THREE.Color).copy(DAY_SKY).lerp(NIGHT_SKY, nightK);
     cut.uNight.value = nightK;
+    cut.uTime.value = performance.now() / 1000;
     // traffic switches its lights on at dusk (the player's own car uses its switch)
     const lamps = nightK > 0.35;
     if (game?.traffic) for (const a of game.traffic.agents.values()) a.v.headlights = lamps;

@@ -400,6 +400,27 @@ look for comparison):
 7. **Ground decals** (oil, cracks, manholes, drains, leaves; 35,779 of them): flat quads with small
    palette shapes, plus the wear spots as low-poly stains. No grids this time.
 
+**Built 2026-12-17, waiting for your review.** What came out, and where it differs from the steps:
+- The kit: 176 prop kinds, 352 models (2–8 variants each), 44,306 triangles in all, made by
+  `tools/blender/build_props.py` from one builder per family in `tools/blender/props/` (street,
+  yard, industry, vehicles, beach, vegetation, decals). Every one of the city's 304k props and
+  road items finds a model. Review sheets: `docs/review/overhaul/lowpoly5/sheet_*.png`.
+- Vegetation: 6 palm kinds, 7 tree kinds, mangrove, 12 bush kinds (sea oats and dune grass among
+  them), planters and potted palms; each gets a random turn, size (±14%) and shade. Leaves sway
+  in the wind in the vertex shader, more towards the top.
+- **Changed, export:** no `.glb` files. The kit is one small binary (`public/lowpoly/props.bin`,
+  840 KB: positions at 1/128 m and one palette colour per triangle) plus `props.json` (where each
+  model starts). The building worker reads it directly, so no glTF loader or gltf-transform.
+- **Changed, placement:** no instancing. The worker copies every prop of a 128 m chunk into two
+  merged meshes (standing props that cast shadows; flat ones such as decals and stepping
+  stones), so a chunk costs 2 draw calls whatever it holds. Knocked-over props lie on the
+  ground; power lines hang between poles with a little sag; lamps and signals glow at night.
+  If the kit can't load, the old simple stand-ins are drawn instead.
+- Shop awnings are drawn by the buildings (now striped), so the map's own awning props are skipped.
+- Cost: props add 50k–75k triangles around the view; whole frames 350k–530k triangles and 1–5 ms
+  to draw at the furthest driving zoom. Merging the busiest chunk (557 props) takes 9 ms in the worker.
+- Cars and boats got simple low-poly models here; phase 6 still makes the real driven cars.
+
 ## Phase 6: Vehicles
 
 1. **Model list** (keep the real-name base trims):
