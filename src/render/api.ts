@@ -188,6 +188,24 @@ export interface HeliView {
   destroy(): void;
 }
 
+/** What Game needs from a renderer besides drawing the world. */
+export interface GameRenderer extends WorldRenderer {
+  init(mount: HTMLElement): Promise<void>;
+  readonly canvas: HTMLCanvasElement;
+  /** Screen size in CSS pixels. */
+  readonly screen: { width: number; height: number };
+  /** Short name for the stats panel (webgl, webgpu, three...). */
+  readonly backend: string;
+  /** A tilted (3D) view says where a screen point lands on the ground and what ground is in view; a flat view has none. */
+  readonly projection?: Projection;
+}
+
+export interface Projection {
+  screenToWorld(px: number, py: number): { x: number; y: number };
+  /** The bounding box of the ground in view, grown by `margin` metres. */
+  viewRect(margin: number): Rect;
+}
+
 export interface Rect {
   x0: number;
   y0: number;

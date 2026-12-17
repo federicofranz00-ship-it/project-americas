@@ -1,4 +1,5 @@
 import { PixiWorld } from '../render/pixi/world';
+import type { GameRenderer } from '../render/api';
 import { inventory } from '../inventory/inventory';
 import { Crime } from '../crime/crime';
 import { Economy } from '../economy/economy';
@@ -46,7 +47,7 @@ export class Game {
   loop!: GameLoop;
 
   /** The renderer (src/render/api.ts). Gameplay code draws only through this. */
-  readonly gfx = new PixiWorld();
+  gfx!: GameRenderer;
 
   map?: MapWorld;
   minimap?: Minimap;
@@ -76,6 +77,8 @@ export class Game {
   private statsTimer = 0;
 
   async init(mount: HTMLElement): Promise<void> {
+    // ?r=3d: the low-poly 3D renderer (docs/lowpoly-plan.md, phase 3); the 2D one stays the default
+    this.gfx = new URLSearchParams(location.search).get('r') === '3d' ? new (await import('../render/three/world')).ThreeWorld() : new PixiWorld();
     await this.gfx.init(mount);
     this.input = new Input(this.gfx.canvas);
     this.debugDraw = new PhysicsDebugDraw(this.physics, this.gfx.pen('debug'));
@@ -226,7 +229,7 @@ export class Game {
         moveState: c?.moveState ?? '-',
         zoom: this.camera.zoom,
         device: this.input.padConnected ? `${this.input.lastDevice} (pad connected)` : this.input.lastDevice,
-        renderer: this.gfx.app.renderer.name,
+        renderer: this.gfx.backend,
         map: this.map ? `${this.map.renderer.stats.chunks} chunks, ${this.map.renderer.stats.objects} objects, ${this.interiors?.liveCount ?? 0} interiors, ${this.vehicles?.count ?? 0} cars (${this.traffic?.agents.size ?? 0} traffic), ${this.peds?.count ?? 0} people (${this.peds?.life.count ?? 0} inside), ${this.vehicles?.effects.count ?? 0} particles` : '-',
       },
     });

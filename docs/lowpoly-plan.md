@@ -214,6 +214,27 @@ goes behind one interface, so gameplay code never touches the renderer.
 **Done when:** with `?r=3d` you can drive across the whole city with grey boxes for buildings, and
 all gameplay works (aiming, clicking, interact prompts).
 
+**Done 2026-12-17** (`src/render/three/`). What came out of it:
+- `world.ts`: scene, camera, sun and sky light with shadows, day and night, the performance meter
+  (bottom left). URL settings: `?r=3d&tilt=25&fov=30&hour=13&shadows=0&perf=0`.
+- The game asks the renderer where screen points land (`GameRenderer.projection`), so aiming,
+  clicking and what counts as "in view" follow the tilted camera; checked: a point projected to
+  the screen and back lands on the same spot.
+- `map.ts`: 128 m chunks, each ground shape cut to its chunk and drawn in paint order (one draw call
+  of ground per chunk); medians, fences, hedges and garden walls stand up; buildings are coloured
+  boxes (floors x 3.2 m) that hide while their interior shows; props are simple stand-ins; decks
+  at 7 m on pillars with sloping ramps; people and cars are lifted onto them.
+- `scene.ts` (groups and flat overlays), `actors.ts` (stand-in people, cars, helicopter),
+  `effects.ts` (particles, skid marks), `interior.ts` (floors, waist-high walls, furniture boxes).
+  A big dimming sheet in the object layer splits the frame in two passes, as the 2D draw order does.
+- Measured on the laptop (Iris Xe) at 1280x760, by day with shadows: 6-11 ms a frame, 40-250 draw
+  calls, 60-120k triangles; driving at 140 km/h: median 11 ms, worst 23 ms. A chunk takes 1.4 ms
+  to build (worst 38 ms). Jumping across the map stalls for up to about 1.3 s, as in 2D (the game's
+  own loading, not the drawing).
+- Left for later: building chunks in a Web Worker (on the main thread, at most 6 ms a frame, is
+  smooth so far); the moving-water shader; street lamps and lit windows at night (night is only
+  darker); towers in front of the player (phase 4.6).
+
 ## Phase 4: Buildings (made in the game from footprints, not in Blender)
 
 25,018 buildings cannot each be modelled by hand. They are built in the chunk worker from

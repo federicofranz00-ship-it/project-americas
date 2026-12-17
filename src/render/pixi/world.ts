@@ -4,7 +4,7 @@
  * src/render/pixi/ may still treat them as such (`asPixi`).
  */
 import { Application, Container, Graphics } from 'pixi.js';
-import type { Drawable, Layer, MapView, Node, Pen, WorldRenderer } from '../api';
+import type { Drawable, GameRenderer, Layer, MapView, Node, Pen } from '../api';
 import type { MapGeometry } from '../../map/build';
 import { MapArt } from './map/art';
 import { MapRenderer } from './map/render';
@@ -21,8 +21,11 @@ import type { Building } from '../../map/types';
 import { PixiInterior } from './interior';
 import { Z_BEAMS, Z_CHARACTER, Z_VEHICLE } from '../layers';
 
-export class PixiWorld implements WorldRenderer {
+export class PixiWorld implements GameRenderer {
   readonly name = 'pixi';
+  get backend(): string {
+    return this.app.renderer.name;
+  }
   readonly app = new Application();
   /** Meter-scaled world. Children are positioned in meters. */
   readonly worldLayer = new Container();

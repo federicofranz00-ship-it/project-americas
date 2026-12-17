@@ -1,4 +1,4 @@
-import type { WorldRenderer } from '../render/api';
+import type { GameRenderer, Projection } from '../render/api';
 import { PPM } from './units';
 
 /**
@@ -30,6 +30,8 @@ export class Camera {
   private shakeT = 0;
   viewW = 1;
   viewH = 1;
+  /** Set by a tilted 3D renderer: screen points and the view are found by casting onto the ground. */
+  private proj?: Projection;
 
   resize(w: number, h: number): void {
     this.viewW = w;
@@ -88,7 +90,8 @@ export class Camera {
     return PPM * this.zoom;
   }
 
-  apply(gfx: WorldRenderer): void {
+  apply(gfx: GameRenderer): void {
+    this.proj = gfx.projection;
     const s = this.scale;
     const ru = this.rumble, rt = this.rumbleT;
     const sx = (this.shakeAmp > 0 ? Math.sin(this.shakeT * 53) * this.shakeAmp * 0.25 : 0) + ru * (Math.sin(rt * 37) + 0.5 * Math.sin(rt * 91));
@@ -97,12 +100,14 @@ export class Camera {
   }
 
   screenToWorld(px: number, py: number): { x: number; y: number } {
+    if (this.proj) return this.proj.screenToWorld(px, py);
     const s = this.scale;
     return { x: (px - this.viewW / 2) / s + this.x, y: (py - this.viewH / 2) / s + this.y };
   }
 
   /** Visible world rectangle in meters (for culling and streaming). */
   viewRect(margin = 0): { x0: number; y0: number; x1: number; y1: number } {
+    if (this.proj) return this.proj.viewRect(margin);
     const hw = this.viewW / 2 / this.scale + margin;
     const hh = this.viewH / 2 / this.scale + margin;
     return { x0: this.x - hw, y0: this.y - hh, x1: this.x + hw, y1: this.y + hh };
