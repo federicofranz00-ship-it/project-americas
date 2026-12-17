@@ -12,3 +12,4 @@ assets/raw
 .vercel
 .env*
 assets/refs/overhaul/
+__pycache__/

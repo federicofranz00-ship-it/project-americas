@@ -1,0 +1,1154 @@
+{
+ "stucco_white": {
+  "c": 0,
+  "r": 0,
+  "emit": false,
+  "hex": "#F2EDE3"
+ },
+ "stucco_cream": {
+  "c": 1,
+  "r": 0,
+  "emit": false,
+  "hex": "#EFE3C8"
+ },
+ "stucco_sand": {
+  "c": 2,
+  "r": 0,
+  "emit": false,
+  "hex": "#E8D2A8"
+ },
+ "stucco_peach": {
+  "c": 3,
+  "r": 0,
+  "emit": false,
+  "hex": "#F4C7A6"
+ },
+ "stucco_coral": {
+  "c": 4,
+  "r": 0,
+  "emit": false,
+  "hex": "#EE8F7A"
+ },
+ "stucco_salmon": {
+  "c": 5,
+  "r": 0,
+  "emit": false,
+  "hex": "#F3A99A"
+ },
+ "stucco_pink": {
+  "c": 6,
+  "r": 0,
+  "emit": false,
+  "hex": "#F2B5C4"
+ },
+ "stucco_lilac": {
+  "c": 7,
+  "r": 0,
+  "emit": false,
+  "hex": "#C9B6DD"
+ },
+ "stucco_mint": {
+  "c": 8,
+  "r": 0,
+  "emit": false,
+  "hex": "#A9DCC6"
+ },
+ "stucco_seafoam": {
+  "c": 9,
+  "r": 0,
+  "emit": false,
+  "hex": "#8FCFC0"
+ },
+ "stucco_sky": {
+  "c": 10,
+  "r": 0,
+  "emit": false,
+  "hex": "#A8D2E8"
+ },
+ "stucco_teal": {
+  "c": 11,
+  "r": 0,
+  "emit": false,
+  "hex": "#5FB3AE"
+ },
+ "stucco_butter": {
+  "c": 12,
+  "r": 0,
+  "emit": false,
+  "hex": "#F3DE8A"
+ },
+ "stucco_lime": {
+  "c": 13,
+  "r": 0,
+  "emit": false,
+  "hex": "#CFE3A0"
+ },
+ "stucco_grey": {
+  "c": 14,
+  "r": 0,
+  "emit": false,
+  "hex": "#CFCBC4"
+ },
+ "stucco_dark": {
+  "c": 15,
+  "r": 0,
+  "emit": false,
+  "hex": "#8E8B86"
+ },
+ "brick": {
+  "c": 0,
+  "r": 1,
+  "emit": false,
+  "hex": "#B5654A"
+ },
+ "brick_dark": {
+  "c": 1,
+  "r": 1,
+  "emit": false,
+  "hex": "#8C4A38"
+ },
+ "concrete": {
+  "c": 2,
+  "r": 1,
+  "emit": false,
+  "hex": "#BDB8AE"
+ },
+ "concrete_dark": {
+  "c": 3,
+  "r": 1,
+  "emit": false,
+  "hex": "#8F8A82"
+ },
+ "metal": {
+  "c": 4,
+  "r": 1,
+  "emit": false,
+  "hex": "#A7ADB3"
+ },
+ "metal_dark": {
+  "c": 5,
+  "r": 1,
+  "emit": false,
+  "hex": "#6C737A"
+ },
+ "wood": {
+  "c": 6,
+  "r": 1,
+  "emit": false,
+  "hex": "#A87B52"
+ },
+ "wood_dark": {
+  "c": 7,
+  "r": 1,
+  "emit": false,
+  "hex": "#6E4E33"
+ },
+ "trim_white": {
+  "c": 8,
+  "r": 1,
+  "emit": false,
+  "hex": "#FAF8F2"
+ },
+ "black": {
+  "c": 9,
+  "r": 1,
+  "emit": false,
+  "hex": "#2B2B2E"
+ },
+ "navy": {
+  "c": 10,
+  "r": 1,
+  "emit": false,
+  "hex": "#2E3D5C"
+ },
+ "cladding_blue": {
+  "c": 11,
+  "r": 1,
+  "emit": false,
+  "hex": "#6F8FA8"
+ },
+ "cladding_green": {
+  "c": 12,
+  "r": 1,
+  "emit": false,
+  "hex": "#6E9A7E"
+ },
+ "cladding_red": {
+  "c": 13,
+  "r": 1,
+  "emit": false,
+  "hex": "#A8564B"
+ },
+ "cladding_cream": {
+  "c": 14,
+  "r": 1,
+  "emit": false,
+  "hex": "#DCD3BC"
+ },
+ "rust": {
+  "c": 15,
+  "r": 1,
+  "emit": false,
+  "hex": "#8E5535"
+ },
+ "glass": {
+  "c": 0,
+  "r": 2,
+  "emit": false,
+  "hex": "#6E93A8"
+ },
+ "glass_dark": {
+  "c": 1,
+  "r": 2,
+  "emit": false,
+  "hex": "#3F5869"
+ },
+ "glass_light": {
+  "c": 2,
+  "r": 2,
+  "emit": false,
+  "hex": "#9CC3D5"
+ },
+ "frame": {
+  "c": 3,
+  "r": 2,
+  "emit": false,
+  "hex": "#E6E2DA"
+ },
+ "frame_dark": {
+  "c": 4,
+  "r": 2,
+  "emit": false,
+  "hex": "#45484D"
+ },
+ "door_wood": {
+  "c": 5,
+  "r": 2,
+  "emit": false,
+  "hex": "#8A5A38"
+ },
+ "door_teal": {
+  "c": 6,
+  "r": 2,
+  "emit": false,
+  "hex": "#3E8E8A"
+ },
+ "door_red": {
+  "c": 7,
+  "r": 2,
+  "emit": false,
+  "hex": "#B4473C"
+ },
+ "garage_door": {
+  "c": 8,
+  "r": 2,
+  "emit": false,
+  "hex": "#D9D5CC"
+ },
+ "roller_door": {
+  "c": 9,
+  "r": 2,
+  "emit": false,
+  "hex": "#9FA4A8"
+ },
+ "shop_glass": {
+  "c": 10,
+  "r": 2,
+  "emit": false,
+  "hex": "#7FA8BC"
+ },
+ "window_warm": {
+  "c": 11,
+  "r": 2,
+  "emit": true,
+  "hex": "#FFD58A"
+ },
+ "window_cool": {
+  "c": 12,
+  "r": 2,
+  "emit": true,
+  "hex": "#CFE8FF"
+ },
+ "window_tv": {
+  "c": 13,
+  "r": 2,
+  "emit": true,
+  "hex": "#9FC8FF"
+ },
+ "lobby": {
+  "c": 14,
+  "r": 2,
+  "emit": true,
+  "hex": "#FFE9C2"
+ },
+ "shop_lit": {
+  "c": 15,
+  "r": 2,
+  "emit": true,
+  "hex": "#FFF1D0"
+ },
+ "terracotta": {
+  "c": 0,
+  "r": 3,
+  "emit": false,
+  "hex": "#C1653F"
+ },
+ "terracotta_dark": {
+  "c": 1,
+  "r": 3,
+  "emit": false,
+  "hex": "#9E4C30"
+ },
+ "shingle": {
+  "c": 2,
+  "r": 3,
+  "emit": false,
+  "hex": "#7A7D82"
+ },
+ "shingle_dark": {
+  "c": 3,
+  "r": 3,
+  "emit": false,
+  "hex": "#55585E"
+ },
+ "roof_light": {
+  "c": 4,
+  "r": 3,
+  "emit": false,
+  "hex": "#CFCBC2"
+ },
+ "roof_mid": {
+  "c": 5,
+  "r": 3,
+  "emit": false,
+  "hex": "#B4AFA5"
+ },
+ "roof_gravel": {
+  "c": 6,
+  "r": 3,
+  "emit": false,
+  "hex": "#A39E94"
+ },
+ "roof_tar": {
+  "c": 7,
+  "r": 3,
+  "emit": false,
+  "hex": "#5D5B58"
+ },
+ "membrane": {
+  "c": 8,
+  "r": 3,
+  "emit": false,
+  "hex": "#E9E7E1"
+ },
+ "solar": {
+  "c": 9,
+  "r": 3,
+  "emit": false,
+  "hex": "#2F4E78"
+ },
+ "parapet": {
+  "c": 10,
+  "r": 3,
+  "emit": false,
+  "hex": "#DAD5CB"
+ },
+ "roof_green": {
+  "c": 11,
+  "r": 3,
+  "emit": false,
+  "hex": "#6E8E5E"
+ },
+ "roof_red": {
+  "c": 12,
+  "r": 3,
+  "emit": false,
+  "hex": "#A84A3E"
+ },
+ "roof_blue": {
+  "c": 13,
+  "r": 3,
+  "emit": false,
+  "hex": "#4E6E8E"
+ },
+ "tank": {
+  "c": 14,
+  "r": 3,
+  "emit": false,
+  "hex": "#E2DED6"
+ },
+ "duct": {
+  "c": 15,
+  "r": 3,
+  "emit": false,
+  "hex": "#B9BDC1"
+ },
+ "asphalt": {
+  "c": 0,
+  "r": 4,
+  "emit": false,
+  "hex": "#4B4E53"
+ },
+ "asphalt_light": {
+  "c": 1,
+  "r": 4,
+  "emit": false,
+  "hex": "#5D6066"
+ },
+ "asphalt_old": {
+  "c": 2,
+  "r": 4,
+  "emit": false,
+  "hex": "#6A6C6E"
+ },
+ "sidewalk": {
+  "c": 3,
+  "r": 4,
+  "emit": false,
+  "hex": "#C9C4BA"
+ },
+ "sidewalk_dark": {
+  "c": 4,
+  "r": 4,
+  "emit": false,
+  "hex": "#B3AEA4"
+ },
+ "curb": {
+  "c": 5,
+  "r": 4,
+  "emit": false,
+  "hex": "#D8D4CC"
+ },
+ "slab": {
+  "c": 6,
+  "r": 4,
+  "emit": false,
+  "hex": "#BEB9AF"
+ },
+ "pavers": {
+  "c": 7,
+  "r": 4,
+  "emit": false,
+  "hex": "#C9A98A"
+ },
+ "brick_paving": {
+  "c": 8,
+  "r": 4,
+  "emit": false,
+  "hex": "#B07A5A"
+ },
+ "travertine": {
+  "c": 9,
+  "r": 4,
+  "emit": false,
+  "hex": "#E3D7C0"
+ },
+ "plaza": {
+  "c": 10,
+  "r": 4,
+  "emit": false,
+  "hex": "#D8CCB8"
+ },
+ "cobble": {
+  "c": 11,
+  "r": 4,
+  "emit": false,
+  "hex": "#9A948A"
+ },
+ "mark_white": {
+  "c": 12,
+  "r": 4,
+  "emit": false,
+  "hex": "#EDEDE6"
+ },
+ "mark_yellow": {
+  "c": 13,
+  "r": 4,
+  "emit": false,
+  "hex": "#E8C34A"
+ },
+ "mark_red": {
+  "c": 14,
+  "r": 4,
+  "emit": false,
+  "hex": "#C64A3E"
+ },
+ "mark_blue": {
+  "c": 15,
+  "r": 4,
+  "emit": false,
+  "hex": "#3E6FB0"
+ },
+ "grass": {
+  "c": 0,
+  "r": 5,
+  "emit": false,
+  "hex": "#7FB45A"
+ },
+ "grass_dark": {
+  "c": 1,
+  "r": 5,
+  "emit": false,
+  "hex": "#5F9443"
+ },
+ "lawn_dry": {
+  "c": 2,
+  "r": 5,
+  "emit": false,
+  "hex": "#B5B871"
+ },
+ "sand": {
+  "c": 3,
+  "r": 5,
+  "emit": false,
+  "hex": "#E8D4A4"
+ },
+ "wet_sand": {
+  "c": 4,
+  "r": 5,
+  "emit": false,
+  "hex": "#CDB585"
+ },
+ "dirt": {
+  "c": 5,
+  "r": 5,
+  "emit": false,
+  "hex": "#A98463"
+ },
+ "gravel": {
+  "c": 6,
+  "r": 5,
+  "emit": false,
+  "hex": "#A79F92"
+ },
+ "water": {
+  "c": 7,
+  "r": 5,
+  "emit": false,
+  "hex": "#3FA7C9"
+ },
+ "water_deep": {
+  "c": 8,
+  "r": 5,
+  "emit": false,
+  "hex": "#2B7FA6"
+ },
+ "pool": {
+  "c": 9,
+  "r": 5,
+  "emit": false,
+  "hex": "#5CC9E0"
+ },
+ "mulch": {
+  "c": 10,
+  "r": 5,
+  "emit": false,
+  "hex": "#6B4A33"
+ },
+ "groundcover": {
+  "c": 11,
+  "r": 5,
+  "emit": false,
+  "hex": "#4F8A45"
+ },
+ "terracotta_tile": {
+  "c": 12,
+  "r": 5,
+  "emit": false,
+  "hex": "#C98A64"
+ },
+ "rubber": {
+  "c": 13,
+  "r": 5,
+  "emit": false,
+  "hex": "#7A5A8A"
+ },
+ "foam": {
+  "c": 14,
+  "r": 5,
+  "emit": false,
+  "hex": "#F4FAFA"
+ },
+ "mud": {
+  "c": 15,
+  "r": 5,
+  "emit": false,
+  "hex": "#7E6247"
+ },
+ "leaf": {
+  "c": 0,
+  "r": 6,
+  "emit": false,
+  "hex": "#4E9A3E"
+ },
+ "leaf_dark": {
+  "c": 1,
+  "r": 6,
+  "emit": false,
+  "hex": "#3A7A30"
+ },
+ "leaf_light": {
+  "c": 2,
+  "r": 6,
+  "emit": false,
+  "hex": "#73B54F"
+ },
+ "palm_frond": {
+  "c": 3,
+  "r": 6,
+  "emit": false,
+  "hex": "#5DA144"
+ },
+ "palm_dark": {
+  "c": 4,
+  "r": 6,
+  "emit": false,
+  "hex": "#3F7F33"
+ },
+ "trunk": {
+  "c": 5,
+  "r": 6,
+  "emit": false,
+  "hex": "#8A6A48"
+ },
+ "trunk_palm": {
+  "c": 6,
+  "r": 6,
+  "emit": false,
+  "hex": "#A08560"
+ },
+ "hedge": {
+  "c": 7,
+  "r": 6,
+  "emit": false,
+  "hex": "#4A8A3A"
+ },
+ "hedge_dark": {
+  "c": 8,
+  "r": 6,
+  "emit": false,
+  "hex": "#3A7231"
+ },
+ "flower_pink": {
+  "c": 9,
+  "r": 6,
+  "emit": false,
+  "hex": "#E36E9B"
+ },
+ "flower_yellow": {
+  "c": 10,
+  "r": 6,
+  "emit": false,
+  "hex": "#F2C84B"
+ },
+ "flower_red": {
+  "c": 11,
+  "r": 6,
+  "emit": false,
+  "hex": "#D9483B"
+ },
+ "flower_purple": {
+  "c": 12,
+  "r": 6,
+  "emit": false,
+  "hex": "#9A63C2"
+ },
+ "flower_white": {
+  "c": 13,
+  "r": 6,
+  "emit": false,
+  "hex": "#F6F2EA"
+ },
+ "leaf_autumn": {
+  "c": 14,
+  "r": 6,
+  "emit": false,
+  "hex": "#C98E3E"
+ },
+ "coconut": {
+  "c": 15,
+  "r": 6,
+  "emit": false,
+  "hex": "#7A5A2E"
+ },
+ "car_red": {
+  "c": 0,
+  "r": 7,
+  "emit": false,
+  "hex": "#C9383A"
+ },
+ "car_blue": {
+  "c": 1,
+  "r": 7,
+  "emit": false,
+  "hex": "#2F5D9E"
+ },
+ "car_white": {
+  "c": 2,
+  "r": 7,
+  "emit": false,
+  "hex": "#F1F1EE"
+ },
+ "car_black": {
+  "c": 3,
+  "r": 7,
+  "emit": false,
+  "hex": "#26272B"
+ },
+ "car_silver": {
+  "c": 4,
+  "r": 7,
+  "emit": false,
+  "hex": "#B8BCC0"
+ },
+ "car_grey": {
+  "c": 5,
+  "r": 7,
+  "emit": false,
+  "hex": "#6F7378"
+ },
+ "car_yellow": {
+  "c": 6,
+  "r": 7,
+  "emit": false,
+  "hex": "#EDC33B"
+ },
+ "car_green": {
+  "c": 7,
+  "r": 7,
+  "emit": false,
+  "hex": "#3F7F55"
+ },
+ "car_orange": {
+  "c": 8,
+  "r": 7,
+  "emit": false,
+  "hex": "#E07B34"
+ },
+ "car_teal": {
+  "c": 9,
+  "r": 7,
+  "emit": false,
+  "hex": "#2E8E8E"
+ },
+ "car_maroon": {
+  "c": 10,
+  "r": 7,
+  "emit": false,
+  "hex": "#6E2430"
+ },
+ "car_beige": {
+  "c": 11,
+  "r": 7,
+  "emit": false,
+  "hex": "#D8C9A8"
+ },
+ "tyre": {
+  "c": 12,
+  "r": 7,
+  "emit": false,
+  "hex": "#222326"
+ },
+ "rim": {
+  "c": 13,
+  "r": 7,
+  "emit": false,
+  "hex": "#C7CACE"
+ },
+ "car_glass": {
+  "c": 14,
+  "r": 7,
+  "emit": false,
+  "hex": "#34454F"
+ },
+ "bumper": {
+  "c": 15,
+  "r": 7,
+  "emit": false,
+  "hex": "#3A3C40"
+ },
+ "prop_green": {
+  "c": 0,
+  "r": 8,
+  "emit": false,
+  "hex": "#3D6B4F"
+ },
+ "prop_blue": {
+  "c": 1,
+  "r": 8,
+  "emit": false,
+  "hex": "#3E6E9E"
+ },
+ "prop_red": {
+  "c": 2,
+  "r": 8,
+  "emit": false,
+  "hex": "#C23B32"
+ },
+ "prop_yellow": {
+  "c": 3,
+  "r": 8,
+  "emit": false,
+  "hex": "#E8B832"
+ },
+ "prop_orange": {
+  "c": 4,
+  "r": 8,
+  "emit": false,
+  "hex": "#E07B34"
+ },
+ "prop_grey": {
+  "c": 5,
+  "r": 8,
+  "emit": false,
+  "hex": "#7D8287"
+ },
+ "prop_dark": {
+  "c": 6,
+  "r": 8,
+  "emit": false,
+  "hex": "#4A4E53"
+ },
+ "prop_white": {
+  "c": 7,
+  "r": 8,
+  "emit": false,
+  "hex": "#EDEDE8"
+ },
+ "canvas_coral": {
+  "c": 8,
+  "r": 8,
+  "emit": false,
+  "hex": "#EE7F6A"
+ },
+ "canvas_blue": {
+  "c": 9,
+  "r": 8,
+  "emit": false,
+  "hex": "#4F86C6"
+ },
+ "canvas_green": {
+  "c": 10,
+  "r": 8,
+  "emit": false,
+  "hex": "#4FA36F"
+ },
+ "canvas_red": {
+  "c": 11,
+  "r": 8,
+  "emit": false,
+  "hex": "#C9443A"
+ },
+ "canvas_white": {
+  "c": 12,
+  "r": 8,
+  "emit": false,
+  "hex": "#F7F4EC"
+ },
+ "plastic_black": {
+  "c": 13,
+  "r": 8,
+  "emit": false,
+  "hex": "#303236"
+ },
+ "cushion": {
+  "c": 14,
+  "r": 8,
+  "emit": false,
+  "hex": "#E8DCC4"
+ },
+ "umbrella_teal": {
+  "c": 15,
+  "r": 8,
+  "emit": false,
+  "hex": "#3FA9A0"
+ },
+ "skin_1": {
+  "c": 0,
+  "r": 9,
+  "emit": false,
+  "hex": "#F2D2B6"
+ },
+ "skin_2": {
+  "c": 1,
+  "r": 9,
+  "emit": false,
+  "hex": "#E3B48F"
+ },
+ "skin_3": {
+  "c": 2,
+  "r": 9,
+  "emit": false,
+  "hex": "#C98E64"
+ },
+ "skin_4": {
+  "c": 3,
+  "r": 9,
+  "emit": false,
+  "hex": "#A56A45"
+ },
+ "skin_5": {
+  "c": 4,
+  "r": 9,
+  "emit": false,
+  "hex": "#7A4A2E"
+ },
+ "skin_6": {
+  "c": 5,
+  "r": 9,
+  "emit": false,
+  "hex": "#55331F"
+ },
+ "hair_black": {
+  "c": 6,
+  "r": 9,
+  "emit": false,
+  "hex": "#232022"
+ },
+ "hair_brown": {
+  "c": 7,
+  "r": 9,
+  "emit": false,
+  "hex": "#5A3A24"
+ },
+ "hair_blonde": {
+  "c": 8,
+  "r": 9,
+  "emit": false,
+  "hex": "#D8B46A"
+ },
+ "hair_grey": {
+  "c": 9,
+  "r": 9,
+  "emit": false,
+  "hex": "#A8A6A2"
+ },
+ "hair_red": {
+  "c": 10,
+  "r": 9,
+  "emit": false,
+  "hex": "#9E4A2A"
+ },
+ "cloth_denim": {
+  "c": 11,
+  "r": 9,
+  "emit": false,
+  "hex": "#3E5A80"
+ },
+ "cloth_khaki": {
+  "c": 12,
+  "r": 9,
+  "emit": false,
+  "hex": "#B8A57E"
+ },
+ "cloth_white": {
+  "c": 13,
+  "r": 9,
+  "emit": false,
+  "hex": "#F0EEE8"
+ },
+ "cloth_black": {
+  "c": 14,
+  "r": 9,
+  "emit": false,
+  "hex": "#2A2A2E"
+ },
+ "cloth_grey": {
+  "c": 15,
+  "r": 9,
+  "emit": false,
+  "hex": "#8A8C90"
+ },
+ "cloth_red": {
+  "c": 0,
+  "r": 10,
+  "emit": false,
+  "hex": "#B8383A"
+ },
+ "cloth_blue": {
+  "c": 1,
+  "r": 10,
+  "emit": false,
+  "hex": "#3A6AB0"
+ },
+ "cloth_yellow": {
+  "c": 2,
+  "r": 10,
+  "emit": false,
+  "hex": "#E8C040"
+ },
+ "cloth_green": {
+  "c": 3,
+  "r": 10,
+  "emit": false,
+  "hex": "#4A8A5A"
+ },
+ "cloth_pink": {
+  "c": 4,
+  "r": 10,
+  "emit": false,
+  "hex": "#E88AAA"
+ },
+ "cloth_orange": {
+  "c": 5,
+  "r": 10,
+  "emit": false,
+  "hex": "#E2803A"
+ },
+ "cloth_teal": {
+  "c": 6,
+  "r": 10,
+  "emit": false,
+  "hex": "#3A9A9A"
+ },
+ "cloth_purple": {
+  "c": 7,
+  "r": 10,
+  "emit": false,
+  "hex": "#7A5AA8"
+ },
+ "police_blue": {
+  "c": 8,
+  "r": 10,
+  "emit": false,
+  "hex": "#24345A"
+ },
+ "shoe_white": {
+  "c": 9,
+  "r": 10,
+  "emit": false,
+  "hex": "#EAE8E2"
+ },
+ "shoe_brown": {
+  "c": 10,
+  "r": 10,
+  "emit": false,
+  "hex": "#6A4A30"
+ },
+ "shoe_black": {
+  "c": 11,
+  "r": 10,
+  "emit": false,
+  "hex": "#222224"
+ },
+ "hat_straw": {
+  "c": 12,
+  "r": 10,
+  "emit": false,
+  "hex": "#D8C08A"
+ },
+ "bag_brown": {
+  "c": 13,
+  "r": 10,
+  "emit": false,
+  "hex": "#7A5232"
+ },
+ "gold": {
+  "c": 14,
+  "r": 10,
+  "emit": false,
+  "hex": "#D8B44A"
+ },
+ "steel": {
+  "c": 15,
+  "r": 10,
+  "emit": false,
+  "hex": "#9AA0A6"
+ },
+ "lamp_warm": {
+  "c": 0,
+  "r": 11,
+  "emit": true,
+  "hex": "#FFE2A8"
+ },
+ "lamp_white": {
+  "c": 1,
+  "r": 11,
+  "emit": true,
+  "hex": "#F4F6FF"
+ },
+ "neon_pink": {
+  "c": 2,
+  "r": 11,
+  "emit": true,
+  "hex": "#FF5FA8"
+ },
+ "neon_cyan": {
+  "c": 3,
+  "r": 11,
+  "emit": true,
+  "hex": "#5FF0FF"
+ },
+ "neon_green": {
+  "c": 4,
+  "r": 11,
+  "emit": true,
+  "hex": "#7CFF7A"
+ },
+ "neon_yellow": {
+  "c": 5,
+  "r": 11,
+  "emit": true,
+  "hex": "#FFE45F"
+ },
+ "sign_white": {
+  "c": 6,
+  "r": 11,
+  "emit": true,
+  "hex": "#FFFDF5"
+ },
+ "headlight": {
+  "c": 7,
+  "r": 11,
+  "emit": true,
+  "hex": "#FFF6D8"
+ },
+ "taillight": {
+  "c": 8,
+  "r": 11,
+  "emit": true,
+  "hex": "#FF3B2E"
+ },
+ "indicator": {
+  "c": 9,
+  "r": 11,
+  "emit": true,
+  "hex": "#FFA21F"
+ },
+ "signal_red": {
+  "c": 10,
+  "r": 11,
+  "emit": true,
+  "hex": "#FF3A2A"
+ },
+ "signal_amber": {
+  "c": 11,
+  "r": 11,
+  "emit": true,
+  "hex": "#FFB21F"
+ },
+ "signal_green": {
+  "c": 12,
+  "r": 11,
+  "emit": true,
+  "hex": "#3AFF8A"
+ },
+ "brake": {
+  "c": 13,
+  "r": 11,
+  "emit": true,
+  "hex": "#FF2A1A"
+ },
+ "pool_light": {
+  "c": 14,
+  "r": 11,
+  "emit": true,
+  "hex": "#7FF4FF"
+ },
+ "screen": {
+  "c": 15,
+  "r": 11,
+  "emit": true,
+  "hex": "#BFE6FF"
+ }
+}

@@ -1,0 +1,467 @@
+# Project Americas: low-poly 3D overhaul, step-by-step plan
+
+Written 2026-12-16. Status: proposal, nothing started.
+
+## 0. What changes and what doesn't
+
+**The idea.** Drop the Flow paintings. Draw the whole world as low-poly 3D: flat-shaded meshes
+coloured from one shared palette, seen from above by a tilted camera. The game underneath stays
+a top-down 2D game: driving, collisions, traffic, pedestrians, police, crime, economy,
+inventory and saves all keep working on the flat map as they do today.
+
+| Stays as it is | Gets replaced |
+|---|---|
+| Map generator (`tools/gen-map.ts`, `src/map/gen/city/*`) and `city.json` | PixiJS world rendering (`src/map/render.ts`, `views.ts`, `art.ts`, `wear.ts`, `groundwear.ts`) |
+| Physics (planck), colliders, breakable fence logic (`panels.ts`, `mapWorld.ts`) | Every Flow sprite and texture: `public/assets/sprites` (124 MB), `variants` (351 MB), `atlas` (80 MB), `lots` (28 MB), `wear` (2 MB) |
+| ECS, traffic, parking, peds AI, police, combat rules, economy, inventory | The 2D character rig (`game/rig.ts`): becomes skinned 3D characters |
+| HUD and menus (Preact, `src/ui/*`) | Car sprites (`vehicles/view.ts`, `art.ts`): become 3D models |
+| Interior floor plans (`interior/plan.ts`) | Interior drawing (`interior/instance.ts`): becomes 3D rooms |
+| Checks (`check-overlaps`, `check-roads`, `check-interiors`, `check-templates`) | Lighting overlay (`game/lighting.ts`): becomes real 3D lighting |
+
+**What we gain**
+- One consistent look everywhere. No more paintings that each lean at a different angle.
+- Real height: buildings, bridges and highway decks, trees, cars.
+- Real shadows and day/night lighting, with lit windows at night.
+- Load size drops from about 585 MB of pictures to an estimated 20–40 MB of models.
+- New art costs a Python script plus a Blender render, not a Flow session.
+- Anything can be animated, broken or opened: doors, bonnets, fences, damage.
+
+**What it costs**
+- The biggest rewrite the project has had.
+- Every visual object gets remade: about 25 car and boat models, about 130 prop kinds, about 60
+  furniture pieces, trees, characters and weapons.
+- Characters with animations are the hardest single part.
+
+## 1. Decisions
+
+**All decided 2026-12-17** (the user took the recommendations).
+
+1. **Camera: tilted, north always up.**
+   - Perspective camera, high above the player, leaning back about 25–35° from straight down, with
+     a narrow lens (about 30°). Controls, minimap and GPS stay as they are.
+   - The 3D feel comes from perspective, shadows, light, height and the tilt. No low camera, no
+     rotation with the character: it must stay a top-down game, not a third-person one.
+   - The exact tilt is chosen by eye: the style test renders 0°, 25° and 35° side by side, and
+     phase 3 adds a dev panel with sliders (tilt, height, lens, rotation mode) to tune it while
+     driving.
+   - Camera, controls, aiming and minimap are built to handle rotation from the start, so "follow
+     the car's direction of travel, smoothed" can be tried as an option in phase 3. It is an
+     experiment, off by default.
+2. **Art look: flat-shaded faces, colours from a single 256×256 palette texture, no outline.**
+   Every mesh uses the same material, which makes drawing very cheap. Pastel Miami palette:
+   coral, teal, sand, mint, white stucco, terracotta roofs, deep palm greens.
+3. **Models: mostly made by script in Blender, plus free CC0 packs where they help, recoloured
+   to the palette.** CC0 means free for any use with no credit required (Kenney, Quaternius).
+   Characters start from a CC0 animated pack; missing animations are made by script in Blender.
+   Mixamo is used only for a specific gap, and only if the user signs in.
+4. **Plot templates: generator first, set pieces later.** The generator fills every lot, the 719
+   template plots included, using per-use recipes (farm, junkyard, industrial yard and so on).
+   Dedicated 3D set pieces are swapped in for chosen lots later, the same way templates are
+   placed today. The old `lot.json` layouts are a starting point for set pieces, not a duty to
+   rebuild all 62.
+5. **Flow paintings stay during the switch**, behind `?r=2d`, until the 3D version matches
+   them; then they are deleted.
+
+## 2. Phases at a glance
+
+| Phase | What | Ends with | Your review |
+|---|---|---|---|
+| 1 | Style test scene | One street block rendered in Blender and in the browser | **Yes: do we like the look?** |
+| 2 | Untangle drawing from game code | Game runs with drawing behind one interface, still PixiJS | — |
+| 3 | 3D engine core | three.js world: ground, roads, camera, streaming, flag `?r=3d` | Drive around a grey city |
+| 4 | Buildings | 25,018 buildings extruded from footprints, roofs, windows | **Yes** |
+| 5 | Props and vegetation | Prop kits by Blender script; instanced placement of 299,054 props | **Yes** |
+| 6 | Vehicles | ~25 models with wheels, lights, doors, bonnet, boot, damage | **Yes** |
+| 7 | Characters | Skinned characters with about 25 animations, clothing variety | **Yes** |
+| 8 | Lighting, weather, effects | Sun, shadows, night lights, rain, particles | Yes |
+| 9 | Interiors | Cutaway roofs; 3D rooms and furniture | Yes |
+| 10 | Set pieces and details | Dedicated 3D set pieces swapped into chosen lots; walls, fences, edges | Yes |
+| 11 | Switch over and clean up | 3D by default; Pixi world and Flow files deleted | **Yes: final** |
+| 12 | Tuning | Performance, low-end settings, load time | — |
+
+Phases 5, 6 and 7 can run at the same time in separate sessions once phase 3 is done and the
+look from phase 1 is fixed. Everything else runs in order.
+
+---
+
+## Phase 1: Style test scene (decide the look before building anything)
+
+Goal: see the art direction on a real piece of our map before committing.
+
+1. **Pick a test block.** A downtown block from `city.json` with one junction, a few shops, an
+   apartment block, houses, palms, parked cars, a bus stop and street lights. Export its data
+   (nodes, roads, lots, buildings, props, walls) to `assets/lowpoly/test-block.json` with a small
+   `tools/export-block.ts`.
+2. **Write the palette.** `assets/lowpoly/palette.png`, 256×256, laid out in 16×16 cells of 16 px.
+   - Rows 0–5: building walls (stucco, brick, concrete, glass tones);
+   - rows 6–7: roofs;
+   - rows 8–9: ground (asphalt, sidewalk, grass, sand, dirt);
+   - rows 10–11: vegetation;
+   - rows 12–13: vehicles;
+   - row 14: skin and hair;
+   - row 15: lights. The light cells are marked emissive in a sidecar JSON, so they glow at night.
+
+   A model picks a colour by pointing its UVs at a cell. Changing one cell recolours everything
+   that uses it.
+3. **Set up Blender for scripting.** Blender **5.2.3 LTS** (supported until July 2028) is installed at
+   `C:\Program Files\Blender Foundation\Blender 5.2`. Every script targets 5.2; stay on 5.2.x
+   patches for the whole project.
+   - Make a `tools/blender/` folder with a shared `lp.py`: palette lookup, flat shading, a glTF
+     export helper, and a review render (orthographic, tilted like the game camera, 1024 px,
+     Eevee, sun from the south-west).
+   - Run headless with `blender -b --factory-startup -P tools/blender/<script>.py -- <args>`.
+4. **Model the test-block kit by script.** About 15 models:
+   - 3 building styles (shop, apartment, house);
+   - palm, tree, bush;
+   - street light, bench, bin, hydrant, bus shelter;
+   - one sedan;
+   - one stand-in person (static pose).
+5. **Build the scene in Blender** from `test-block.json`:
+   - extrude buildings from their footprints;
+   - lay roads, sidewalks and kerbs as flat meshes;
+   - place the props.
+
+   Render 4 views: day from the game's angle, night, zoomed out, close-up.
+6. **The same block in the browser.** A throwaway page (`/dev/lowpoly-test.html`) with three.js
+   loading the exported `.glb`. It shows that the in-browser look and speed match Blender.
+7. **Review together.** I send the renders and the page link.
+   - We adjust palette, camera angle, face count and outline (on or off) until it looks right.
+   - Then the rules are written down in `docs/lowpoly-style.md`: palette, budgets, camera numbers,
+     what may and may not be modelled.
+
+**Done when:** you have approved the look. Nothing in the game has changed yet.
+
+## Phase 2: Separate drawing from game code (still PixiJS)
+
+28 source files import PixiJS today, including gameplay files (`peds.ts`, `police.ts`,
+`combat.ts`, `crime.ts`, `traffic/signals.ts`). Before swapping the renderer, every drawing call
+goes behind one interface, so gameplay code never touches the renderer.
+
+1. **Add `src/render/api.ts`**, an interface the game calls. Rough shape:
+   - `world.addCar(e, model)`, `world.addPerson(e, look)`, `world.addProp(...)`
+   - `world.effect('sparks' | 'dust' | 'debris' | 'blood' | 'muzzle' | ..., at, dir)`
+   - `world.decal(kind, at, rot, size)` for skids, blood and bullet holes
+   - `world.breakPanel(...)`, `world.setLight(...)`, `world.highlight(e)`, `world.label(...)`
+   - `camera.follow(...)`, `camera.shake(...)`, `camera.zoom`
+   - `screenToWorld(x, y)` and `worldToScreen(p)`, used for aiming and clicking
+2. **Implement that interface with the current Pixi code**, by moving code, not rewriting it, into
+   `src/render/pixi/`.
+3. **Change the 28 files to call the interface.** Gameplay files then import nothing from `pixi.js`.
+4. **Check that nothing changed.**
+   - Play through the main loops: drive, carjack, shoot, rob a store, police chase, ram a fence,
+     enter an interior, sleep at the safehouse, buy clothes.
+   - Run `tsc`.
+   - Take the review screenshots and compare them with before.
+
+**Done when:** the game is identical, and `grep pixi.js` hits only `src/render/pixi/` and the dev tools.
+
+## Phase 3: 3D engine core
+
+1. **Add `three` (free, MIT licence)** and build `src/render/three/` implementing the same
+   interface. Turn it on with `?r=3d`; the default stays 2D.
+2. **Coordinates.** Map x maps to three x; map y (down) maps to three z; height is three y. One
+   unit is one metre, as now.
+3. **Camera.**
+   - Perspective camera with the tilt and lens from phase 1.
+   - Height follows the existing zoom logic: it pulls out with speed, uses `userZoom`, and keeps
+     its minimum and maximum.
+   - `screenToWorld` casts a ray onto the ground plane, so aiming and the cursor keep working.
+4. **Chunks and streaming.**
+   - The world is cut into 128 m chunks, matching the existing streaming cells.
+   - A **Web Worker** builds each chunk's meshes from `city.json`, so the main thread doesn't stutter.
+   - All static geometry of a chunk is merged into **one mesh per material**, so one chunk is about
+     5 draw calls.
+   - Chunks load in a ring around the camera and unload behind it, reusing `mapWorld.stream`.
+5. **Ground.** Triangulate every ground shape with earcut (already a dependency), using the same
+   shape list `build.ts` produces today.
+   - Lots: grass, sand, dirt, paving.
+   - Roads and junctions, sidewalks, crosswalks.
+   - Water: a flat plane with a simple moving-wave shader, shore lines from the coast data, wet sand.
+   - Kerbs are raised 15 cm with a vertical face. Sidewalks sit at kerb height.
+   - Lane markings are thin quads a few mm above the road.
+6. **Bridges and highway decks.** 40 nodes have `level` set. Decks become real raised roads
+   (6–8 m) on pillars, with ramps sloping between levels. Their physics stays as it is today.
+7. **A grey city.** Until phase 4, buildings are plain boxes, with height = floors × 3.2 m.
+8. **Minimap.** Check how it is drawn; if it relies on Pixi, rebuild it as a plain canvas from map data.
+9. **Performance meter.** A small on-screen panel showing frame time, draw calls, triangles and
+   chunks loaded. Budget at 1080p:
+   - under 1,000 draw calls;
+   - under 1.5 M triangles on screen;
+   - frame time under 10 ms on your machine.
+
+**Done when:** with `?r=3d` you can drive across the whole city with grey boxes for buildings, and
+all gameplay works (aiming, clicking, interact prompts).
+
+## Phase 4: Buildings (made in the game from footprints, not in Blender)
+
+25,018 buildings cannot each be modelled by hand. They are built in the chunk worker from
+`poly`, `floors`, `type` and `entrances`.
+
+1. **Walls.**
+   - Extrude the footprint. Height = floors × 3.2 m, plus a 0.4 m parapet on flat roofs.
+   - Walls are split into floors and bays about 3 m wide.
+   - Each bay gets a window, a door or a plain panel, chosen from the building type.
+   - Windows are recessed quads with dark glass, and pick an emissive cell at night.
+2. **Style by type.**
+
+   | Type | Count | Wall | Roof | Ground floor |
+   |---|---|---|---|---|
+   | house | 13,884 | stucco pastels | hip or gable, terracotta or grey shingle | front door, garage door |
+   | apartment | 2,933 | stucco and concrete | flat, parapet | lobby door, balconies on upper floors |
+   | store, pharmacy, laundromat, barber | 2,695 | painted render | flat | shopfront glass, awning, sign board |
+   | restaurant, fastfood, bar, nightclub | 1,526 | brighter colours | flat | glass, awning, terrace |
+   | workshop, garage, warehouse | 2,407 | metal cladding | low gable or flat | roller doors |
+   | hotel, office | 1,063 | glass bands | flat with plant rooms | lobby |
+   | towers (10+ floors, about 1,300) | — | glass and concrete bands | setbacks, crown | lobby |
+
+3. **Roofs.**
+   - Flat roofs get the roof-kit props by seed: AC units, water tanks, vents, stair housings,
+     solar panels. This replaces `roofkit.ts`.
+   - Houses get hip roofs from a straight-skeleton routine (simple footprints) or a gable fallback.
+4. **Signs.** Shop names are drawn as text on a sign mesh. Names come from `b.name`, generated in
+   a canvas atlas.
+5. **Doors match the game.** Every entrance in `entrances` gets a door mesh at that exact spot,
+   because walk-in interiors use them.
+6. **Tall buildings blocking the view.** Anything between the camera and the player is cut: walls
+   above about 2 floors within a small radius fade out with a dithered pattern. This is a common
+   trick for top-down 3D games.
+7. **Far away (level of detail).** Beyond about 400 m, buildings drop to plain boxes in their main
+   colour, and beyond about 900 m to merged block shapes.
+
+**Done when:** you approve a drive through downtown, the suburbs, the industrial area and Havana.
+
+## Phase 5: Props and vegetation (Blender, by script)
+
+1. **Make the list.** Write `assets/lowpoly/props.csv` with every prop kind and its typical size,
+   taken from `city.json` and the sprite names:
+   - 38 prop types;
+   - 94 "extra" kinds;
+   - roof kit items;
+   - decals.
+
+   Biggest by count: tree 29,079; palm 26,935; bush 56,174; parked_car 23,500 (cars, phase 6);
+   streetlight 13,068; patio_set 10,558.
+2. **One Python builder per family** in `tools/blender/props/`:
+   - street: lights, poles, hydrants, benches, bins, bus shelters, signs, traffic lights, barriers;
+   - yard: patio sets, umbrellas, sheds, wheelie bins, trampolines, pools;
+   - industrial: pallets, barrels, crates, dumpsters, containers, tanks, pipes;
+   - beach: loungers, umbrellas, lifeguard towers, boats on trailers;
+   - farm: hay bales, troughs, fences.
+
+   Each prop is about 50–600 triangles with palette colours, and 2–4 variants by colour or shape.
+3. **Vegetation.**
+   - 6 tree kinds × 3 variants, 4 palm kinds × 3 variants, 5 bush kinds, mangrove, hedge pieces,
+     flower beds.
+   - Leaves sway gently in the vertex shader (wind).
+4. **Export.** One `.glb` per family. `gltf-transform` (free, npm) merges duplicates, quantizes
+   and compresses (meshopt). A `manifest.json` maps prop kind to mesh name and size.
+5. **Review sheet.** Blender renders a labelled contact sheet of every prop. I check it and send it to you.
+6. **Placement in game.** Props are drawn with **instancing** (one draw call per prop kind per
+   chunk), keeping position, rotation and seed-based variant from `city.json`.
+7. **Ground decals** (oil, cracks, manholes, drains, leaves; 35,779 of them): flat quads with small
+   palette shapes, plus the wear spots as low-poly stains. No grids this time.
+
+## Phase 6: Vehicles
+
+1. **Model list** (keep the real-name base trims):
+   - cars: BMW 330i, BMW X3, Cayenne, Charger, Civic, Corolla, Elantra, Huracán, Malibu, Mirage
+     and the rest of the 15;
+   - work and public: bus, box truck, cargo van, taxi version;
+   - two wheels: motorbike;
+   - water and air: boats (fishing, ferry, jet ski) and the helicopter.
+
+   No badges or logos.
+2. **Each car is about 800–2,000 triangles,** split into parts:
+   - body;
+   - 4 wheels (they spin and steer from `sim`);
+   - bonnet and boot (they open, for the existing engine and trunk interaction);
+   - doors (they open while getting in and out);
+   - glass, headlights and tail lights (emissive, brake lights brighten when braking);
+   - indicators (they blink).
+3. **Paint.** One colour cell is swapped per car, so traffic gets varied colours with no new models.
+4. **Damage.**
+   - Impact points push nearby vertices in (soft dents).
+   - Bumpers can hang off.
+   - A burnt car switches to a charred palette.
+   - Smoke above 70% damage.
+5. **Wheel geometry from physics.** Wheel positions and sizes come from `model.axles` in the
+   vehicle model, so the visuals match the physics.
+6. **Boats** bob on the water; the helicopter rotor spins.
+
+## Phase 7: Characters (the hardest part)
+
+1. **Base body.** One low-poly unisex body, about 800–1,500 triangles, with a simple skeleton of
+   about 20 bones. If you pick option 3A, start from a CC0 character pack (Quaternius has free
+   animated low-poly characters) and recolour it to the palette. Otherwise I model and rig it in
+   Blender by script.
+2. **Variety without many models.**
+   - Swappable heads and hair.
+   - Clothing by palette swap: shirt, trousers and shoes are separate colour cells.
+   - Accessories: cap, sunglasses, backpack, bag.
+   - Police, paramedic, worker and beach outfits.
+
+   That gives thousands of looks from about 10 meshes.
+3. **Animations (about 25):**
+   - moving: idle, walk, jog, sprint, crouch walk;
+   - fighting: aim pistol, aim rifle, shoot, punch, melee swing, hands up, taunt;
+   - falling: fall, get up, dead;
+   - in and around cars: enter car, exit car, sit;
+   - activities: phone, filming, carry box, work with hands, jackhammer, wave, sleep.
+
+   These match the poses `rig.ts` already has. They are exported as glTF animation clips and played
+   through three.js's animation mixer.
+4. **Speed.** Hundreds of people on screen: skinned meshes are expensive.
+   - Characters near the camera are fully animated.
+   - Characters far away animate at a lower rate, or become baked "imposters" (pre-rendered
+     sprites from Blender) beyond about 120 m.
+5. **Weapons** (6) and items (31) as small models, held in the hand bone. Inventory icons are
+   rendered from those models by Blender, so the HUD matches.
+
+## Phase 8: Lighting, weather and effects
+
+1. **Day and night.**
+   - Port `lighting.ts`'s hour logic to a sun direction and colour, plus a hemisphere sky light and fog.
+   - Shadows from the sun use a shadow map that follows the camera, covering what's on screen.
+2. **Night lights.**
+   - Windows, lamps and signs glow (emissive palette cells), plus a bloom pass.
+   - Street lights (13,068) each draw a soft light pool on the ground: an additive quad, so no
+     real light is needed.
+   - Only about 16 real point lights, the ones nearest the player, light up cars and walls.
+   - Cars get headlight cones (a quad plus a spotlight on the player's car).
+3. **Weather.**
+   - Clouds dim the sun.
+   - Rain falls as instanced streaks; the ground darkens, shines and gets puddles.
+   - Storms bring lightning flashes.
+4. **Effects.**
+   - Particles: dust, debris, sparks, smoke, splashes, muzzle flash, blood.
+   - Decals: skid marks, bullet holes, blood, scorch marks.
+   - Fences knocked down (from the breakable fence work) become physical panels that fall over.
+5. **Settings menu:** shadows (off / low / high), draw distance, and pixel ratio, for slower machines.
+
+## Phase 9: Interiors
+
+1. **Entering.** When the player goes inside, that building's roof and the floors above fade out
+   (cutaway) and the interior is shown in place.
+2. **Building the rooms.** The interior plans from `interior/plan.ts` become meshes: floors,
+   2.6 m walls with door openings, and stairs between levels.
+3. **Furniture.** About 60 low-poly pieces (beds, sofas, kitchens, counters, shelves, tills,
+   tables, bar, safes), made like the props in phase 5. Placement keeps today's furniture rules
+   (`furniture.ts`, `handmade.ts`, `seating.ts`).
+4. **Lighting.** Ceiling lights become point lights, since there are only a few per interior.
+
+## Phase 10: Set pieces and the remaining map detail
+
+0. **Generator first (done in phases 4–5, not here).** In 3D mode the generator fills every lot,
+   including the 719 that hold painted templates today. It dresses each lot by what it is used for:
+   - farm: crop rows, barn, silos, hay bales;
+   - junkyard: car stacks, tyre piles, scrap heaps, a fence;
+   - industrial yard: pallets, containers, a forklift;
+   - and so on for each use.
+
+   So the 3D city never waits on hand-made pieces, and the paintings can go at switch-over.
+1. **Set pieces swapped in on top.** Same mechanism as today's templates: after the generator, a
+   set piece replaces a lot of matching size, frontage and zone (rotated with the existing `tpl.m`
+   matrix).
+   - A set piece is a `lot.json` with buildings, solids, fences and a new `layout:
+     [{ kind, x, y, rot, variant }]` list of models and ground patches.
+   - Sources: the 62 old layouts where they were good (their solids already give positions and
+     sizes; I label what each one is), plus new places worth hand-designing (marina, gas station,
+     drive-in, stadium car park...).
+   - Which ones and how many is chosen by you from the review of the generated city.
+2. **Walls, fences and hedges (42,930):**
+   - fences, chain-link and masonry walls become posts plus panels, instanced;
+   - hedges become box hedges with a leafy palette;
+   - they still break per panel, with a falling animation.
+3. **Edges (26,015):** coping, garden beds, kerbs, seawalls, riprap, wrack lines, boardwalks and
+   dock edges, each a strip mesh along its points.
+4. **Parks and plazas:** fountains, planters, playgrounds and pergolas, using the phase 5 kits.
+
+## Phase 11: Switch over and clean up
+
+1. **Make 3D the default.** `?r=2d` stays available for one release as a fallback.
+2. **Full parity checklist**, by playing through every system:
+   - driving every vehicle;
+   - boarding, carjacking and hotwiring;
+   - combat with each weapon;
+   - store robbery, ATM, safehouse, clothes shop and garage respray;
+   - police chase and losing the wanted level;
+   - taxis and buses;
+   - interiors, ramming fences, beach and water, highway decks, day and night, rain.
+3. **Delete** the Pixi world renderer, `pixi.js` (unless the map editor still needs it), and the
+   Flow folders (`sprites`, `variants`, `atlas`, `lots/*/ground.webp`, `wear`).
+4. **Update the dev tools.**
+   - The asset gallery becomes a 3D model viewer.
+   - `/dev/editor` keeps its 2D view of the map data.
+   - The review-screenshot tool (`/__shot`) works with the new renderer.
+5. **Update memory and docs.** The old "Flow art" and "world detail like Gemini paintings" goals
+   are retired; the style guide replaces them.
+
+## Phase 12: Tuning
+
+1. **Profile on your PC and on a weaker laptop setting:** draw calls, triangles, shadow cost,
+   worker build time per chunk, memory.
+2. **Fix the hot spots,** typically:
+   - more instancing;
+   - fewer shadow casters (props under 1 m cast none);
+   - lower detail for far chunks;
+   - smaller textures for text signs.
+3. **Load time.** Compressed `.glb` files and a compressed `city.json`. Measure the cold start
+   against today's 16 s.
+
+---
+
+## How the work runs
+
+**Order and parallel work**
+- Phases 1 → 2 → 3 run in order, in this session or one session.
+- After phase 3, three sessions can run side by side, each in its own folder copy:
+  - props and vegetation (phase 5);
+  - vehicles (phase 6);
+  - characters (phase 7).
+
+  They share only the palette and `tools/blender/lp.py`, which are fixed after phase 1.
+- Phase 4 (buildings) runs alongside them in the main session, because it touches the chunk worker.
+- Phases 8–12 run in order after that.
+
+**Rough size,** in working sessions like today's:
+
+| Phase | Sessions |
+|---|---|
+| 1 | 1–2 |
+| 2 | 1–2 |
+| 3 | 2–3 |
+| 4 | 2–3 |
+| 5 | 2–3 |
+| 6 | 2 |
+| 7 | 3–4 |
+| 8 | 2 |
+| 9 | 1–2 |
+| 10 | 2–3 |
+| 11–12 | 1–2 |
+
+About 20–30 sessions in total. The game stays playable on the live site throughout, because 3D
+stays behind the `?r=3d` switch until phase 11.
+
+**How Blender is used.** Headless scripts run by me, with no clicking:
+- every model is a Python function, so changing a style rule re-makes the whole kit in minutes;
+- every kit gets a review render, which I look at before sending it on.
+
+A live link to Blender's window isn't needed for this; it's useful only if you want to sculpt
+something by hand together later.
+
+**What I'll show you at each checkpoint**
+- Blender review renders.
+- Screenshots from the game.
+- A link to the live site with `?r=3d`.
+
+## Risks and how each is handled
+
+| Risk | Handling |
+|---|---|
+| The look doesn't work at game scale | Phase 1 tests it on a real block before any engine work |
+| Too slow with 25k buildings and 300k props | Merged chunk meshes, instancing, worker builds, far-away detail levels; budgets checked from phase 3 on |
+| Tall towers hide the player | Fade walls between camera and player (phase 4.6); camera tilt kept steep |
+| Characters look stiff or cost too much | Start from a CC0 animated pack; fewer animation updates and pre-rendered stand-ins far away |
+| Gameplay breaks during the switch | Phase 2 separates drawing first; `?r=2d` fallback until the end; parity checklist |
+| Mixed styles while half-done | 3D only behind the switch; nothing mixed on the default site |
+| Real car names | Shapes only, no badges or logos (same as now) |

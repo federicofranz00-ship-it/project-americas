@@ -127,6 +127,7 @@ export default defineConfig({
         gallery: resolve(__dirname, 'dev/gallery/index.html'),
         editor: resolve(__dirname, 'dev/editor/index.html'),
         rig: resolve(__dirname, 'dev/rig/index.html'),
+        lowpoly: resolve(__dirname, 'dev/lowpoly/index.html'),
       },
     },
   },

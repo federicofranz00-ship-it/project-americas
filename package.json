@@ -17,10 +17,12 @@
     "earcut": "^3.2.4",
     "pixi.js": "^8.23.0",
     "planck": "^1.5.1",
-    "preact": "^11.3.0"
+    "preact": "^11.3.0",
+    "three": "^0.187.0"
   },
   "devDependencies": {
     "@preact/preset-vite": "^2.10.6",
+    "@types/three": "^0.187.0",
     "sharp": "^0.35.6",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2",
