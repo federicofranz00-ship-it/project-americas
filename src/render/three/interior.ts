@@ -8,8 +8,9 @@ import type { Building } from '../../map/types';
 import type { FloorMat, FloorPlan } from '../../interior/plan';
 import { WALL_EXT, WALL_INT } from '../../interior/plan';
 import { spec, type ItemType } from '../../interior/furniture';
-import { Geo, TNode } from './scene';
-import { pal } from './palette';
+import { Geo, type RGB } from './geo';
+import { TNode, toGeometry } from './scene';
+import { pal, palHex } from './palette';
 import { solid } from './actors';
 
 const WALL_H = 1.2;
@@ -62,14 +63,14 @@ export class ThreeInterior implements InteriorView {
       g.box(it.c[0], it.c[1], w, d, 0.05, h, 0, c.set(s.color));
     }
     if (g.count) {
-      this.mesh = new THREE.Mesh(g.build(), this.mat);
+      this.mesh = new THREE.Mesh(toGeometry(g), this.mat);
       this.mesh.receiveShadow = true;
       this.mesh.userData.shared = true;
       this.node.obj.add(this.mesh);
     }
   }
 
-  private slab(g: Geo, a: [number, number], b: [number, number], t: number, h: number, c: THREE.Color): void {
+  private slab(g: Geo, a: [number, number], b: [number, number], t: number, h: number, c: RGB): void {
     const dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy);
     if (l < 0.01) return;
     g.box((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, l, t, 0.05, h, Math.atan2(dy, dx), c);
@@ -97,7 +98,7 @@ export class ThreeInterior implements InteriorView {
   doorLeaf(len: number, glass: boolean): Drawable {
     const n = new TNode('object');
     n.zIndex = 9;
-    const m = new THREE.Mesh(new THREE.BoxGeometry(len, WALL_H + 0.4, 0.08), solid(pal(glass ? 'glass_light' : 'door_wood').getHex()));
+    const m = new THREE.Mesh(new THREE.BoxGeometry(len, WALL_H + 0.4, 0.08), solid(palHex(glass ? 'glass_light' : 'door_wood')));
     m.position.y = (WALL_H + 0.4) / 2;
     m.castShadow = true;
     n.obj.add(m);
@@ -108,7 +109,7 @@ export class ThreeInterior implements InteriorView {
   garageDoor(len: number): Drawable {
     const n = new TNode('object');
     n.zIndex = 9;
-    const m = new THREE.Mesh(new THREE.BoxGeometry(len, 2.5, 0.12), solid(pal('garage_door').getHex()));
+    const m = new THREE.Mesh(new THREE.BoxGeometry(len, 2.5, 0.12), solid(palHex('garage_door')));
     m.position.y = 1.25;
     m.castShadow = true;
     n.obj.add(m);

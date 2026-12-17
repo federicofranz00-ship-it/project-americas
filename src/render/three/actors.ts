@@ -9,7 +9,7 @@ import type { VehicleModel } from '../../vehicles/model';
 import type { RigState } from '../../vehicles/rigstate';
 import type { Vec } from '../../map/types';
 import { hashStr } from '../../map/geom';
-import { pal } from './palette';
+import { palHex } from './palette';
 import { TNode, TPen } from './scene';
 
 const BOX = new THREE.BoxGeometry(1, 1, 1);
@@ -53,7 +53,7 @@ function caster<T extends THREE.Object3D>(m: T): T {
 const SKINS = ['skin_1', 'skin_2', 'skin_3', 'skin_4', 'skin_5', 'skin_6'];
 const HAIR = ['hair_black', 'hair_brown', 'hair_blonde', 'hair_grey', 'hair_red', 'hair_black', 'hair_brown'];
 const CLOTH = ['cloth_white', 'cloth_black', 'cloth_grey', 'cloth_red', 'cloth_blue', 'cloth_yellow', 'cloth_green', 'cloth_pink', 'cloth_orange', 'cloth_teal', 'cloth_purple', 'cloth_khaki', 'cloth_denim'];
-const pick = (list: string[], s: string) => pal(list[hashStr(s) % list.length]).getHex();
+const pick = (list: string[], s: string) => palHex(list[hashStr(s) % list.length]);
 
 // --- people ------------------------------------------------------------------------------------
 
@@ -85,7 +85,7 @@ export class Rig3D implements Rig {
   constructor(look = 'hero', pants?: number) {
     const seed = look + ':' + (pants ?? 0);
     const skin = solid(pick(SKINS, seed + 's'));
-    this.legL = box(0.17, 0.82, 0.17, solid(pants ?? pal('cloth_denim').getHex()), 0, -0.82);
+    this.legL = box(0.17, 0.82, 0.17, solid(pants ?? palHex('cloth_denim')), 0, -0.82);
     this.legR = box(0.17, 0.82, 0.17, this.legL.material as THREE.Material, 0, -0.82);
     this.hipL.position.set(0, 0.86, -0.11);
     this.hipR.position.set(0, 0.86, 0.11);
@@ -97,7 +97,7 @@ export class Rig3D implements Rig {
     this.shR.position.set(0, 1.4, 0.3);
     this.shL.add(box(0.13, 0.62, 0.13, armMat, 0, -0.62));
     this.shR.add(box(0.13, 0.62, 0.13, armMat, 0, -0.62));
-    this.gun = box(0.45, 0.1, 0.08, solid(pal('black').getHex()), 0.18, -0.68);
+    this.gun = box(0.45, 0.1, 0.08, solid(palHex('black')), 0.18, -0.68);
     this.gun.visible = false;
     this.shR.add(this.gun);
     this.head = new THREE.Mesh(HEAD, skin);
@@ -279,13 +279,13 @@ export class Car3D implements VehicleView {
     if (!two && !boat) {
       // glasshouse: set back from the nose
       const cabL = big ? L * 0.22 : L * 0.5;
-      const glass = box(cabL, big ? 0.6 : (H - lift) * 0.45, W * 0.86, solid(pal('car_glass').getHex()), big ? L * 0.36 : -L * 0.05, big ? H - 1.3 : lift + (H - lift) * 0.55);
+      const glass = box(cabL, big ? 0.6 : (H - lift) * 0.45, W * 0.86, solid(palHex('car_glass')), big ? L * 0.36 : -L * 0.05, big ? H - 1.3 : lift + (H - lift) * 0.55);
       this.tilt.add(glass);
       for (const sx of [-1, 1])
         for (const sz of [-1, 1]) {
           const wg = new THREE.Group();
           wg.position.set(sx * L * 0.33, 0.33, sz * (W / 2 - 0.12));
-          wg.add(box(0.66, 0.66, 0.24, solid(pal('tyre').getHex()), 0, -0.33));
+          wg.add(box(0.66, 0.66, 0.24, solid(palHex('tyre')), 0, -0.33));
           this.tilt.add(wg);
           if (sx > 0) this.wheels.push(wg);
         }
@@ -356,9 +356,9 @@ export class Heli3D implements HeliView {
     private spot: TPen,
   ) {
     const g = node.obj;
-    const navy = solid(pal('police_blue').getHex());
-    g.add(caster(box(4.2, 1.8, 1.9, navy, 0.6, HELI_H)), box(5, 0.5, 0.4, navy, -3.6, HELI_H + 0.9), box(1.2, 0.8, 1.7, solid(pal('car_glass').getHex()), 2.4, HELI_H + 0.5));
-    const black = solid(pal('black').getHex());
+    const navy = solid(palHex('police_blue'));
+    g.add(caster(box(4.2, 1.8, 1.9, navy, 0.6, HELI_H)), box(5, 0.5, 0.4, navy, -3.6, HELI_H + 0.9), box(1.2, 0.8, 1.7, solid(palHex('car_glass')), 2.4, HELI_H + 0.5));
+    const black = solid(palHex('black'));
     this.rotor.position.set(0.6, HELI_H + 2.1, 0);
     this.rotor.add(box(11, 0.08, 0.35, black), box(0.35, 0.08, 11, black));
     g.add(this.rotor);

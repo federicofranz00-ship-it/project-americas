@@ -1,6 +1,6 @@
 /**
- * The city in 3D (phase 3 of docs/lowpoly-plan.md): ground, grey buildings, placeholder props and
- * raised decks, built in 128 m chunks around the view. Every chunk is a handful of merged meshes.
+ * The city in 3D (phases 3-4 of docs/lowpoly-plan.md): ground, buildings (buildings.ts, made in a
+ * worker), placeholder props and raised decks, built in 128 m chunks around the view. Every chunk is a handful of merged meshes.
  *
  * Ground shapes are the 2D map's own (src/map/build.ts), cut to the chunk square and drawn flat in
  * paint order with the depth test off (docs/lowpoly-style.md): overlapping shapes never flicker.
@@ -14,13 +14,15 @@ import type { Building, Prop, Vec } from '../../map/types';
 import { hashStr } from '../../map/geom';
 import { BREAKABLE, knocked } from '../../map/knocked';
 import type { Color, Drawable, MapView, Rect, Vec2 } from '../api';
-import { Geo } from './scene';
+import { Geo } from './geo';
+import { toGeometry } from './scene';
+import { buildChunk, type ChunkBuildings } from './buildings';
+import { buildingDepth, signMesh } from './bmats';
 import { groundColor, pal } from './palette';
 
 export const CHUNK = 128;
 /** Height of highway decks and bridges (m). */
 export const DECK_H = 7;
-const FLOOR_H = 3.2;
 /** Ramp shapes start on the deck plane this far up the ramp (build.ts RAMP_DRAW). */
 const RAMP_DRAW = 0.3;
 
@@ -46,29 +48,35 @@ export interface MapMaterials {
   ground: THREE.Material;
   solid: THREE.Material;
   deck: THREE.MeshStandardMaterial;
+  walls: THREE.Material;
+  glass: THREE.Material;
+  ghost: () => THREE.MeshStandardMaterial;
+}
+
+/** A building's place in its chunk's meshes: first vertex and count in walls and in glass. */
+interface BRange {
+  s: number;
+  n: number;
+  g: number;
+  gn: number;
+  saved: Float32Array | null;
+  savedG: Float32Array | null;
 }
 
 interface Chunk {
   key: string;
   group: THREE.Group;
   meshes: THREE.Mesh[];
-  /** Merged building mesh and each building's vertex range in it. */
-  bld?: { mesh: THREE.Mesh; ranges: Map<string, [number, number, Float32Array | null]> };
+  /** Merged building meshes (from the worker) and each building's vertex ranges in them. */
+  bld?: { walls?: THREE.Mesh; glass?: THREE.Mesh; signs?: THREE.Mesh; ranges: Map<string, BRange> };
+  /** Which building job is current (a chunk rebuilt meanwhile ignores the old reply). */
+  token: number;
   props?: THREE.Mesh;
   ghosts: Map<string, THREE.Mesh>;
   objects: number;
 }
 
 const ISLAND_MATS = new Set(['grass', 'groundcover', 'lawn', 'e_bed']);
-const WALLS: Record<string, string[]> = {
-  house: ['stucco_white', 'stucco_cream', 'stucco_sand', 'stucco_peach', 'stucco_salmon', 'stucco_pink', 'stucco_mint', 'stucco_sky', 'stucco_butter', 'stucco_lilac'],
-  apartment: ['stucco_white', 'stucco_cream', 'stucco_coral', 'stucco_seafoam', 'stucco_teal', 'stucco_sky', 'stucco_peach', 'stucco_sand'],
-  shop: ['stucco_white', 'stucco_coral', 'stucco_teal', 'stucco_butter', 'stucco_mint', 'stucco_pink', 'stucco_cream', 'stucco_sky'],
-  work: ['cladding_blue', 'cladding_green', 'cladding_cream', 'cladding_red', 'concrete'],
-};
-const SHOPS = new Set(['store', 'restaurant', 'fastfood', 'bar', 'pharmacy', 'laundromat', 'barber', 'nightclub', 'office', 'hotel']);
-const ROOFS: Record<string, string> = { membrane: 'membrane', tar: 'roof_tar', terracotta: 'terracotta', metal: 'metal', gravel: 'roof_gravel', glass: 'glass', pastel: 'roof_light' };
-
 const key = (cx: number, cy: number) => `${cx},${cy}`;
 
 export class ThreeMap implements MapView {
@@ -85,6 +93,8 @@ export class ThreeMap implements MapView {
   private fades = new Map<string, number>();
   /** Milliseconds of chunk building allowed per frame. */
   budget = 6;
+  private worker?: Worker;
+  private token = 0;
 
   readonly deck: { alpha: number };
 
@@ -111,6 +121,18 @@ export class ThreeMap implements MapView {
     }
     for (const p of [...geo.data.props, ...geo.decor]) this.push(this.pIdx, key(Math.floor(p.x / CHUNK), Math.floor(p.y / CHUNK)), p);
     for (const p of geo.elev.pillars) this.push(this.pillarIdx, key(Math.floor(p[0] / CHUNK), Math.floor(p[1] / CHUNK)), p);
+    if (new URLSearchParams(location.search).get('worker') !== '0') {
+      try {
+        this.worker = new Worker(new URL('./bworker.ts', import.meta.url), { type: 'module' });
+        this.worker.onmessage = (e: MessageEvent<{ key: string; token: number; out: ChunkBuildings }>) => this.receive(e.data.key, e.data.token, e.data.out);
+        this.worker.onerror = (e) => {
+          console.warn('[3d] building worker failed, building on the main thread', e.message);
+          this.worker = undefined;
+        };
+      } catch {
+        this.worker = undefined;
+      }
+    }
     const mat = mats.deck;
     this.deck = {
       get alpha() {
@@ -170,7 +192,15 @@ export class ThreeMap implements MapView {
   }
 
   private unload(c: Chunk): void {
+    c.token = -1;
     for (const m of c.meshes) m.geometry.dispose();
+    const sg = c.bld?.signs;
+    if (sg) {
+      sg.geometry.dispose();
+      const m = sg.material as THREE.MeshStandardMaterial;
+      m.map?.dispose();
+      m.dispose();
+    }
     for (const g of c.ghosts.values()) {
       g.geometry.dispose();
       (g.material as THREE.Material).dispose();
@@ -189,7 +219,7 @@ export class ThreeMap implements MapView {
 
   private mesh(c: Chunk, g: Geo, mat: THREE.Material, opts: { order?: number; cast?: boolean; receive?: boolean }): THREE.Mesh | undefined {
     if (!g.count) return undefined;
-    const m = new THREE.Mesh(g.build(), mat);
+    const m = new THREE.Mesh(toGeometry(g), mat);
     if (opts.order !== undefined) m.renderOrder = opts.order;
     m.castShadow = !!opts.cast;
     m.receiveShadow = opts.receive ?? true;
@@ -201,7 +231,7 @@ export class ThreeMap implements MapView {
 
   private build(cx: number, cy: number): void {
     const k = key(cx, cy);
-    const c: Chunk = { key: k, group: new THREE.Group(), meshes: [], ghosts: new Map(), objects: 0 };
+    const c: Chunk = { key: k, group: new THREE.Group(), meshes: [], ghosts: new Map(), objects: 0, token: ++this.token };
     const x0 = cx * CHUNK, y0 = cy * CHUNK, x1 = x0 + CHUNK, y1 = y0 + CHUNK;
     const ground = new Geo(), solid = new Geo(), deck = new Geo();
 
@@ -235,24 +265,43 @@ export class ThreeMap implements MapView {
     }
     for (const p of this.pillarIdx.get(k) ?? []) solid.column(p[0], p[1], 0.7, 0, deckHeight(lv, p[0], p[1]) - 0.4, pal('concrete'), 8);
 
-    // buildings: plain boxes until phase 4
-    const bld = new Geo();
-    const ranges = new Map<string, [number, number, Float32Array | null]>();
-    for (const b of this.bIdx.get(k) ?? []) {
-      const s0 = bld.count;
-      building(bld, b);
-      ranges.set(b.id, [s0, bld.count - s0, null]);
-      c.objects++;
-    }
-
     this.mesh(c, ground, this.mats.ground, { order: -10, receive: true });
     this.mesh(c, solid, this.mats.solid, { cast: true });
     this.mesh(c, deck, this.mats.deck, { cast: true });
-    const bm = this.mesh(c, bld, this.mats.solid, { cast: true });
-    if (bm) c.bld = { mesh: bm, ranges };
     this.buildProps(c, k);
     this.root.add(c.group);
     this.chunks.set(k, c);
+    // buildings come from the worker a moment later
+    const list = this.bIdx.get(k);
+    if (list?.length) {
+      if (this.worker) this.worker.postMessage({ key: k, token: c.token, list });
+      else this.receive(k, c.token, buildChunk(list));
+    }
+  }
+
+  private receive(k: string, token: number, out: ChunkBuildings): void {
+    const c = this.chunks.get(k);
+    if (!c || c.token !== token) return;
+    const add = (a: ChunkBuildings['solid'], mat: THREE.Material) => {
+      if (!a.pos.length) return undefined;
+      const m = new THREE.Mesh(toGeometry(a), mat);
+      m.castShadow = true;
+      m.receiveShadow = true;
+      m.customDepthMaterial = buildingDepth;
+      m.userData.shared = true;
+      c.group.add(m);
+      c.meshes.push(m);
+      return m;
+    };
+    const ranges = new Map<string, BRange>();
+    for (const [id, s, n, g, gn] of out.ranges) ranges.set(id, { s, n, g, gn, saved: null, savedG: null });
+    const signs = signMesh(out.signs);
+    if (signs) {
+      signs.receiveShadow = true;
+      c.group.add(signs);
+    }
+    c.bld = { walls: add(out.solid, this.mats.walls), glass: add(out.glass, this.mats.glass), signs, ranges };
+    c.objects += ranges.size;
     for (const id of ranges.keys()) if (this.fades.has(id)) this.applyFade(id);
   }
 
@@ -316,28 +365,41 @@ export class ThreeMap implements MapView {
     const r = c?.bld?.ranges.get(id);
     if (!c || !c.bld || !r) return;
     const a = this.fades.get(id);
-    const attr = c.bld.mesh.geometry.getAttribute('position') as THREE.BufferAttribute;
-    const arr = attr.array as Float32Array;
-    const [s, n] = r;
-    if (a !== undefined && !r[2]) {
-      r[2] = arr.slice(s * 3, (s + n) * 3);
-      arr.fill(0, s * 3, (s + n) * 3);
+    const hide = (mesh: THREE.Mesh | undefined, s0: number, n: number): Float32Array | null => {
+      if (!mesh || !n) return null;
+      const attr = mesh.geometry.getAttribute('position') as THREE.BufferAttribute;
+      const arr = attr.array as Float32Array;
+      const saved = arr.slice(s0 * 3, (s0 + n) * 3);
+      arr.fill(0, s0 * 3, (s0 + n) * 3);
       attr.needsUpdate = true;
-      const g = new THREE.BufferGeometry();
-      g.setAttribute('position', new THREE.Float32BufferAttribute(r[2], 3));
-      const col = c.bld.mesh.geometry.getAttribute('color').array as Float32Array;
-      g.setAttribute('color', new THREE.Float32BufferAttribute(col.slice(s * 3, (s + n) * 3), 3));
-      g.computeVertexNormals();
-      const m = (this.mats.solid as THREE.MeshStandardMaterial).clone();
-      m.transparent = true;
-      m.depthWrite = false;
-      const ghost = new THREE.Mesh(g, m);
-      c.group.add(ghost);
-      c.ghosts.set(id, ghost);
-    } else if (a === undefined && r[2]) {
-      arr.set(r[2], s * 3);
+      return saved;
+    };
+    const restore = (mesh: THREE.Mesh | undefined, s0: number, saved: Float32Array | null) => {
+      if (!mesh || !saved) return;
+      const attr = mesh.geometry.getAttribute('position') as THREE.BufferAttribute;
+      (attr.array as Float32Array).set(saved, s0 * 3);
       attr.needsUpdate = true;
-      r[2] = null;
+    };
+    const walls = c.bld.walls;
+    if (a !== undefined && !r.saved && walls) {
+      r.saved = hide(walls, r.s, r.n);
+      r.savedG = hide(c.bld.glass, r.g, r.gn);
+      if (r.saved) {
+        const g = new THREE.BufferGeometry();
+        g.setAttribute('position', new THREE.Float32BufferAttribute(r.saved, 3));
+        for (const name of ['color', 'normal']) {
+          const src = walls.geometry.getAttribute(name) as THREE.BufferAttribute;
+          g.setAttribute(name, new THREE.BufferAttribute((src.array as Uint8Array).slice(r.s * 3, (r.s + r.n) * 3), 3, src.normalized));
+        }
+        const m = this.mats.ghost();
+        const ghost = new THREE.Mesh(g, m);
+        c.group.add(ghost);
+        c.ghosts.set(id, ghost);
+      }
+    } else if (a === undefined && r.saved) {
+      restore(walls, r.s, r.saved);
+      restore(c.bld.glass, r.g, r.savedG);
+      r.saved = r.savedG = null;
       const ghost = c.ghosts.get(id);
       if (ghost) {
         ghost.geometry.dispose();
@@ -385,16 +447,6 @@ class BuildingFade implements Drawable {
 }
 
 // --- pieces ------------------------------------------------------------------------------------
-
-function building(g: Geo, b: Building): void {
-  const set = b.type === 'house' ? WALLS.house : b.type === 'apartment' ? WALLS.apartment : SHOPS.has(b.type) ? WALLS.shop : WALLS.work;
-  const h = hashStr(b.id);
-  const wall = pal(set[h % set.length]);
-  const roof = pal(ROOFS[b.roof ?? ''] ?? 'roof_light');
-  const H = Math.max(1, b.floors || 1) * FLOOR_H + 0.6;
-  const pts = b.poly.flatMap((p) => [p[0], p[1]]);
-  g.prism(pts, 0, H, roof, wall);
-}
 
 /** A stand-in for each prop until the low-poly kit arrives (phase 5). */
 function propGeo(g: Geo, p: Prop): void {

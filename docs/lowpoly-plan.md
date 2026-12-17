@@ -273,6 +273,29 @@ all gameplay works (aiming, clicking, interact prompts).
 
 **Done when:** you approve a drive through downtown, the suburbs, the industrial area and Havana.
 
+**Built 2026-12-17, waiting for that drive** (`src/render/three/buildings.ts`, `bworker.ts`, `bmats.ts`):
+- Each chunk's buildings are made in a Web Worker and arrive a moment after the ground: walls by
+  floor and bay, recessed windows and doors (every entrance in `entrances` gets its door in the
+  right place), shopfront glass with an awning and a name board (`b.name`, else the shop type) on
+  shops and restaurants, balconies on apartments, glass bands split into panes on offices and
+  towers, setbacks and a crown on towers over 14 floors, roller doors on workshops.
+- Roofs: houses get hip roofs (30 % gables) over the rectangles that cover their footprint; flat
+  roofs get a parapet, a stair housing and AC units, tanks, vents and solar panels by seed; 60 % of
+  plain workshops get a low metal gable.
+- Night: every window pane is lit or dark on its own (warm, cool or TV blue); by day all glass is
+  glass. Sign boards glow at night.
+- Tall buildings: the camera at the normal zoom is only about 25 m up, so heights above 35 % of the
+  camera's flatten smoothly (never past 60 %): low buildings keep their true height, towers never
+  reach the lens, and roofs don't balloon. A dithered see-through circle (7 m) opens in whatever
+  building stands between the camera and the player. URL: `cut=0` turns it off, `worker=0` builds
+  on the main thread.
+- Not done: LOD past 400 m (the view never reaches that far yet); signs use one small canvas per
+  chunk instead of a shared atlas.
+- Measured, downtown at 140 km/h along an 844 m route (laptop, 1280x760): 3D median 11.7 ms a
+  frame, about 545k triangles and 210 draw calls; 2D on the same route median 15.1 ms. Both have
+  hitches up to about 0.3 s (25 in 2D, 40 in 3D) from the game's own cell loading; making a
+  chunk's buildings costs the main thread under 2 ms.
+
 ## Phase 5: Props and vegetation (Blender, by script)
 
 1. **Make the list.** Write `assets/lowpoly/props.csv` with every prop kind and its typical size,

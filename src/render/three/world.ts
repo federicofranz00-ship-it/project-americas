@@ -15,6 +15,7 @@ import type { VehicleModel } from '../../vehicles/model';
 import { Z_DECK } from '../layers';
 import { TNode, TPen } from './scene';
 import { ThreeMap, standHeight } from './map';
+import { buildingMaterials, cut } from './bmats';
 import { Car3D, Heli3D, Rig3D } from './actors';
 import { Effects3D } from './effects';
 import { ThreeInterior } from './interior';
@@ -44,6 +45,12 @@ export class ThreeWorld implements GameRenderer {
   private material = new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.85, metalness: 0, side: THREE.DoubleSide });
   private groundMaterial: THREE.MeshStandardMaterial;
   private deckMaterial: THREE.MeshStandardMaterial;
+  private bmats = buildingMaterials();
+  private cutP = new THREE.Vector3();
+  private cutQ = new THREE.Vector3();
+  private buf = new THREE.Vector2();
+  /** The see-through circle around the player (?cut=0 turns it off). */
+  cutOn = q.get('cut') !== '0';
   private hemi = new THREE.HemisphereLight(0xbcd2ec, 0x6e7a5a, 1.1);
   private sun = new THREE.DirectionalLight(0xfff3df, 2.6);
   private sunDir = new THREE.Vector3();
@@ -143,7 +150,7 @@ export class ThreeWorld implements GameRenderer {
 
   mapView(geo: MapGeometry): MapView {
     this.geo = geo;
-    this.map = new ThreeMap(geo, this.mapRoot, { ground: this.groundMaterial, solid: this.material, deck: this.deckMaterial });
+    this.map = new ThreeMap(geo, this.mapRoot, { ground: this.groundMaterial, solid: this.material, deck: this.deckMaterial, walls: this.bmats.walls, glass: this.bmats.glass, ghost: this.bmats.ghost });
     return this.map;
   }
 
@@ -258,6 +265,7 @@ export class ThreeWorld implements GameRenderer {
     this.sun.intensity = 2.6 * (1 - nightK) * (1 - dusk * 0.35);
     this.sun.color.setHex(dusk > 0.1 ? 0xffc89a : 0xfff3df);
     (this.scene.background as THREE.Color).copy(DAY_SKY).lerp(NIGHT_SKY, nightK);
+    cut.uNight.value = nightK;
     // traffic switches its lights on at dusk (the player's own car uses its switch)
     const lamps = nightK > 0.35;
     if (game?.traffic) for (const a of game.traffic.agents.values()) a.v.headlights = lamps;
@@ -276,6 +284,7 @@ export class ThreeWorld implements GameRenderer {
   render(): void {
     const t0 = performance.now();
     for (const l of Object.values(this.layers)) l.sync(1, 0);
+    this.placeCut();
     this.draw();
     const t1 = performance.now();
     this.cpu += t1 - t0;
@@ -295,6 +304,27 @@ export class ThreeWorld implements GameRenderer {
       this.worst = 0;
     }
     this.last = t1;
+  }
+
+  /** Where the player is on screen, for the see-through circle in buildings in front of them. */
+  private placeCut(): void {
+    const g = this.game;
+    const id = g?.ecs.query('player', 'transform')[0];
+    const t = id !== undefined ? g!.ecs.get(id, 'transform') : undefined;
+    const u = cut.uCut.value;
+    cut.uCamY.value = this.camera.position.y;
+    if (!t || !this.cutOn) {
+      u.w = 0;
+      return;
+    }
+    const lv = this.geo?.levels;
+    const h = lv ? standHeight(lv, t.x, t.y, false) : 0;
+    this.renderer.getDrawingBufferSize(this.buf);
+    const p = this.cutP.set(t.x, h + 1, t.y).project(this.camera);
+    const q2 = this.cutQ.set(t.x + 7, h + 1, t.y).project(this.camera);
+    u.set((p.x * 0.5 + 0.5) * this.buf.x, (p.y * 0.5 + 0.5) * this.buf.y, Math.max(8, Math.abs(q2.x - p.x) * 0.5 * this.buf.x), 1);
+    cut.uCutDepth.value = p.z * 0.5 + 0.5;
+    cut.uCutH.value = h + 2.4;
   }
 
   /**

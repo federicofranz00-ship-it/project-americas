@@ -5,6 +5,7 @@
  */
 import * as THREE from 'three';
 import earcut from 'earcut';
+import { Geo, type Arrays } from './geo';
 import type { Color, Drawable, FillStyle, Node, Pen, Point2, StrokeStyle, Vec2 } from '../api';
 
 export type Kind = 'ground' | 'object' | 'debug';
@@ -390,82 +391,12 @@ export class TPen extends TDrawable implements Pen {
 
 // --- geometry ----------------------------------------------------------------------------------
 
-/** Builds a non-indexed coloured triangle soup (one draw call, flat-shaded). */
-export class Geo {
-  pos: number[] = [];
-  col: number[] = [];
-
-  get count(): number {
-    return this.pos.length / 3;
-  }
-
-  tri(ax: number, ay: number, az: number, bx: number, by: number, bz: number, cx: number, cy: number, cz: number, c: THREE.Color): void {
-    this.pos.push(ax, ay, az, bx, by, bz, cx, cy, cz);
-    for (let i = 0; i < 3; i++) this.col.push(c.r, c.g, c.b);
-  }
-
-  /** A flat polygon (map coordinates) at height h, or at heights from `hAt`. */
-  flat(pts: number[], h: number, c: THREE.Color, hAt?: (x: number, y: number) => number): void {
-    if (pts.length < 6) return;
-    const idx = earcut(pts);
-    for (let i = 0; i < idx.length; i += 3) {
-      const a = idx[i] * 2, b = idx[i + 1] * 2, d = idx[i + 2] * 2;
-      const H = (k: number) => (hAt ? hAt(pts[k], pts[k + 1]) : h);
-      this.tri(pts[a], H(a), pts[a + 1], pts[b], H(b), pts[b + 1], pts[d], H(d), pts[d + 1], c);
-    }
-  }
-
-  /** A vertical wall face from (ax, ay) to (bx, by), heights z0..z1. */
-  wall(ax: number, ay: number, bx: number, by: number, z0: number, z1: number, c: THREE.Color): void {
-    this.tri(ax, z0, ay, bx, z0, by, bx, z1, by, c);
-    this.tri(ax, z0, ay, bx, z1, by, ax, z1, ay, c);
-  }
-
-  /** A polygon raised into a prism from z0 to z1. */
-  prism(pts: number[], z0: number, z1: number, top: THREE.Color, side: THREE.Color = top): void {
-    const n = pts.length / 2;
-    const sc = side.clone();
-    for (let i = 0; i < n; i++) {
-      const j = (i + 1) % n;
-      this.wall(pts[i * 2], pts[i * 2 + 1], pts[j * 2], pts[j * 2 + 1], z0, z1, sc);
-    }
-    this.flat(pts, z1, top);
-  }
-
-  /** A box centred at (x, y), `w` along the heading r, `d` across, from z0 up by h. */
-  box(x: number, y: number, w: number, d: number, z0: number, h: number, r: number, c: THREE.Color): void {
-    const cs = Math.cos(r), sn = Math.sin(r);
-    const pts: number[] = [];
-    for (const [u, v] of [[-w / 2, -d / 2], [w / 2, -d / 2], [w / 2, d / 2], [-w / 2, d / 2]]) pts.push(x + u * cs - v * sn, y + u * sn + v * cs);
-    this.prism(pts, z0, z0 + h, c);
-  }
-
-  /** An upright n-sided column (trunks, poles). */
-  column(x: number, y: number, r: number, z0: number, h: number, c: THREE.Color, n = 6): void {
-    const pts: number[] = [];
-    for (let i = 0; i < n; i++) pts.push(x + Math.cos((i / n) * Math.PI * 2) * r, y + Math.sin((i / n) * Math.PI * 2) * r);
-    this.prism(pts, z0, z0 + h, c);
-  }
-
-  /** A faceted blob (tree crowns, bushes): an octahedron squashed to height h. */
-  blob(x: number, y: number, r: number, z0: number, h: number, c: THREE.Color): void {
-    const n = 6;
-    const zt = z0 + h, zm = z0 + h * 0.45;
-    const ring: [number, number][] = [];
-    for (let i = 0; i < n; i++) ring.push([x + Math.cos((i / n) * Math.PI * 2 + 0.3) * r, y + Math.sin((i / n) * Math.PI * 2 + 0.3) * r]);
-    const dark = c.clone().multiplyScalar(0.82);
-    for (let i = 0; i < n; i++) {
-      const a = ring[i], b = ring[(i + 1) % n];
-      this.tri(a[0], zm, a[1], b[0], zm, b[1], x, zt, y, i % 2 ? c : dark);
-      this.tri(a[0], zm, a[1], x, z0, y, b[0], zm, b[1], dark);
-    }
-  }
-
-  build(): THREE.BufferGeometry {
-    const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.Float32BufferAttribute(this.pos, 3));
-    g.setAttribute('color', new THREE.Float32BufferAttribute(this.col, 3));
-    g.computeVertexNormals();
-    return g;
-  }
+/** A three.js geometry from a Geo (or from arrays a worker sent). */
+export function toGeometry(g: Geo | Arrays): THREE.BufferGeometry {
+  const a = g instanceof Geo ? g.arrays() : g;
+  const out = new THREE.BufferGeometry();
+  out.setAttribute('position', new THREE.BufferAttribute(a.pos, 3));
+  out.setAttribute('color', new THREE.BufferAttribute(a.col, 3, !(a.col instanceof Float32Array)));
+  out.setAttribute('normal', new THREE.BufferAttribute(a.nrm, 3, !(a.nrm instanceof Float32Array)));
+  return out;
 }

@@ -1,26 +1,37 @@
 /**
  * Colours by name from the low-poly palette (assets/lowpoly/palette.json, docs/lowpoly-style.md).
- * Phase 3 colours vertices straight from the palette; the palette texture comes with the models.
+ * Vertices are coloured straight from the palette (linear RGB). No three.js here: workers use it.
  */
-import * as THREE from 'three';
 import index from '../../../assets/lowpoly/palette.index.json';
+import { linear, type RGB } from './geo';
 
-const cache = new Map<string, THREE.Color>();
+const cache = new Map<string, RGB>();
 const missing = new Set<string>();
 
-/** A palette colour (magenta if the name is unknown, so a wrong lookup shows at once). */
-export function pal(name: string): THREE.Color {
-  let c = cache.get(name);
-  if (!c) {
-    const e = (index as Record<string, { hex: string }>)[name];
-    if (!e && !missing.has(name)) {
-      missing.add(name);
-      console.warn('[3d] no palette colour', name);
-    }
-    c = new THREE.Color(e ? e.hex : '#ff00ff');
-    cache.set(name, c);
+function hexOf(name: string): number {
+  const e = (index as Record<string, { hex: string }>)[name];
+  if (!e && !missing.has(name)) {
+    missing.add(name);
+    console.warn('[3d] no palette colour', name);
   }
+  return parseInt((e ? e.hex : '#ff00ff').slice(1), 16);
+}
+
+/** A palette colour, linear (magenta if the name is unknown, so a wrong lookup shows at once). */
+export function pal(name: string): RGB {
+  let c = cache.get(name);
+  if (!c) cache.set(name, (c = linear(hexOf(name))));
   return c;
+}
+
+/** A palette colour as an sRGB hex number (for three.js material colours). */
+export function palHex(name: string): number {
+  return hexOf(name);
+}
+
+/** Whether the palette has this name. */
+export function hasPal(name: string): boolean {
+  return name in (index as Record<string, unknown>);
 }
 
 /** Map ground materials (src/map/build.ts) to palette names. */
@@ -44,11 +55,11 @@ const GROUND: Record<string, string> = {
 const unknownGround = new Set<string>();
 
 /** The colour of a ground shape's material. */
-export function groundColor(mat: string): THREE.Color {
+export function groundColor(mat: string): RGB {
   const name = GROUND[mat];
   if (name) return pal(name);
   // standing walls: s_wall_<stucco colour>
-  if (mat.startsWith('s_wall_')) return pal('stucco_' + mat.slice(7));
+  if (mat.startsWith('s_wall_') && hasPal('stucco_' + mat.slice(7))) return pal('stucco_' + mat.slice(7));
   // families by name
   if (/water|sea|lake|canal/.test(mat)) return pal('water');
   if (/wet/.test(mat)) return pal('wet_sand');
@@ -58,7 +69,7 @@ export function groundColor(mat: string): THREE.Color {
   if (/dirt|mud|soil/.test(mat)) return pal('dirt');
   if (/gravel/.test(mat)) return pal('gravel');
   if (/asphalt|road|tarmac/.test(mat)) return pal('asphalt');
-  if (/fence|chain|rail|wall/.test(mat)) return pal('metal_dark');
+  if (/fence|chain|rail|wall/.test(mat)) return pal('stucco_white');
   if (/wood|deck|boardwalk|pier/.test(mat)) return pal('wood');
   if (/tile|paver|brick/.test(mat)) return pal('pavers');
   if (!unknownGround.has(mat)) {
