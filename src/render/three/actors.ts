@@ -1,5 +1,5 @@
 /**
- * People (stand-ins until phase 7), cars and the police helicopter for the 3D renderer. Vehicles are
+ * People (the Blender kit, people.ts, phase 7), cars and the police helicopter for the 3D renderer. Vehicles are
  * the Blender kit (vehkit.ts, phase 6); until it has loaded, or if it can't, simple boxes stand in.
  */
 import * as THREE from 'three';
@@ -11,10 +11,10 @@ import type { Vec } from '../../map/types';
 import { hashStr } from '../../map/geom';
 import { palHex } from './palette';
 import { TNode, TPen } from './scene';
+import { BONES, FAL, FAR, HEAD as HEADB, LOOKS, SHL, SHR, SPINE, THL, THR, UAL, UAR, dress, loadPeopleKit, personDepthMaterial, personGeometry, personMaterial, personUniforms, poseBones, setSlots, traits, type Traits } from './people';
 import { hasVehicle, loadVehicleKit, vehicleMaterial, vehicleShape, vehicleUniforms, type VehicleUniforms } from './vehkit';
 
 const BOX = new THREE.BoxGeometry(1, 1, 1);
-const HEAD = new THREE.IcosahedronGeometry(1, 0);
 const mats = new Map<number, THREE.MeshStandardMaterial>();
 
 /** A shared flat-shaded material per colour. */
@@ -51,26 +51,30 @@ function caster<T extends THREE.Object3D>(m: T): T {
   return m;
 }
 
-const SKINS = ['skin_1', 'skin_2', 'skin_3', 'skin_4', 'skin_5', 'skin_6'];
-const HAIR = ['hair_black', 'hair_brown', 'hair_blonde', 'hair_grey', 'hair_red', 'hair_black', 'hair_brown'];
-const CLOTH = ['cloth_white', 'cloth_black', 'cloth_grey', 'cloth_red', 'cloth_blue', 'cloth_yellow', 'cloth_green', 'cloth_pink', 'cloth_orange', 'cloth_teal', 'cloth_purple', 'cloth_khaki', 'cloth_denim'];
-const pick = (list: string[], s: string) => palHex(list[hashStr(s) % list.length]);
 
 // --- people ------------------------------------------------------------------------------------
 
+let rigs = 0;
+const HELD: Record<HoldStyle, string> = { pistol: 'w_pistol', long: 'w_long', knife: 'w_knife', bat: 'w_bat' };
+
+/**
+ * A person (phase 7): one mesh from the people kit (people.ts), dressed from the game's looks and
+ * posed bone by bone from the movement the game feeds in. Until the kit has loaded, or if it can't,
+ * a plain block stands in.
+ */
 export class Rig3D implements Rig {
   readonly root = new THREE.Group();
-  private body = new THREE.Group();
-  private hipL = new THREE.Group();
-  private hipR = new THREE.Group();
-  private shL = new THREE.Group();
-  private shR = new THREE.Group();
-  private torso: THREE.Mesh;
-  private legL: THREE.Mesh;
-  private legR: THREE.Mesh;
-  private head: THREE.Mesh;
-  private hair: THREE.Mesh;
-  private gun: THREE.Mesh;
+  private mesh?: THREE.Mesh;
+  private stand?: THREE.Mesh;
+  private u = personUniforms();
+  private traits: Traits;
+  private outfit: { top: string; head: string; feet: string; pants?: number };
+  private shirt: number | null = null;
+  private weapon: string | null = null;
+  private ang = new Float32Array(BONES * 3);
+  private goal = new Float32Array(BONES * 3);
+  private place = new THREE.Matrix4();
+  private t = Math.random() * 10;
   private phase = 0;
   private swingT = -1;
   private punchT = -1;
@@ -78,52 +82,62 @@ export class Rig3D implements Rig {
   private fallGoal = 0;
   private fallTimer = 0;
   private fallK = 0;
+  private lieDir = -1;
   private dead = false;
   private asleep = false;
   private flinchT = 0;
   private hold: HoldStyle | null = null;
 
   constructor(look = 'hero', pants?: number) {
-    const seed = look + ':' + (pants ?? 0);
-    const skin = solid(pick(SKINS, seed + 's'));
-    this.legL = box(0.17, 0.82, 0.17, solid(pants ?? palHex('cloth_denim')), 0, -0.82);
-    this.legR = box(0.17, 0.82, 0.17, this.legL.material as THREE.Material, 0, -0.82);
-    this.hipL.position.set(0, 0.86, -0.11);
-    this.hipR.position.set(0, 0.86, 0.11);
-    this.hipL.add(this.legL);
-    this.hipR.add(this.legR);
-    this.torso = caster(box(0.28, 0.6, 0.46, solid(pick(CLOTH, look)), 0, 0.84));
-    const armMat = skin;
-    this.shL.position.set(0, 1.4, -0.3);
-    this.shR.position.set(0, 1.4, 0.3);
-    this.shL.add(box(0.13, 0.62, 0.13, armMat, 0, -0.62));
-    this.shR.add(box(0.13, 0.62, 0.13, armMat, 0, -0.62));
-    this.gun = box(0.45, 0.1, 0.08, solid(palHex('black')), 0.18, -0.68);
-    this.gun.visible = false;
-    this.shR.add(this.gun);
-    this.head = new THREE.Mesh(HEAD, skin);
-    this.head.scale.set(0.14, 0.16, 0.14);
-    this.head.position.set(0, 1.62, 0);
-    this.head.userData.shared = true;
-    this.hair = box(0.26, 0.08, 0.26, solid(pick(HAIR, seed)), -0.02, 1.71);
-    this.body.add(this.hipL, this.hipR, this.torso, this.shL, this.shR, this.head, this.hair);
-    this.root.add(this.body);
+    const l = LOOKS[look] ? look : 'hoodie';
+    this.traits = traits(l, l === 'hero' ? 1 : ++rigs * 7919 + hashStr(l));
+    // outfits that come with their own trousers (suits, uniforms) keep them
+    this.outfit = { top: l, head: l, feet: l, pants: LOOKS[l].top.pants && l !== 'hero' ? undefined : pants };
+    if (!this.build()) {
+      this.stand = caster(box(0.3, 1.75, 0.45, solid(0x8a8f99), 0, 0));
+      this.root.add(this.stand);
+      void loadPeopleKit().then(() => this.build());
+    }
+  }
+
+  /** (Re)makes the mesh for the current outfit and weapon; false until the kit is in. */
+  private build(): boolean {
+    const d = dress(this.traits, this.outfit.top, this.outfit.head, this.outfit.feet, this.outfit.pants);
+    const geo = personGeometry(this.weapon ? [...d.pieces, this.weapon] : d.pieces);
+    if (!geo) return false;
+    if (this.shirt !== null) d.cols[2] = d.cols[3] = this.shirt;
+    setSlots(this.u, d.cols);
+    if (!this.mesh) {
+      const mesh = new THREE.Mesh(geo, personMaterial(this.u));
+      mesh.customDepthMaterial = personDepthMaterial(this.u);
+      mesh.castShadow = true;
+      mesh.userData.shared = true;
+      mesh.layers.mask = this.root.layers.mask;
+      this.root.add(mesh);
+      this.mesh = mesh;
+      this.stand?.removeFromParent();
+      this.stand = undefined;
+    } else this.mesh.geometry = geo;
+    return true;
   }
 
   setOutfit(o: { top: string; head: string; feet: string; pants: number }): void {
-    this.torso.material = solid(pick(CLOTH, o.top));
-    this.legL.material = this.legR.material = solid(o.pants);
-    this.hair.material = solid(pick(HAIR, o.head));
+    this.outfit = { ...o };
+    this.shirt = null;
+    this.build();
   }
 
   setShirt(tint: number): void {
-    this.torso.material = solid(tint);
+    this.shirt = tint;
+    this.build();
   }
 
   setWeapon(id: string | null, hold: HoldStyle | null): void {
     this.hold = id ? hold : null;
-    this.gun.visible = !!id;
-    this.gun.scale.x = hold === 'long' ? 0.9 : hold === 'bat' ? 0.9 : 0.4;
+    const w = id && hold ? HELD[hold] : null;
+    if (w === this.weapon) return;
+    this.weapon = w;
+    this.build();
   }
 
   swing(): boolean {
@@ -174,57 +188,181 @@ export class Rig3D implements Rig {
   }
 
   update(dt: number, s: RigInput): void {
+    this.t += dt;
     if (this.fallGoal) {
       this.fallTimer -= dt;
       if (this.fallTimer <= 0) this.fallGoal = 0;
     }
     this.asleep = s.pose === 'sleep';
     const lie = Math.max(this.fallGoal, this.asleep ? 1 : 0);
+    if (lie && this.fallK < 0.05) this.lieDir = this.asleep ? 1 : -1;
     this.fallK += (lie - this.fallK) * (1 - Math.exp(-(lie ? 9 : 5) * dt));
-    const sit = s.pose === 'sit';
+    const f = this.fallK, up = 1 - f, t = this.t;
 
-    // walk cycle
-    const stride = s.gait === 'sprint' ? 0.9 : s.gait === 'run' ? 0.75 : 0.5;
-    this.phase += dt * Math.min(12, 2.2 + s.speed * 2.4);
-    const amp = s.speed > 0.2 ? stride : Math.min(0.25, Math.abs(s.turnRate) * 0.1);
-    const sw = Math.sin(this.phase) * amp;
-    this.hipL.rotation.z = sit ? Math.PI / 2 : sw;
-    this.hipR.rotation.z = sit ? Math.PI / 2 : -sw;
-    let aL = -sw * 0.8, aR = sw * 0.8;
-    if (s.handsUp) aL = aR = Math.PI;
-    else if (s.pushing) aL = aR = Math.PI / 2;
-    else if (s.pose === 'phone') aR = 2.6;
-    else if (s.pose === 'carry' || s.pose === 'work' || s.pose === 'dig') aL = aR = 1.1;
-    else if (s.pose === 'wave') aR = Math.PI * 0.9 + Math.sin(this.phase * 2) * 0.3;
-    else if (this.hold && (s.aim ?? 0) > 0.25) {
-      aR = (Math.PI / 2) * Math.min(1, s.aim ?? 0);
-      if (this.hold === 'long') aL = aR * 0.9;
+    const g = this.goal;
+    g.fill(0);
+    const set = (b: number, x: number, y: number, z: number) => {
+      g[b * 3] = x;
+      g[b * 3 + 1] = y;
+      g[b * 3 + 2] = z;
+    };
+    const mix = (b: number, x: number, y: number, z: number, k: number) => {
+      g[b * 3] += (x - g[b * 3]) * k;
+      g[b * 3 + 1] += (y - g[b * 3 + 1]) * k;
+      g[b * 3 + 2] += (z - g[b * 3 + 2]) * k;
+    };
+    const sit = s.pose === 'sit';
+    let y = 0;
+
+    // legs and the arm swing: walk, run, sprint, the turn-on-the-spot shuffle
+    const moving = s.speed > 0.2 && !sit;
+    const run = s.gait === 'run' ? 1 : 0, sprint = s.gait === 'sprint' ? 1 : 0;
+    const shuffle = !moving && !sit && Math.abs(s.turnRate) > 0.6;
+    this.phase += dt * (moving ? Math.min(13, 2.6 + s.speed * 2.2) : shuffle ? 7 : 0);
+    const amp = (moving ? (sprint ? 0.95 : run ? 0.72 : 0.42 * Math.min(1, s.speed / 1.2 + 0.3)) : shuffle ? 0.16 : 0) * up;
+    const sw = Math.sin(this.phase), cw = Math.cos(this.phase);
+    const knee = (sprint ? 1.7 : run ? 1.3 : 0.6) * Math.min(1, amp / 0.4);
+    set(THL, 0, 0, sw * amp);
+    set(THR, 0, 0, -sw * amp);
+    set(SHL, 0, 0, -0.06 - knee * Math.max(0, cw));
+    set(SHR, 0, 0, -0.06 - knee * Math.max(0, -cw));
+    const elbow = sprint ? 1.5 : run ? 1.25 : 0.18 + amp * 0.3;
+    set(UAL, 0.07, 0, -sw * amp * 0.9);
+    set(UAR, -0.07, 0, sw * amp * 0.9);
+    set(FAL, 0, 0, elbow);
+    set(FAR, 0, 0, elbow);
+    const lean = -(0.1 * run + 0.28 * sprint) * up;
+    set(SPINE, 0, sw * amp * 0.25, lean + Math.sin(t * 1.7) * 0.015);
+    set(HEADB, 0, 0, -lean * 0.7);
+    y -= Math.abs(sw) * 0.05 * amp;
+
+    if (sit) {
+      set(THL, 0, 0, 1.55);
+      set(THR, 0, 0, 1.55);
+      set(SHL, 0, 0, -1.55);
+      set(SHR, 0, 0, -1.55);
+      set(UAL, 0.05, 0, 0.35);
+      set(UAR, -0.05, 0, 0.35);
+      set(FAL, 0, 0, 0.9);
+      set(FAR, 0, 0, 0.9);
+      y = -0.42;
+    } else if (s.crouch) {
+      set(THL, 0, 0, 1.15 + sw * amp * 0.5);
+      set(THR, 0, 0, 1.15 - sw * amp * 0.5);
+      set(SHL, 0, 0, -1.9 - knee * 0.3 * Math.max(0, cw));
+      set(SHR, 0, 0, -1.9 - knee * 0.3 * Math.max(0, -cw));
+      set(SPINE, 0, sw * amp * 0.2, -0.4);
+      set(HEADB, 0, 0, 0.35);
+      set(UAL, 0.1, 0, 0.45 - sw * amp * 0.4);
+      set(UAR, -0.1, 0, 0.45 + sw * amp * 0.4);
+      y = -0.43;
     }
+
+    // what the hands are doing
+    if (s.handsUp) {
+      set(UAL, 1.45, 0, 0.15);
+      set(FAL, 1.5, 0, 0);
+      set(UAR, -1.45, 0, 0.15);
+      set(FAR, -1.5, 0, 0);
+    } else if (s.pushing) {
+      set(UAL, 0, 0, 1.45);
+      set(UAR, 0, 0, 1.45);
+      set(FAL, 0, 0, 0.2);
+      set(FAR, 0, 0, 0.2);
+      g[SPINE * 3 + 2] -= 0.15;
+    } else if (s.pose === 'phone') {
+      set(UAR, -0.3, 0, 0.3);
+      set(FAR, 0, 0, 2.45);
+      set(HEADB, -0.12, 0, 0);
+    } else if (s.pose === 'film') {
+      set(UAL, -0.3, 0, 1.15);
+      set(UAR, 0.3, 0, 1.15);
+      set(FAL, 0, 0, 0.9);
+      set(FAR, 0, 0, 0.9);
+    } else if (s.pose === 'carry') {
+      set(UAL, -0.12, 0, 0.6);
+      set(UAR, 0.12, 0, 0.6);
+      set(FAL, 0, 0, 1.1);
+      set(FAR, 0, 0, 1.1);
+    } else if (s.pose === 'work') {
+      set(UAL, -0.15, 0, 0.85 + 0.2 * Math.sin(t * 5));
+      set(UAR, 0.15, 0, 0.85 + 0.2 * Math.sin(t * 5 + 1.5));
+      set(FAL, 0, 0, 0.8);
+      set(FAR, 0, 0, 0.8);
+      g[SPINE * 3 + 2] -= 0.15;
+    } else if (s.pose === 'dig') {
+      set(UAL, -0.2, 0, 0.45);
+      set(UAR, 0.2, 0, 0.45);
+      set(FAL, 0, 0, 1.15);
+      set(FAR, 0, 0, 1.15);
+      g[SPINE * 3 + 2] -= 0.25;
+      y += Math.sin(t * 45) * 0.008;
+    } else if (s.pose === 'wave') {
+      set(UAR, -2.5, 0, 0.2);
+      set(FAR, -0.5 - 0.45 * Math.sin(t * 9), 0, 0);
+    } else if (this.hold === 'long') {
+      // rifle held low across the body, raised to the shoulder when aiming
+      const a = Math.min(1, s.aim ?? 0);
+      set(UAR, 0.1, 0, 0.4);
+      set(FAR, 0, 0, 0.75);
+      set(UAL, -0.35, 0, 0.5);
+      set(FAL, 0, 0, 1.0);
+      mix(UAR, 0.12, 0, 1.4, a);
+      mix(FAR, 0, 0, 0.15, a);
+      mix(UAL, -0.5, 0, 1.4, a);
+      mix(FAL, 0, 0, 0.5, a);
+    } else if (this.hold === 'pistol' && (s.aim ?? 0) > 0.02) {
+      const a = Math.min(1, s.aim ?? 0);
+      mix(UAR, 0.1, 0, 1.5, a);
+      mix(FAR, 0, 0, 0.05, a);
+      g[SPINE * 3 + 1] -= 0.15 * a;
+    }
+
     if (this.punchT >= 0) {
       this.punchT += dt;
       const k = this.punchT < 0.08 ? this.punchT / 0.08 : this.punchT < 0.14 ? 1 : Math.max(0, 1 - (this.punchT - 0.14) / 0.16);
-      if (this.punchSide > 0) aR = (Math.PI / 2) * k;
-      else aL = (Math.PI / 2) * k;
+      const [hit, hitF, guard, guardF, side] = this.punchSide > 0 ? [UAR, FAR, UAL, FAL, 1] : [UAL, FAL, UAR, FAR, -1];
+      set(hit, side * 0.1, 0, 1.55 * k + 0.5 * (1 - k));
+      set(hitF, 0, 0, 1.7 * (1 - k));
+      set(guard, -side * 0.1, 0, 0.5);
+      set(guardF, 0, 0, 1.9);
+      g[SPINE * 3 + 1] = 0.35 * k * side;
       if (this.punchT > 0.32) this.punchT = -1;
     }
-    this.body.rotation.y = 0;
     if (this.swingT >= 0) {
       this.swingT += dt;
-      aR = Math.PI / 2;
-      this.body.rotation.y = Math.sin(Math.min(1, this.swingT / 0.36) * Math.PI) * 0.9 - 0.3;
+      set(UAR, -0.4, 0, 1.5);
+      set(FAR, 0, 0, 0.15);
+      g[SPINE * 3 + 1] = Math.sin(Math.min(1, this.swingT / 0.36) * Math.PI) * 0.9 - 0.3;
       if (this.swingT > 0.4) this.swingT = -1;
     }
-    this.shL.rotation.z = aL;
-    this.shR.rotation.z = aR;
-
-    // crouching, sitting, knocked down
-    const crouch = s.crouch ? 0.72 : 1;
-    this.body.scale.y = crouch;
     this.flinchT = Math.max(0, this.flinchT - dt);
-    const f = this.fallK;
-    this.body.rotation.z = -f * (Math.PI / 2) + (this.flinchT > 0 ? -0.15 : 0);
-    this.body.position.y = sit ? -0.4 : f * 0.15;
-    this.body.position.x = -f * 0.3;
+    g[SPINE * 3 + 2] += (this.flinchT / 0.16) * 0.3;
+
+    // lying down (knocked over, dead, asleep): limbs fall loose
+    if (f > 0.01) {
+      const d = this.dead || this.lieDir < 0;
+      mix(UAL, d ? 0.9 : 0.25, 0, d ? 0.3 : 0, f);
+      mix(UAR, d ? -0.9 : -0.25, 0, d ? 0.3 : 0, f);
+      mix(FAL, 0, 0, 0.3, f);
+      mix(FAR, 0, 0, 0.3, f);
+      mix(THL, 0.12, 0, 0, f);
+      mix(THR, -0.12, 0, 0, f);
+      mix(SHL, 0, 0, -0.1, f);
+      mix(SHR, 0, 0, -0.1, f);
+      mix(SPINE, 0, 0, 0, f);
+      mix(HEADB, 0, d ? 0.5 : 0, 0, f);
+    }
+
+    const a = this.ang, k = 1 - Math.exp(-22 * dt);
+    for (let i = 0; i < a.length; i++) a[i] += (g[i] - a[i]) * k;
+    const lieA = this.lieDir * f * (Math.PI / 2);
+    this.place.makeRotationZ(lieA).setPosition(this.lieDir * f * 0.85, y * up + f * 0.14, 0);
+    if (this.mesh) poseBones(this.u, a, this.place);
+    else if (this.stand) {
+      this.stand.rotation.z = lieA;
+      this.stand.position.set(this.lieDir * f * 0.85, 0.875 * up + 0.2 * f + y, 0);
+    }
   }
 }
 

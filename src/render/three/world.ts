@@ -20,6 +20,7 @@ import { TNode, TPen } from './scene';
 import { ThreeMap, standHeight } from './map';
 import { buildingMaterials, cut, propMaterial, squashY } from './bmats';
 import { Car3D, Heli3D, Rig3D } from './actors';
+import { loadPeopleKit } from './people';
 import { Effects3D } from './effects';
 import { ThreeInterior } from './interior';
 import { loadVehicleKit } from './vehkit';
@@ -159,6 +160,7 @@ export class ThreeWorld implements GameRenderer {
     this.geo = geo;
     // (the vehicle models load alongside the map; cars made before they arrive switch over then)
     void loadVehicleKit();
+    void loadPeopleKit();
     this.map = new ThreeMap(geo, this.mapRoot, { ground: this.groundMaterial, solid: this.material, props: propMaterial(), deck: this.deckMaterial, walls: this.bmats.walls, glass: this.bmats.glass, ghost: this.bmats.ghost });
     return this.map;
   }

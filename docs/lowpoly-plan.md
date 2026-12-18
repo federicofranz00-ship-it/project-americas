@@ -498,6 +498,30 @@ look for comparison):
 5. **Weapons** (6) and items (31) as small models, held in the hand bone. Inventory icons are
    rendered from those models by Blender, so the HUD matches.
 
+**Built 2026-12-18, waiting for your review.** What came out, and where it differs from the steps:
+- `tools/blender/build_people.py` models the body by script (no CC0 pack needed): a man's and a
+  woman's build on one 11-bone skeleton (pelvis, spine, head, upper arms, forearms, thighs, shins),
+  516 triangles each, plus 30 pieces that go on it: 5 haircuts, 7 hats (cap, helmet, hard hat,
+  straw hat, sun hat, chef's hat, beanie), hood, tie, suit shirt, vest, hi-vis, backpack, courier
+  bag, apron, badge, belt, bikini, the hero's chest stripe, sunglasses, collar, and 4 held weapons
+  (pistol, rifle, knife, bat). 2,054 triangles in all (43 KB). Review sheet:
+  `docs/review/overhaul/lowpoly7/sheet_people.png`.
+- **Variety:** every triangle has a colour slot (skin, top, upper and lower sleeve, trousers, lower
+  legs, shoes, hair, hat, accent). `src/render/three/people.ts` dresses the game's 18 looks (hero,
+  hoodie, tourist, elder, suit, jogger, clerk, delivery, worker, gardener, chef, beach, farmhand,
+  angler, party, cop, SWAT) from those pieces and colours, with each person's build, skin, hair
+  and colours picked at random. The player's clothes shop mixes the top, head and feet of any look.
+- **Changed, animations:** posed in code from the game's movement instead of recorded clips: walk,
+  run and sprint cycles with bending knees and arm swing, turning on the spot, idle breathing,
+  crouch and crouch-walk, sit, hands up, pushing a door, phone, filming, carrying, working with the
+  hands, jackhammer, waving, aiming a pistol, rifle held low and raised, punches with a guard,
+  bat/knife swings, flinch, knocked down, getting up, dead, asleep. Not done: getting in and out
+  of cars and taunts (the game has no hook for them yet).
+- **Speed:** one mesh per person, bones moved in the vertex shader, shadows move with the body. No
+  measurable draw cost with the people downtown on screen; posing 80 people takes about 0.3 ms a
+  frame, so no far-away stand-ins were needed.
+- Not done: the 31 items as models and the inventory icons from them.
+
 ## Phase 8: Lighting, weather and effects
 
 1. **Day and night.**
