@@ -47,8 +47,14 @@ const LEGEND: [string, [Building['type'], string, string][]][] = [
 ];
 const BUILDING: Partial<Record<Building['type'], string>> = Object.fromEntries(LEGEND.flatMap(([, l]) => l.map(([t, c]) => [t, c])));
 
-/** The colour key, top-left of the full map. */
-function drawLegend(ctx: CanvasRenderingContext2D, s: number): void {
+type LegendHit = { type: Building['type']; x0: number; y0: number; x1: number; y1: number };
+
+/**
+ * The colour key, top-left of the full map. Each row can be clicked to pick out that kind of
+ * building: the picked row is lit and shows how many there are. Returns the rows' click areas.
+ */
+function drawLegend(ctx: CanvasRenderingContext2D, s: number, picked: Building['type'] | null, count: number): LegendHit[] {
+  const hits: LegendHit[] = [];
   const row = 15 * s, pad = 10 * s, colW = 118 * s;
   const cols = [LEGEND.slice(0, 3), LEGEND.slice(3)];
   const rows = Math.max(...cols.map((c) => c.reduce((n, [, l]) => n + l.length + 1, 0)));
@@ -65,15 +71,23 @@ function drawLegend(ctx: CanvasRenderingContext2D, s: number): void {
       ctx.fillText(head.toUpperCase(), x, y);
       y += row;
       ctx.font = `${12 * s}px system-ui, sans-serif`;
-      for (const [, c, name] of list) {
+      for (const [type, c, name] of list) {
+        const on = type === picked;
+        if (on) {
+          ctx.fillStyle = 'rgba(255,255,255,0.16)';
+          ctx.fillRect(x - 4 * s, y - row / 2, colW - 4 * s, row);
+        }
         ctx.fillStyle = c;
         ctx.fillRect(x, y - 5 * s, 11 * s, 10 * s);
-        ctx.fillStyle = '#d8dce3';
-        ctx.fillText(name, x + 17 * s, y);
+        ctx.fillStyle = on ? '#ffffff' : picked ? '#9aa0aa' : '#d8dce3';
+        ctx.font = `${on ? '700 ' : ''}${12 * s}px system-ui, sans-serif`;
+        ctx.fillText(on ? `${name} (${count})` : name, x + 17 * s, y);
+        hits.push({ type, x0: x - 4 * s, y0: y - row / 2, x1: x - 8 * s + colW, y1: y + row / 2 });
         y += row;
       }
     }
   });
+  return hits;
 }
 
 /** Overview pixels per meter (the whole map is pre-rendered once). */
@@ -124,6 +138,13 @@ export class Minimap {
   /** Double-click on the full map: called with the world point (the game moves the player). */
   onTeleport: ((p: Vec) => void) | null = null;
   private lastClick: { t: number; x: number; y: number; prev: Vec | null } | null = null;
+  /** The kind of building picked in the legend (shown lit on the full map), and the legend's rows. */
+  highlight: Building['type'] | null = null;
+  private legendHits: LegendHit[] = [];
+  private legendAt(e: MouseEvent): LegendHit | undefined {
+    const x = e.offsetX * this.dpr, y = e.offsetY * this.dpr;
+    return this.legendHits.find((h) => x >= h.x0 && x <= h.x1 && y >= h.y0 && y <= h.y1);
+  }
 
   /** A sharper map of the area around the player, redrawn when they get near its edge. */
   private localAround(x: number, y: number): { cv: HTMLCanvasElement; x0: number; y0: number } | null {
@@ -160,8 +181,18 @@ export class Minimap {
         this.drawBig();
         return;
       }
+      // a row of the legend: pick out (or stop picking out) that kind of building
+      const hit = this.legendAt(e);
+      if (hit) {
+        this.highlight = this.highlight === hit.type ? null : hit.type;
+        this.drawBig();
+        return;
+      }
       // left button: a click sets the waypoint, a drag pans the map
       this.drag = { x: e.clientX, y: e.clientY, c: this.bigCentre(), moved: false };
+    });
+    this.big.addEventListener('mousemove', (e) => {
+      if (!this.drag) this.big.style.cursor = this.legendAt(e) ? 'pointer' : '';
     });
     window.addEventListener('mousemove', (e) => {
       const d = this.drag;
@@ -295,10 +326,13 @@ export class Minimap {
         }, 150);
       }
     }
+    const lit = this.highlight ? this.geo.data.buildings.filter((b) => b.type === this.highlight) : [];
+    if (this.highlight) this.drawHighlight(ctx, f, lit);
     ctx.save();
     ctx.setTransform(f.k, 0, 0, f.k, f.ox, f.oy);
     this.drawRoute(ctx, 5 * this.dpr / f.k);
-    this.drawMarkers(ctx, f.k, true);
+    // (a kind of building picked: the icons would bury it)
+    if (!this.highlight) this.drawMarkers(ctx, f.k, true);
     this.drawPolice(ctx, f.k, performance.now() / 1000);
     ctx.restore();
     const toS = (p: Vec): Vec => [f.ox + p[0] * f.k, f.oy + p[1] * f.k];
@@ -330,12 +364,52 @@ export class Minimap {
       ctx.globalAlpha = 1;
     }
     drawArrow(ctx, toS(this.player), this.facing, 8 * this.dpr);
-    drawLegend(ctx, this.dpr);
+    this.legendHits = drawLegend(ctx, this.dpr, this.highlight, lit.length);
     ctx.font = `${13 * this.dpr}px system-ui, sans-serif`;
     ctx.textBaseline = 'alphabetic';
     ctx.fillStyle = '#c8ccd4';
     ctx.textAlign = 'center';
     ctx.fillText('Click to set a waypoint  ·  double-click to teleport  ·  right-click or click the pin to clear  ·  scroll to zoom, drag to move  ·  M or Esc to close', cv.width / 2, cv.height - 16 * this.dpr);
+  }
+
+  /**
+   * The picked kind of building: the rest of the map dimmed, each one filled in its colour with a
+   * white outline, and a ring round it so the small ones still show on the zoomed-out map.
+   */
+  private drawHighlight(ctx: CanvasRenderingContext2D, f: { k: number; ox: number; oy: number }, lit: Building[]): void {
+    const cv = this.big;
+    const col = BUILDING[this.highlight!] ?? '#ffffff';
+    ctx.fillStyle = 'rgba(8,10,14,0.6)';
+    ctx.fillRect(0, 0, cv.width, cv.height);
+    const pulse = 0.6 + 0.4 * Math.sin(performance.now() / 250);
+    for (const b of lit) {
+      let cx = 0, cy = 0;
+      ctx.beginPath();
+      b.poly.forEach(([x, y], i) => {
+        const sx = f.ox + x * f.k, sy = f.oy + y * f.k;
+        cx += sx;
+        cy += sy;
+        if (i) ctx.lineTo(sx, sy);
+        else ctx.moveTo(sx, sy);
+      });
+      ctx.closePath();
+      ctx.fillStyle = col;
+      ctx.fill();
+      ctx.lineWidth = 1.5 * this.dpr;
+      ctx.strokeStyle = '#ffffff';
+      ctx.stroke();
+      cx /= b.poly.length;
+      cy /= b.poly.length;
+      let r = 0;
+      for (const [x, y] of b.poly) r = Math.max(r, Math.hypot(f.ox + x * f.k - cx, f.oy + y * f.k - cy));
+      ctx.beginPath();
+      ctx.arc(cx, cy, Math.max(r + 3 * this.dpr, 8 * this.dpr), 0, Math.PI * 2);
+      ctx.lineWidth = 2.5 * this.dpr;
+      ctx.strokeStyle = col;
+      ctx.globalAlpha = pulse;
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+    }
   }
 
   /**
