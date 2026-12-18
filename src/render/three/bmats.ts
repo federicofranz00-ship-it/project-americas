@@ -203,3 +203,27 @@ if (fx.x > 0.0) {
   m.customProgramCacheKey = () => 'props';
   return m;
 }
+
+/**
+ * Interiors (phase 9): like the props (vertex colours, flat shading, screens and lamps glowing at
+ * night through attribute fx.y), plus the room's own light: `room` is added in proportion to each
+ * surface's colour, so a lit interior stays readable at night where no real lamp reaches.
+ */
+export function interiorMaterial(room: { value: THREE.Color }): THREE.MeshStandardMaterial {
+  const m = new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.85, metalness: 0, side: THREE.DoubleSide });
+  m.onBeforeCompile = (s) => {
+    s.uniforms.uNight = cut.uNight;
+    s.uniforms.uRoom = room;
+    s.vertexShader = s.vertexShader
+      .replace('#include <common>', '#include <common>\nattribute vec2 fx;\nvarying float vGlow;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvGlow = fx.y;');
+    s.fragmentShader = s.fragmentShader
+      .replace('#include <common>', '#include <common>\nuniform float uNight;\nuniform vec3 uRoom;\nvarying float vGlow;')
+      .replace(
+        '#include <emissivemap_fragment>',
+        '#include <emissivemap_fragment>\ntotalEmissiveRadiance += vColor.rgb * (vGlow * (0.2 + uNight * 0.55) + uRoom);',
+      );
+  };
+  m.customProgramCacheKey = () => 'interior';
+  return m;
+}

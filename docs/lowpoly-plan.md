@@ -582,6 +582,25 @@ look for comparison):
    (`furniture.ts`, `handmade.ts`, `seating.ts`).
 4. **Lighting.** Ceiling lights become point lights, since there are only a few per interior.
 
+**Built 2026-12-18, waiting for your review.** What came out, and where it differs from the steps:
+- **Furniture:** `tools/blender/build_furniture.py` models all 103 item types the game places
+  (not 60), each at that item's own size read from `interior/furniture.ts`, so placement rules
+  are untouched. 14,750 triangles, 280 KB (`public/lowpoly/furniture.bin/.json`). Upholstery is
+  one marker colour that each building tints with its fabric colour (flats room by room); TVs,
+  screens, lamps and neon glow. Ceiling fans turn. Sheet: `docs/review/overhaul/lowpoly9/sheet_furniture.png`.
+- **Walls:** not all at 2.6 m, or the camera could not see into rooms. Walls running along the
+  view and the building's back wall stand at 2.6 m; walls across the view stand 1 m high
+  (cutaway). Windows are cut into the outer walls (sill, glass, frame, lintel), doors leave
+  openings with a lintel over them in tall walls, and door leaves match the wall they are in.
+- **Floors:** each building's own floor materials (now in the shared `interior/style.ts`, used by
+  the 2D game too): planks for wood, laid tiles for tile, bath, linoleum and checker floors.
+- **Stairs:** steps rising on the way up, darker steps on the way down, landings, a handrail
+  on posts; lifts as a cage; on the roof a hatch.
+- **Lights:** the 6 real lamps from phase 8 move to the ceiling lights nearest the view while you
+  are inside (always on, stronger at night), hung just under the fans. Every surface also gets a
+  touch of the building's light colour so rooms read at night.
+- **Speed:** about 6 ms a frame inside the 80-table restaurant against 5 ms outside (1280×760).
+
 ## Phase 10: Set pieces and the remaining map detail
 
 0. **Generator first (done in phases 4–5, not here).** In 3D mode the generator fills every lot,

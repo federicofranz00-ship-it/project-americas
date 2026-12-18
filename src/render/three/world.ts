@@ -51,6 +51,7 @@ function loadGfx(): GfxSettings {
 }
 import { Effects3D } from './effects';
 import { ThreeInterior } from './interior';
+import { loadFurnitureKit } from './furniture';
 import { loadVehicleKit } from './vehkit';
 
 const q = new URLSearchParams(location.search);
@@ -231,6 +232,7 @@ export class ThreeWorld implements GameRenderer {
     // (the vehicle models load alongside the map; cars made before they arrive switch over then)
     void loadVehicleKit();
     void loadPeopleKit();
+    void loadFurnitureKit();
     this.sky.attach(geo);
     this.effects.camera = this.camera;
     this.map = new ThreeMap(geo, this.mapRoot, { ground: this.groundMaterial, solid: this.material, props: propMaterial(), deck: this.deckMaterial, walls: this.bmats.walls, glass: this.bmats.glass, ghost: this.bmats.ghost });
@@ -367,6 +369,7 @@ export class ThreeWorld implements GameRenderer {
     }
     const floorY = indoor ? squashY(indoor.h) : 0;
     indoor?.lift(floorY);
+    sky.indoor = indoor && !indoor.onRoof ? { lights: indoor.lights, y: floorY, color: indoor.lightColor } : null;
     const clip = indoor && !indoor.onRoof && indoor.h > 0 ? indoor.b.id : null;
     if (this.clipped && this.clipped !== clip) this.map?.setClip(this.clipped, 0);
     if (clip) this.map?.setClip(clip, indoor!.h);

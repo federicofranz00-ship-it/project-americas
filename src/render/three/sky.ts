@@ -155,6 +155,9 @@ export class Sky3D {
   private c = new THREE.Color();
   private up = new THREE.Vector3(0, 1, 0);
   private refreshT = 0;
+  /** The interior you are in: its ceiling lights (map points) take the real lamps, at its floor height. */
+  indoor: { lights: [number, number][]; y: number; color: number } | null = null;
+  private wasIndoor = false;
   private lastKey = '';
   private sunDir = new THREE.Vector3();
   private moonDir = new THREE.Vector3(-0.38, 0.79, 0.48).normalize();
@@ -323,12 +326,28 @@ void main() { gl_FragColor = vec4(0.78, 0.83, 0.9, uAlpha); }`,
     pm.emissive.copy(bg).multiplyScalar(0.55);
     this.refreshT -= dt;
     const key = `${Math.floor(view.x0 / 20)},${Math.floor(view.y0 / 20)},${Math.floor(view.x1 / 20)},${Math.floor(view.y1 / 20)},${Math.floor(h * 4)},${this.lightK > 0.01},${w.wet > 0.02}`;
-    if (key !== this.lastKey || this.refreshT <= 0) {
+    if (key !== this.lastKey || this.refreshT <= 0 || (this.wasIndoor && !this.indoor)) {
       this.lastKey = key;
       this.refreshT = 1;
       this.fill(view, h, cx, cz);
     }
     this.cars(game, view);
+    this.wasIndoor = !!this.indoor;
+    if (this.indoor) this.ceiling(this.indoor, cx, cz, nightK);
+  }
+
+  /** Indoors the real lamps are the ceiling lights nearest the view: always on, brighter at night. */
+  private ceiling(at: { lights: [number, number][]; y: number; color: number }, cx: number, cz: number, night: number): void {
+    const near = at.lights.map((p) => ({ p, d: (p[0] - cx) ** 2 + (p[1] - cz) ** 2 })).sort((a, b) => a.d - b.d);
+    for (let i = 0; i < LAMPS; i++) {
+      const lamp = this.lamps[i], e = near[i];
+      lamp.intensity = e ? 1.8 * (0.3 + 0.7 * night) : 0;
+      if (!e) continue;
+      // (just under the ceiling fans, so their blades are not lit from right beside them)
+      lamp.position.set(e.p[0], at.y + 2.05, e.p[1]);
+      lamp.color.setHex(at.color);
+      lamp.distance = 8;
+    }
   }
 
   /** Light pools, the real lamps nearest the view and the puddles, for what is in sight. */
