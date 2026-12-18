@@ -177,6 +177,8 @@ export interface Effects {
   stain(x: number, y: number, r: number): void;
   /** A small scuff on the ground. */
   scuff(x: number, y: number): void;
+  /** A burnt patch where something blew up. */
+  scorch(x: number, y: number, r: number): void;
   update(dt: number): void;
   /** Live particles (for the stats). */
   readonly count: number;

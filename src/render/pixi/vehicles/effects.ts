@@ -254,6 +254,17 @@ export class Effects implements EffectsApi {
     this.skidCount++;
   }
 
+  /** A burnt patch where something blew up. */
+  scorch(x: number, y: number, r: number): void {
+    if (!this.stains || this.stainCount > 120) this.stain(x, y, 0);
+    const g = this.stains!;
+    for (let i = 0; i < 6; i++) {
+      const a = Math.random() * Math.PI * 2, d = Math.random() * r * 0.5;
+      g.circle(x + Math.cos(a) * d, y + Math.sin(a) * d, r * (0.3 + Math.random() * 0.4)).fill({ color: 0x141210, alpha: 0.35 });
+    }
+    this.stainCount++;
+  }
+
   get count(): number {
     return this.live.length;
   }

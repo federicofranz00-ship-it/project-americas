@@ -175,6 +175,19 @@ export interface UIState {
   drift: DriftHud | null;
   /** Time of the last autosave (the HUD shows a small "Saved"). */
   saved: number;
+  /** Graphics settings (3D only; null in 2D). */
+  gfx: GfxSettings | null;
+}
+
+/** 3D graphics settings (pause menu), kept in localStorage. */
+export interface GfxSettings {
+  shadows: 'off' | 'low' | 'high';
+  /** Rendering resolution. */
+  res: 'low' | 'medium' | 'high';
+  /** How far around the view the city is kept loaded. */
+  range: 'near' | 'normal' | 'far';
+  /** Night glow (bloom). */
+  glow: boolean;
 }
 
 /** Settings the pause menu can change; the game installs the handlers. */
@@ -183,12 +196,13 @@ export const settings = {
   save: (): void => {},
   load: (): void => {},
   newGame: (): void => {},
+  setGfx: (_g: Partial<GfxSettings>): void => {},
 };
 
 type Listener = (s: UIState) => void;
 
 class Store {
-  state: UIState = { debug: false, paused: false, stats: null, prompts: [], location: '', vehicle: null, toast: null, density: 1, clock: '', combat: null, wheel: null, banner: null, wanted: null, radio: [], minigame: null, shop: null, focus: null, casing: null, money: null, atm: null, outfit: null, saved: 0, drift: null };
+  state: UIState = { debug: false, paused: false, stats: null, prompts: [], location: '', vehicle: null, toast: null, density: 1, clock: '', combat: null, wheel: null, banner: null, wanted: null, radio: [], minigame: null, shop: null, focus: null, casing: null, money: null, atm: null, outfit: null, saved: 0, drift: null, gfx: null };
   private listeners = new Set<Listener>();
 
   set(patch: Partial<UIState>): void {

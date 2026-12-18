@@ -677,6 +677,7 @@ export class VehicleManager {
     this.effects.emit('fire', t.x, t.y, 0, 0, 40);
     this.effects.emit('debris', t.x, t.y, 0, 0, 30);
     this.effects.emit('blacksmoke', t.x, t.y, 0, 0, 16);
+    this.effects.scorch(t.x, t.y, 4.5);
     this.audio.hit('boom', 1, t.x, t.y);
     body.applyLinearImpulse({ x: (Math.random() - 0.5) * 3000, y: (Math.random() - 0.5) * 3000 }, body.getWorldPoint({ x: 0.8, y: 0.3 }), true);
     // blast: shove bodies, wreck nearby cars, knock people down

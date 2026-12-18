@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'preact/hooks';
-import { settings, uiStore, type UIState, type VehicleHud } from './store';
+import { settings, uiStore, type GfxSettings, type UIState, type VehicleHud } from './store';
 import { InventoryScreen } from './Inventory';
 import { CasingBar, MinigameView, ShopView } from './Crime';
 import { AtmView, Money, OutfitView, SavedMark } from './Economy';
@@ -74,8 +74,34 @@ export function App() {
               </button>
             ))}
           </div>
+          {s.gfx && <GfxMenu g={s.gfx} />}
         </div>
       )}
+    </>
+  );
+}
+
+function GfxMenu({ g }: { g: GfxSettings }) {
+  const row = <K extends 'shadows' | 'res' | 'range'>(label: string, k: K, opts: [string, GfxSettings[K]][]) => (
+    <div class="setting">
+      <span>{label}</span>
+      {opts.map(([l, v]) => (
+        <button key={l} class={g[k] === v ? 'on' : ''} onClick={() => settings.setGfx({ [k]: v } as Partial<GfxSettings>)}>
+          {l}
+        </button>
+      ))}
+    </div>
+  );
+  return (
+    <>
+      {row('Shadows', 'shadows', [['Off', 'off'], ['Low', 'low'], ['High', 'high']])}
+      {row('Resolution', 'res', [['Low', 'low'], ['Medium', 'medium'], ['High', 'high']])}
+      {row('Draw distance', 'range', [['Near', 'near'], ['Normal', 'normal'], ['Far', 'far']])}
+      <div class="setting">
+        <span>Night glow</span>
+        <button class={g.glow ? 'on' : ''} onClick={() => settings.setGfx({ glow: true })}>On</button>
+        <button class={!g.glow ? 'on' : ''} onClick={() => settings.setGfx({ glow: false })}>Off</button>
+      </div>
     </>
   );
 }

@@ -20,7 +20,7 @@ import { toGeometry } from './scene';
 import { buildChunk, styleAt, type ChunkBuildings, type Style } from './buildings';
 import { buildingDepth, signMesh } from './bmats';
 import { buildProps, loadPropKit, type ChunkProps, type PropItem, type PropKit, type PropSoup } from './propkit';
-import { groundColor, pal } from './palette';
+import { groundColor, pal, palHex } from './palette';
 
 export const CHUNK = 128;
 /** Height of highway decks and bridges (m). */
@@ -190,8 +190,11 @@ export class ThreeMap implements MapView {
     return { chunks: this.chunks.size, objects: n };
   }
 
+  /** How far around the view chunks are kept loaded (m; the draw distance setting). */
+  margin = 40;
+
   update(view: Rect, _pxPerMetre: number): void {
-    const M = 40;
+    const M = this.margin;
     const cx0 = Math.floor((view.x0 - M) / CHUNK), cx1 = Math.floor((view.x1 + M) / CHUNK);
     const cy0 = Math.floor((view.y0 - M) / CHUNK), cy1 = Math.floor((view.y1 + M) / CHUNK);
     const mx = (view.x0 + view.x1) / 2, my = (view.y0 + view.y1) / 2;
@@ -395,8 +398,24 @@ export class ThreeMap implements MapView {
     c.props = this.mesh(c, g, this.mats.solid, { cast: true });
   }
 
+  /** Set by the world: animates a panel toppling over, then calls `done`. */
+  topple?: (p: Panel, fall: number, h: number, color: number, done: () => void) => void;
+
   breakPanel(p: Panel, fall: number): void {
     this.broken.add(p.id);
+    const kind = p.wall.kind;
+    if (this.topple && kind !== 'hedge') {
+      // the standing panel goes at once; the wreck is drawn lying there once it has fallen
+      const keys = new Set(p.pts.map((q) => key(Math.floor(q[0] / CHUNK), Math.floor(q[1] / CHUNK))));
+      for (const kk of keys) this.rebuild(kk);
+      const color = palHex(kind === 'chainlink' ? 'metal' : kind === 'wall' ? 'stucco_white' : kind === 'barrier' ? 'concrete' : 'wood');
+      this.topple(p, fall, kind === 'wall' ? 1.6 : 1.1, color, () => this.layWreck(p, fall));
+      return;
+    }
+    this.layWreck(p, fall);
+  }
+
+  private layWreck(p: Panel, fall: number): void {
     const wreck = wreckShapes(p, fall);
     const keys = new Set<string>();
     for (const s of wreck) {

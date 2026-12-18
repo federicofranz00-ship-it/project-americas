@@ -545,6 +545,32 @@ look for comparison):
    - Fences knocked down (from the breakable fence work) become physical panels that fall over.
 5. **Settings menu:** shadows (off / low / high), draw distance, and pixel ratio, for slower machines.
 
+**Built 2026-12-18, waiting for your review.** What came out, and where it differs from the steps:
+- **Shared with 2D:** the street-light and puddle lists and the weather clock moved to
+  `src/render/nightlights.ts`, so both renderers use them. The 3D side is `src/render/three/sky.ts`.
+- **Day and night:** the sun swings east to west with the hour (never lower than about 17°, so
+  dusk shadows don't run across the whole screen), warm at dawn and dusk; a blue moon light at
+  night; sky, ground light and fog blend between day, dusk, night and overcast. Lightning flashes
+  brighten everything for a moment.
+- **Night lights:** windows and lamps glow, with a soft bloom at night only (worked out at half
+  the screen's size). The street lights near the view each lay a warm pool on the ground; the 6
+  nearest the camera are real lights that also light cars and walls. **Changed:** 6 real lights,
+  not 16; more cost more than they added from this high camera. Cars with their lights on throw
+  headlight cones; the player's car has a real spotlight.
+- **Weather:** clear, cloudy, rain and storm change every few minutes. Clouds dim the sun; rain
+  falls as streaks around the camera; while it rains the ground darkens and turns shinier, and
+  puddles (tinted by the sky) fill in, then dry over about a minute and a half.
+- **Effects:** soft particles (smoke, dust, fire, flash, spray) face the camera and darken at
+  night; sparks and muzzle flashes glow; glass, debris and blood are small tumbling bits. Ground
+  marks: skids, bullet holes, blood and a new scorch mark under exploded cars. Knocked-down
+  fences tip over and land, then turn into the lying wreck.
+- **Settings menu** (pause menu): shadows off/low/high, resolution low/medium/high, draw distance
+  near/normal/far, night glow on/off. Saved in the browser.
+- **Speed** (1280×760, downtown): about 9.8 ms a frame by day; night with glow about 12.4 ms (glow
+  off, the same as day). Rain adds nothing measurable.
+- **Not done:** screen-space ambient occlusion (the corner shading from phase 4b covers most of
+  it, and it would cost several ms); reflections in puddles (they take the sky's colour instead).
+
 ## Phase 9: Interiors
 
 1. **Entering.** When the player goes inside, that building's roof and the floors above fade out

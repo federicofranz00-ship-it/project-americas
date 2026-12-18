@@ -21,6 +21,34 @@ import { ThreeMap, standHeight } from './map';
 import { buildingMaterials, cut, propMaterial, squashY } from './bmats';
 import { Car3D, Heli3D, Rig3D } from './actors';
 import { loadPeopleKit } from './people';
+import { Sky3D } from './sky';
+import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
+import { Pass } from 'three/examples/jsm/postprocessing/Pass.js';
+import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
+import { settings, uiStore, type GfxSettings } from '../../ui/store';
+
+/** Draws the frame (both passes) into the composer's buffer, for the night glow. */
+class DrawPass extends Pass {
+  constructor(private fn: () => void) {
+    super();
+    this.needsSwap = false;
+  }
+  render(r: THREE.WebGLRenderer, _write: THREE.WebGLRenderTarget, read: THREE.WebGLRenderTarget): void {
+    r.setRenderTarget(this.renderToScreen ? null : read);
+    this.fn();
+  }
+}
+
+const GFX_KEY = 'ps.gfx';
+function loadGfx(): GfxSettings {
+  const d: GfxSettings = { shadows: q.get('shadows') === '0' ? 'off' : 'high', res: 'high', range: 'normal', glow: true };
+  try {
+    return { ...d, ...JSON.parse(localStorage.getItem(GFX_KEY) ?? '{}') };
+  } catch {
+    return d;
+  }
+}
 import { Effects3D } from './effects';
 import { ThreeInterior } from './interior';
 import { loadVehicleKit } from './vehkit';
@@ -32,12 +60,7 @@ const num = (k: string, d: number) => {
 };
 
 const DAY_SKY = new THREE.Color(0x9fb4c8);
-const NIGHT_SKY = new THREE.Color(0x0c1020);
 
-function smooth(a: number, b: number, x: number): number {
-  const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
-  return t * t * (3 - 2 * t);
-}
 
 export class ThreeWorld implements GameRenderer {
   readonly name = 'three';
@@ -58,8 +81,13 @@ export class ThreeWorld implements GameRenderer {
   cutOn = q.get('cut') !== '0';
   private hemi = new THREE.HemisphereLight(0xbcd2ec, 0x6e7a5a, 1.1);
   private sun = new THREE.DirectionalLight(0xfff3df, 2.6);
-  private sunDir = new THREE.Vector3();
   readonly effects = new Effects3D();
+  sky!: Sky3D;
+  private composer?: EffectComposer;
+  private bloom?: UnrealBloomPass;
+  gfx = loadGfx();
+  private lookX = 0;
+  private lookZ = 0;
   map?: ThreeMap;
   private geo?: MapGeometry;
   private game?: Game;
@@ -93,14 +121,17 @@ export class ThreeWorld implements GameRenderer {
 
   async init(mount: HTMLElement): Promise<void> {
     const r = (this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' }));
-    r.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+    r.setPixelRatio(this.pixelRatio());
     r.setSize(window.innerWidth, window.innerHeight);
     r.outputColorSpace = THREE.SRGBColorSpace;
     r.toneMapping = THREE.NoToneMapping;
     r.shadowMap.enabled = q.get('shadows') !== '0';
     r.shadowMap.type = THREE.PCFShadowMap;
     mount.appendChild(r.domElement);
-    window.addEventListener('resize', () => r.setSize(window.innerWidth, window.innerHeight));
+    window.addEventListener('resize', () => {
+      r.setSize(window.innerWidth, window.innerHeight);
+      this.composer?.setSize(window.innerWidth, window.innerHeight);
+    });
 
     this.scene.background = DAY_SKY.clone();
     this.scene.add(this.hemi, this.sun, this.sun.target, this.mapRoot, this.effects.group);
@@ -108,7 +139,6 @@ export class ThreeWorld implements GameRenderer {
     this.hemi.layers.enable(1);
     this.sun.layers.enable(1);
     for (const l of Object.values(this.layers)) this.scene.add(l.obj);
-    this.sunDir.set(-Math.cos(0.9) * Math.cos(52 * (Math.PI / 180)), Math.sin(52 * (Math.PI / 180)), Math.sin(0.9) * Math.cos(52 * (Math.PI / 180))).normalize();
     const s = this.sun;
     s.castShadow = r.shadowMap.enabled;
     s.shadow.mapSize.set(2048, 2048);
@@ -116,12 +146,52 @@ export class ThreeWorld implements GameRenderer {
     s.shadow.camera.far = 600;
     s.shadow.bias = -0.0004;
     s.shadow.normalBias = 0.05;
+    this.sky = new Sky3D(this.scene, this.hemi, this.sun, [this.groundMaterial, this.deckMaterial]);
+    this.scene.add(this.sky.group);
+    this.applyGfx();
+    uiStore.set({ gfx: this.gfx });
+    settings.setGfx = (g) => {
+      this.gfx = { ...this.gfx, ...g };
+      localStorage.setItem(GFX_KEY, JSON.stringify(this.gfx));
+      this.applyGfx();
+      uiStore.set({ gfx: this.gfx });
+    };
 
     if (q.get('perf') !== '0') {
       const d = (this.perf = document.createElement('div'));
       d.style.cssText = 'position:fixed;left:8px;bottom:44px;z-index:30;padding:4px 7px;border-radius:4px;background:rgba(10,12,18,.62);color:#d8f0e0;font:11px/1.35 ui-monospace,Consolas,monospace;pointer-events:none;white-space:pre';
       document.body.appendChild(d);
     }
+  }
+
+  private pixelRatio(): number {
+    const dpr = window.devicePixelRatio || 1;
+    return this.gfx.res === 'low' ? 0.75 : this.gfx.res === 'medium' ? 1 : Math.min(2, dpr);
+  }
+
+  /** Applies the graphics settings (shadows, resolution, draw distance). */
+  private applyGfx(): void {
+    const r = this.renderer;
+    const on = this.gfx.shadows !== 'off';
+    const size = this.gfx.shadows === 'low' ? 1024 : 2048;
+    if (r.shadowMap.enabled !== on) {
+      r.shadowMap.enabled = on;
+      // (shadows on or off changes every shader)
+      this.scene.traverse((o) => {
+        const m = (o as THREE.Mesh).material as THREE.Material | THREE.Material[] | undefined;
+        for (const x of Array.isArray(m) ? m : m ? [m] : []) x.needsUpdate = true;
+      });
+    }
+    this.sun.castShadow = on;
+    if (this.sun.shadow.mapSize.x !== size) {
+      this.sun.shadow.mapSize.set(size, size);
+      this.sun.shadow.map?.dispose();
+      this.sun.shadow.map = null;
+    }
+    r.setPixelRatio(this.pixelRatio());
+    this.composer?.setPixelRatio(this.pixelRatio());
+    this.composer?.setSize(window.innerWidth, window.innerHeight);
+    if (this.map) this.map.margin = this.gfx.range === 'near' ? 15 : this.gfx.range === 'far' ? 110 : 40;
   }
 
   get canvas(): HTMLCanvasElement {
@@ -161,7 +231,15 @@ export class ThreeWorld implements GameRenderer {
     // (the vehicle models load alongside the map; cars made before they arrive switch over then)
     void loadVehicleKit();
     void loadPeopleKit();
+    this.sky.attach(geo);
+    this.effects.camera = this.camera;
     this.map = new ThreeMap(geo, this.mapRoot, { ground: this.groundMaterial, solid: this.material, props: propMaterial(), deck: this.deckMaterial, walls: this.bmats.walls, glass: this.bmats.glass, ghost: this.bmats.ghost });
+    this.map.topple = (p, fall, h, color, done) => {
+      let left = p.pts.length - 1;
+      if (left <= 0) return done();
+      for (let i = 0; i + 1 < p.pts.length; i++) this.effects.topple(p.pts[i][0], p.pts[i][1], p.pts[i + 1][0], p.pts[i + 1][1], h, color, fall, () => --left === 0 && done());
+    };
+    this.map.margin = this.gfx.range === 'near' ? 15 : this.gfx.range === 'far' ? 110 : 40;
     return this.map;
   }
 
@@ -232,8 +310,9 @@ export class ThreeWorld implements GameRenderer {
       sc.right = sc.top = half;
       sc.updateProjectionMatrix();
     }
-    this.sun.target.position.set(x, 0, y);
-    this.sun.position.set(x + this.sunDir.x * 250, this.sunDir.y * 250, y + this.sunDir.z * 250);
+    this.lookX = x;
+    this.lookZ = y;
+    this.sky.dist = D;
   }
 
   readonly projection: Projection = {
@@ -271,16 +350,14 @@ export class ThreeWorld implements GameRenderer {
   frame(dt: number): void {
     const game = this.game;
     const h = this.forceHour ?? game?.peds?.clock.hour ?? 12;
-    const nightK = Math.max(smooth(18.6, 20.4, h), 1 - smooth(5, 6.8, h));
-    const dusk = smooth(17.3, 18.6, h) * (1 - smooth(19.2, 20.4, h));
-    this.hemi.intensity = 1.1 * (1 - nightK * 0.82);
-    this.sun.intensity = 2.6 * (1 - nightK) * (1 - dusk * 0.35);
-    this.sun.color.setHex(dusk > 0.1 ? 0xffc89a : 0xfff3df);
-    (this.scene.background as THREE.Color).copy(DAY_SKY).lerp(NIGHT_SKY, nightK);
+    const sky = this.sky;
+    sky.update(dt, h, this.projection.viewRect(0), this.lookX, this.lookZ, game);
+    const nightK = sky.night;
     cut.uNight.value = nightK;
     cut.uTime.value = performance.now() / 1000;
-    // traffic switches its lights on at dusk (the player's own car uses its switch)
-    const lamps = nightK > 0.35;
+    this.effects.bright = sky.bright;
+    // traffic switches its lights on at dusk and in rain (the player's own car uses its switch)
+    const lamps = nightK > 0.35 || sky.clock.rain > 0.4;
     if (game?.traffic) for (const a of game.traffic.agents.values()) a.v.headlights = lamps;
     // the interior showing: its floor (an upper floor, the roof) at its height, the building below it kept
     let indoor: ThreeInterior | undefined;
@@ -311,7 +388,12 @@ export class ThreeWorld implements GameRenderer {
     const t0 = performance.now();
     for (const l of Object.values(this.layers)) l.sync(1, 0);
     this.placeCut();
-    this.draw();
+    const glow = this.gfx.glow && (this.sky.night > 0.12 || this.sky.clock.flash > 0.05);
+    if (glow) {
+      if (!this.composer) this.makeComposer();
+      this.bloom!.strength = 0.15 + 0.35 * this.sky.night;
+      this.composer!.render();
+    } else this.draw();
     const t1 = performance.now();
     this.cpu += t1 - t0;
     this.frames++;
@@ -330,6 +412,22 @@ export class ThreeWorld implements GameRenderer {
       this.worst = 0;
     }
     this.last = t1;
+  }
+
+  private makeComposer(): void {
+    const r = this.renderer;
+    // (2x smoothing, not 4x: 4x on this target cost ~2.5 ms more a frame at night)
+    const rt = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 2 });
+    const c = (this.composer = new EffectComposer(r, rt));
+    c.setPixelRatio(this.pixelRatio());
+    c.setSize(window.innerWidth, window.innerHeight);
+    c.addPass(new DrawPass(() => this.draw()));
+    const bloom = (this.bloom = new UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), 0.4, 0.35, 1.0));
+    // the glow is soft anyway: work it out at half the screen's resolution
+    const size = bloom.setSize.bind(bloom);
+    bloom.setSize = (w: number, h: number) => size(Math.max(1, w >> 1), Math.max(1, h >> 1));
+    c.addPass(bloom);
+    c.addPass(new OutputPass());
   }
 
   /** Where the player is on screen, for the see-through circle in buildings in front of them. */
